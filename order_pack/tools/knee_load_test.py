@@ -9,8 +9,8 @@
   1. 6축 키트를 조립하고 발바닥을 책상에 테이프로 고정
   2. 몸통 뼈대에 360g 추(물병 등)를 묶어 1호기 한 발 서기 무게를 흉내
   3. 실행:
-       .venv/bin/python hardware_runtime/knee_load_test.py --port /dev/cu.usbserial-XXXX --minutes 10
-       .venv/bin/python hardware_runtime/knee_load_test.py --port /dev/cu.usbserial-XXXX --minutes 10 --squat
+       .venv/bin/python hardware_runtime/knee_load_test.py --minutes 10
+       .venv/bin/python hardware_runtime/knee_load_test.py --minutes 10 --squat
   4. 마지막 줄의 판정을 봅니다. 시험 중 온도 65도가 넘으면 자동으로 힘을 풉니다.
 
 장비 없이 동작 확인:  python hardware_runtime/knee_load_test.py --mock --minutes 0.05
@@ -37,16 +37,20 @@ def read_regs(bus: FeetechBus, sid: int, addr: int, n: int) -> bytes | None:
         t = time.time()
         fake = {REG_PRESENT_LOAD: [0x00, int(180 + 60 * abs(math.sin(t)))], REG_PRESENT_VOLT: [60], REG_PRESENT_TEMP: [32]}
         return bytes(fake[addr][:n])
+    time.sleep(0.002)                      # 앞서 보낸 명령의 되돌림 신호가 다 들어오도록 잠깐 대기
     bus.ser.reset_input_buffer()
     pkt = build_packet(sid, INST_READ, [addr, n])
     bus._write_raw(pkt)
-    raw = bus.ser.read(len(pkt) + 6 + n)
-    data = raw[len(pkt):] if raw.startswith(pkt) else raw
-    for off in range(0, max(0, len(data) - (5 + n))):
-        fr = data[off: off + 6 + n]
-        if len(fr) == 6 + n and fr[0] == 0xFF and fr[1] == 0xFF and fr[2] == sid and fr[3] == n + 2:
-            if calc_checksum(fr[2:5 + n]) == fr[5 + n]:
-                return fr[5:5 + n]
+    want = 6 + n
+    raw = b""
+    deadline = time.time() + 0.05          # USB 보드 지연을 고려해 최대 50ms까지 기다림
+    while time.time() < deadline:
+        raw += bus.ser.read(64)
+        for off in range(0, max(0, len(raw) - want + 1)):
+            fr = raw[off: off + want]
+            if fr[0] == 0xFF and fr[1] == 0xFF and fr[2] == sid and fr[3] == n + 2 and fr != pkt[:want]:
+                if calc_checksum(fr[2:5 + n]) == fr[5 + n]:
+                    return fr[5:5 + n]
     return None
 
 
@@ -57,13 +61,19 @@ def load_pct(b: bytes, sts: bool) -> float:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--port", default="/dev/ttyUSB0")
+    ap.add_argument("--port", default=None, help="생략하면 맥북에 꽂힌 서보 보드를 자동으로 찾습니다")
     ap.add_argument("--minutes", type=float, default=10.0)
     ap.add_argument("--squat", action="store_true", help="무릎을 천천히 굽혔다 펴기를 반복 (걷기와 비슷한 부담)")
     ap.add_argument("--mock", action="store_true")
     ap.add_argument("--out", default="knee_load_log.csv")
     args = ap.parse_args()
 
+    if not args.mock and args.port is None:
+        from beginner_wizard import auto_detect_serial_port
+        args.port = auto_detect_serial_port()
+        if args.port is None:
+            print("서보 보드를 찾지 못했습니다. USB 데이터선과 6V 전원 스위치를 확인하세요."); sys.exit(1)
+        print(f"서보 보드를 찾았습니다: {args.port}")
     bus = FeetechBus(port=args.port, mock=args.mock, active_ids=[1, 2, 3, 4, 5, 14])
     bus.set_torque_all(True)
     q = np.zeros(16, dtype=np.float32)
