@@ -60,16 +60,33 @@ DEFAULT_DIR_SIGN = (FEETECH_CW_SIGN * CAD_SHAFT_DOT_MJCF).astype(np.float32)
 # 2026-12-03 가동범위 간섭 검사(실제 출력 STL + 서보·혼 모델, 겹침 부피 0.5mm³ 초과 시 충돌)로
 # 다리 관절 한계를 '부품끼리 부딪히지 않는 범위'로 좁힘. 기존 값: 골반기울기 ±0.33, 허벅지 -0.83, 무릎 -1.23
 # (걷기·인사·노래 동작이 쓰는 범위 -0.26~+0.36 은 그대로 들어감)
+# 골반 회전(ID 1·6) 한 다리 단독 한계 ±0.43 -> ±0.25 (0.27 에서 무릎 서보/골반 혼에 닿음)
 SAFE_JOINT_MIN_RAD = np.array(
-    [-0.43, -0.11, -0.16, -0.56, -0.60,
-     -0.43, -0.11, -0.16, -0.56, -0.60,
+    [-0.25, -0.11, -0.16, -0.56, -0.60,
+     -0.25, -0.11, -0.16, -0.56, -0.60,
      -1.58, -0.43, -0.42,
      -0.02, -0.02, -0.43],
     dtype=np.float32,
 )
+# 좌우 골반 회전(ID 1·6)을 서로 거울처럼(반대 방향) 돌리면 0.13 rad 부근에서 무릎 서보끼리 또는
+# 골반 브래킷끼리 부딪힘. 같은 방향 회전은 서로 멀어져서 괜찮음. -> 두 값의 차이를 ±0.24 로 제한.
+HIP_YAW_PAIR_MAX_DIFF = 0.24
+
+
+def limit_hip_yaw_pair(target_rad_16: np.ndarray) -> np.ndarray:
+    t = np.array(target_rad_16, dtype=np.float32, copy=True)
+    if t.shape[0] >= 6:
+        d = float(t[0] - t[5])
+        if abs(d) > HIP_YAW_PAIR_MAX_DIFF:
+            excess = 0.5 * (abs(d) - HIP_YAW_PAIR_MAX_DIFF) * (1.0 if d > 0 else -1.0)
+            t[0] -= excess
+            t[5] += excess
+    return t
+
+
 SAFE_JOINT_MAX_RAD = np.array(
-    [ 0.43,  0.11,  0.70,  0.30,  0.60,
-      0.43,  0.11,  0.70,  0.30,  0.60,
+    [ 0.25,  0.11,  0.70,  0.30,  0.60,
+      0.25,  0.11,  0.70,  0.30,  0.60,
       1.58,  0.53,  0.42,
       1.46,  1.46,  0.53],
     dtype=np.float32,
@@ -175,10 +192,11 @@ class FeetechBus:
         """Build a single Protocol 1.0 SYNC_WRITE packet for all active servos."""
         # Write 6 bytes per servo starting at REG_GOAL_POSITION (0x2A): pos(2) + time(2) + speed(2)
         params = bytearray([REG_GOAL_POSITION, 6])
+        tgt = limit_hip_yaw_pair(target_rad_16)
         for i, sid in enumerate(JOINT_IDS):
             if sid not in self._active_set:
                 continue
-            q_safe = float(np.clip(target_rad_16[i], SAFE_JOINT_MIN_RAD[i], SAFE_JOINT_MAX_RAD[i]))
+            q_safe = float(np.clip(tgt[i], SAFE_JOINT_MIN_RAD[i], SAFE_JOINT_MAX_RAD[i]))
             rad = q_safe * float(self.dir_sign[i]) + float(self.zero_rad[i])
             b0, b1 = self._encode_ticks(sid, rad)
             params.extend([sid, b0, b1, 0x00, 0x00, 0x00, 0x00])
