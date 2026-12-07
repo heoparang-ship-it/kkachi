@@ -1,0 +1,4736 @@
+{
+  "model": "KACHI ONE EVT v3 (100% 4-Way B-Rep Verified 16-DOF Precision Real Assembly)",
+  "standing_height_mm": 207.5,
+  "total_mass_g": 490.0,
+  "printable_parts_count": 30,
+  "total_print_volume_cm3": 223.66,
+  "est_pla_mass_g_25infill": 145.4,
+  "all_watertight": true,
+  "hard_3d_clashes": 0,
+  "audit_summary": {
+    "watertight_parts": "30 / 30",
+    "part_vs_servo_clashes": 0,
+    "part_vs_part_clashes": 0,
+    "part_vs_part_pairs_checked": 435,
+    "horn_vs_part_clashes": 0,
+    "horn_vs_part_pairs_checked": 480,
+    "servo_vs_servo_clashes": 0,
+    "servo_vs_servo_pairs_checked": 120,
+    "fdm_fit_tolerance_mm": 0.3,
+    "sc09_ear_hole_pitch_mm": 28.5,
+    "sc09_pocket_inner_mm": [
+      23.9,
+      12.7
+    ],
+    "sc09_horn_slot_mm": [
+      32.2,
+      7.6,
+      2.15
+    ],
+    "total_fasteners_count": 92
+  },
+  "calibration_jig": {
+    "name": "calibration_jig_sc09",
+    "file": "ref/calibration_jig_sc09.stl",
+    "extents_mm": [
+      82.0,
+      22.0,
+      4.6
+    ],
+    "volume_cm3": 6.14,
+    "est_pla_g": 4.0,
+    "print_time_min": 15,
+    "checks": [
+      "SC09 바디 슬립핏: 23.90 × 12.70 mm (원본 23.30×12.10 + 양측 0.30mm 공차)",
+      "SC09 귀 마운트 홀 피치: 28.50 mm (좌 Ø1.75 셀프태핑 / 우 Ø2.25 관통홀)",
+      "SC09-ARM 양날혼 매립 슬롯: 32.20 × 7.60 × 깊이 2.15 mm (중심 Ø7.60 / 나사홀 ±6.49, ±10.43 mm)",
+      "Pi Zero 2W / Radxa 스탠드오프 홀: Ø2.20 mm (M2.5 체결감 테스트)"
+    ]
+  },
+  "clash_details": [],
+  "assembly_steps": [
+    {
+      "step": 1,
+      "title": "1단계: 벤치 서보 ID 1~16 세팅 (조립 전 필수!)",
+      "desc": "FE-URT-1 USB 보드로 서보 16개에 ID 1~16 부여 + Return Delay=10(20µs) + 0° 정렬 후 동봉된 양날 혼을 수직/수평 맞춰 끼웁니다."
+    },
+    {
+      "step": 2,
+      "title": "2단계: 몸통 내부 뼈대 + 서보 6개 & 2S 배터리 장착",
+      "desc": "torso_core_chassis에 골반 2축(ID 1·6)·목(ID 11)·좌우 팔(ID 14·15)·꼬리(ID 16) 서보 6개를 M2×6mm 12개로 고정하고 2S LiPo를 넣습니다."
+    },
+    {
+      "step": 3,
+      "title": "3단계: 좌·우 골반 2축 브래킷 (Yaw→Roll→Pitch)",
+      "desc": "hip_yaw_to_roll에 ID 2·7 서보를, hip_roll_to_pitch에 ID 3·8 서보를 28.5mm 규격 M2 나사로 고정하고 각 혼 홈에 볼트 체결합니다."
+    },
+    {
+      "step": 4,
+      "title": "4단계: 허벅지·정강이·넓적 발 3단 조립 (다리 완성!)",
+      "desc": "허벅지(ID 4·9 무릎) → 정강이(ID 5·10 발목) → 넓적 발(바닥 1mm 실리콘 시트)을 혼 홈에 끼워 조이면 하체 10축 걷기 테스트가 즉시 가능합니다!"
+    },
+    {
+      "step": 5,
+      "title": "5단계: 3축 목 짐벌 조립 (Yaw→Pitch→Roll)",
+      "desc": "neck_yaw_to_pitch(ID 12) → neck_pitch_to_roll(ID 13)을 순서대로 볼트 체결합니다."
+    },
+    {
+      "step": 6,
+      "title": "6단계: 라이카 머리 & Pi Zero 2 W 두뇌 장착",
+      "desc": "head_shell_front 내부 M2.5 구멍(58×23mm)에 Pi Zero 2 W를 고정하고, head_shell_rear를 ID 13 혼에 체결한 뒤 M2×8mm 4개로 닫습니다."
+    },
+    {
+      "step": 7,
+      "title": "7단계: 세라믹 껍질 + 가동형 까치 팔(ID 14·15)·꼬리(ID 16) 마감",
+      "desc": "앞/뒤 세라믹 껍질을 닫은 뒤 어깨 축(ID 14·15)에 까치 날개(팔) 2개를, 후면 축(ID 16)에 까치 꼬리를 혼 나사로 체결하면 16축 풀구동 1호기 완성!"
+    }
+  ],
+  "micro_steps": [
+    {
+      "micro_step": 0,
+      "title": "0단계: 15분 공차 테스트 지그 출력 검증 (실패 비용 100원!)",
+      "cam": "jig",
+      "desc": "본체 30개를 뽑기 전, calibration_jig_sc09.stl (82.0×22.0×4.6mm, 4.3g) 1개만 먼저 뽑아 SC09 서보 슬립핏(23.90×12.70mm), 귀 나사 간격(28.50mm), 양날혼 슬롯(32.20×7.60×2.15mm), M2.5 홀(Ø2.20mm) 공차를 100% 확인합니다."
+    },
+    {
+      "micro_step": 1,
+      "title": "1단계: FE-URT-1 USB 연결 & 서보 16개 ID 1~16 + 0°(512) 영점 정렬",
+      "cam": "hero",
+      "desc": "조립 전 책상 위에서 서보 16개를 1개씩 연결해 ID 1~16 부여, Return Delay=10(20µs), 중립 512(0.0° · SCS0009 10-bit 기준) 명령을 인가한 상태에서 동봉된 31.36mm 양날 혼을 설계 각도대로 끼웁니다."
+    },
+    {
+      "micro_step": 2,
+      "title": "2단계: 몸통 코어 프레임 + 서보 6개(ID 1·6·11·14·15·16) & 2S 배터리 장착",
+      "cam": "torso",
+      "desc": "torso_core_chassis의 28.50mm 피치 포켓 6곳에 골반 Yaw(ID 1·6), 목 Yaw(ID 11), X축 날개(ID 14·15), 꼬리(ID 16) 서보를 넣고 M2×6mm 볼트 12개로 체결한 뒤 전면 일체형 크래들에 2S LiPo를 수납합니다."
+    },
+    {
+      "micro_step": 3,
+      "title": "3단계: 좌·우 골반 2축 짐벌 (Hip Yaw → Hip Roll → Hip Pitch)",
+      "cam": "legs",
+      "desc": "먼저 hip_yaw_to_roll을 ID 1·6 혼에 체결 후 ID 2·7 서보를 고정(3.1단계)하고, 이어서 3G 보강형 hip_roll_to_pitch를 ID 2·7 혼에 체결 후 ID 3·8 서보를 고정(3.2단계)합니다."
+    },
+    {
+      "micro_step": 4,
+      "title": "4단계: 역관절 허벅지 링크 조립 (축간 거리 38.42 mm)",
+      "cam": "legs",
+      "desc": "thigh_link_left/right의 32.20×7.60mm 혼 포켓을 ID 3·8(Hip Pitch) 양날 혼에 밀착 체결하고, 직선 드라이버 홀을 통해 무릎 서보(ID 4·9)를 M2×6mm 볼트 2개씩 고정합니다."
+    },
+    {
+      "micro_step": 5,
+      "title": "5단계: 역관절 정강이 링크 조립 (축간 거리 38.42 mm)",
+      "cam": "legs",
+      "desc": "shin_link_left/right 상단 혼 포켓을 무릎 서보(ID 4·9) 양날 혼에 체결하고, 직선 드라이버 홀을 통해 발목 서보(ID 5·10)를 M2×6mm 볼트 2개씩 고정합니다."
+    },
+    {
+      "micro_step": 6,
+      "title": "6단계: 넓적 발바닥(64.0×36.0×5.0 mm) 체결 — 하체 10축 완성!",
+      "cam": "legs",
+      "desc": "foot_base_left/right 수직 타워의 혼 포켓을 발목 서보(ID 5·10) 양날 혼에 체결하고 바닥에 1mm 실리콘 논슬립 시트를 붙입니다. (±40° 발목 가동 릴리프 홈 적용 완료!)"
+    },
+    {
+      "micro_step": 7,
+      "title": "7단계: 3축 목 짐벌 조립 (Neck Yaw → Pitch → Head Roll)",
+      "cam": "head",
+      "desc": "neck_yaw_to_pitch 상단 직선 드라이버 홀로 ID 11(Y축 90° 양날혼) 나사 3개를 먼저 조인 뒤 ID 12를 넣고(7.1), neck_pitch_to_roll 체결 후 ID 13을 고정합니다(7.2)."
+    },
+    {
+      "micro_step": 8,
+      "title": "8단계: 조약돌 후두부 돔(head_shell_rear) ID 13 선(先)체결!",
+      "cam": "head",
+      "desc": "전면이 완전히 열린 상태에서 head_shell_rear 내부 혼 포켓을 ID 13 양날 혼에 먼저 직선 PH0 드라이버로 체결(중심 M2×4 + 혼나사 2개)합니다."
+    },
+    {
+      "micro_step": 9,
+      "title": "9단계: 전면 바이저(Pi Zero 2W + 라이카 광학계) 결합 & 헤드 마감",
+      "cam": "head",
+      "desc": "책상 위에서 head_shell_front 내부에 광학계와 Pi Zero 2 W를 M2.5×5mm 4개로 선조립한 뒤, 후두부 돔과 맞춰 후면 카운터보어 홀로 M2×8mm 볼트 4개를 조여 닫습니다."
+    },
+    {
+      "micro_step": 10,
+      "title": "10단계: 매트 세라믹 몸통 전·후면 클램쉘 볼트 체결",
+      "cam": "torso",
+      "desc": "torso_shell_rear(X≤+1.85mm)와 torso_shell_front(X≥+2.15mm)를 앞뒤에서 감싸고 측면 Z=109.55mm 볼트 홀 4곳에 M2×8mm 볼트 4개를 체결합니다."
+    },
+    {
+      "micro_step": 11,
+      "title": "11단계: X축 85° 파닥이는 한국 까치 양날개(ID 14·15) 체결",
+      "cam": "hero",
+      "desc": "후면 서비스 포트(Ø4.7mm)로 PH0 드라이버를 직선 진입시켜 wing_left/right_black 요크를 ID 14·15 혼에 체결하고 사파이어 블루 인레이를 끼웁니다."
+    },
+    {
+      "micro_step": 12,
+      "title": "12단계: +46° 치켜든 가동형 까치 꼬리(ID 16) 체결 & 최종 검수!",
+      "cam": "rear",
+      "desc": "좌측면 서비스 포트(Ø4.7mm)로 PH0 드라이버를 직선 진입시켜 tail_black_bar 구동 암을 ID 16 혼에 체결하고 사파이어 팁을 끼우면 16축 KACHI ONE 1호기가 100% 완성됩니다!"
+    }
+  ],
+  "parts": [
+    {
+      "name": "torso_core_chassis",
+      "file": "print/torso_core_chassis.stl",
+      "is_ref": false,
+      "step": 2,
+      "micro_step": 2,
+      "sub_step": 2.0,
+      "kit_6dof": true,
+      "step_title": "몸통 내부 뼈대 + 서보 6개 & 배터리 장착",
+      "category": "torso",
+      "screws": "M2×6mm × 12개 (ID 1·6·11·14·15·16 서보 귀 고정 · 피치 28.50mm)",
+      "explode_mm": [
+        0,
+        0,
+        0
+      ],
+      "extents_mm": [
+        71.05,
+        79.0,
+        64.15
+      ],
+      "bbox_min_mm": [
+        -34.45,
+        -39.5,
+        75.0
+      ],
+      "bbox_max_mm": [
+        36.6,
+        39.5,
+        139.15
+      ],
+      "volume_cm3": 18.81,
+      "est_pla_g": 12.23,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.16,
+        0.18,
+        0.22,
+        1.0
+      ],
+      "note": "골반 2축(ID 1·6) + 목(ID 11) + 좌우 날개(ID 14·15) + 꼬리(ID 16) 서보 6개 + 2S LiPo(42×22×12mm) 수납"
+    },
+    {
+      "name": "hip_yaw_to_roll_left",
+      "file": "print/hip_yaw_to_roll_left.stl",
+      "is_ref": false,
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.1,
+      "kit_6dof": true,
+      "step_title": "골반 2축 브래킷 (Yaw→Roll→Pitch)",
+      "category": "leg",
+      "screws": "중심축 M2×4mm × 1개 + 혼 나사 M1.7×4mm × 2개 + 서보 귀 M2×6mm × 2개",
+      "explode_mm": [
+        0,
+        22.0,
+        -16
+      ],
+      "extents_mm": [
+        33.6,
+        37.7,
+        21.35
+      ],
+      "bbox_min_mm": [
+        -7.8,
+        3.85,
+        74.65
+      ],
+      "bbox_max_mm": [
+        25.8,
+        41.55,
+        96.0
+      ],
+      "volume_cm3": 2.46,
+      "est_pla_g": 1.6,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.22,
+        0.24,
+        0.28,
+        1.0
+      ],
+      "note": "left Hip Yaw(ID 1) 32.2mm 양날혼 체결 + Hip Roll 서보(ID 2) 고정"
+    },
+    {
+      "name": "hip_roll_to_pitch_left",
+      "file": "print/hip_roll_to_pitch_left.stl",
+      "is_ref": false,
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.2,
+      "kit_6dof": true,
+      "step_title": "골반 2축 브래킷 (Yaw→Roll→Pitch)",
+      "category": "leg",
+      "screws": "중심축 M2×4mm × 1개 + 혼 나사 M1.7×4mm × 2개 + 서보 귀 M2×6mm × 2개",
+      "explode_mm": [
+        22,
+        28.0,
+        -24
+      ],
+      "extents_mm": [
+        36.5,
+        32.2,
+        32.45
+      ],
+      "bbox_min_mm": [
+        -3.55,
+        1.5,
+        57.75
+      ],
+      "bbox_max_mm": [
+        32.95,
+        33.7,
+        90.2
+      ],
+      "volume_cm3": 2.27,
+      "est_pla_g": 1.48,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.26,
+        0.29,
+        0.34,
+        1.0
+      ],
+      "note": "left Hip Roll(ID 2) 32.2mm 양날혼 체결 + 3G 보강 컬럼 + Hip Pitch(ID 3) 고정"
+    },
+    {
+      "name": "thigh_link_left",
+      "file": "print/thigh_link_left.stl",
+      "is_ref": false,
+      "step": 4,
+      "micro_step": 4,
+      "sub_step": 4.0,
+      "kit_6dof": true,
+      "step_title": "역관절 허벅지 링크 조립 (축간 38.42mm)",
+      "category": "leg",
+      "screws": "중심축 M2×4mm × 1개 + 혼 나사 M1.7×4mm × 2개 + 무릎 서보 귀 M2×6mm × 2개",
+      "explode_mm": [
+        0,
+        38.0,
+        -32
+      ],
+      "extents_mm": [
+        53.94,
+        20.1,
+        46.43
+      ],
+      "bbox_min_mm": [
+        -32.7,
+        17.5,
+        30.96
+      ],
+      "bbox_max_mm": [
+        21.25,
+        37.6,
+        77.39
+      ],
+      "volume_cm3": 2.06,
+      "est_pla_g": 1.34,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.18,
+        0.2,
+        0.24,
+        1.0
+      ],
+      "note": "left 허벅지(축간 L=38.42mm): Hip Pitch 혼 체결 + 무릎 서보(ID 4) 고정 (PH0 직선 체결홀 완비)"
+    },
+    {
+      "name": "shin_link_left",
+      "file": "print/shin_link_left.stl",
+      "is_ref": false,
+      "step": 4,
+      "micro_step": 5,
+      "sub_step": 5.0,
+      "kit_6dof": true,
+      "step_title": "역관절 정강이 링크 조립 (축간 38.42mm)",
+      "category": "leg",
+      "screws": "중심축 M2×4mm × 1개 + 혼 나사 M1.7×4mm × 2개 + 발목 서보 귀 M2×6mm × 2개",
+      "explode_mm": [
+        0,
+        44.0,
+        -48
+      ],
+      "extents_mm": [
+        53.94,
+        20.1,
+        46.43
+      ],
+      "bbox_min_mm": [
+        -33.25,
+        17.5,
+        6.96
+      ],
+      "bbox_max_mm": [
+        20.7,
+        37.6,
+        53.39
+      ],
+      "volume_cm3": 2.19,
+      "est_pla_g": 1.42,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.22,
+        0.24,
+        0.29,
+        1.0
+      ],
+      "note": "left 정강이(축간 L=38.42mm): 무릎 혼 체결 + 발목 서보(ID 5) 고정 (PH0 직선 체결홀 완비)"
+    },
+    {
+      "name": "foot_base_left",
+      "file": "print/foot_base_left.stl",
+      "is_ref": false,
+      "step": 4,
+      "micro_step": 6,
+      "sub_step": 6.0,
+      "kit_6dof": true,
+      "step_title": "넓적 발바닥(64×36×5mm) + 논슬립 시트 체결",
+      "category": "foot",
+      "screws": "중심축 M2×4mm × 1개 + 혼 나사 M1.7×4mm × 2개 + 바닥 1mm 실리콘 논슬립 패드",
+      "explode_mm": [
+        0,
+        34.0,
+        -68
+      ],
+      "extents_mm": [
+        64.0,
+        36.0,
+        34.8
+      ],
+      "bbox_min_mm": [
+        -22.0,
+        6.5,
+        0.0
+      ],
+      "bbox_max_mm": [
+        42.0,
+        42.5,
+        34.8
+      ],
+      "volume_cm3": 10.45,
+      "est_pla_g": 6.79,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.14,
+        0.16,
+        0.19,
+        1.0
+      ],
+      "note": "left 넓적 타원 발 (64.0×36.0×5.0 mm) + 발목 혼 체결 (±40° 가동 릴리프 홈 적용)"
+    },
+    {
+      "name": "hip_yaw_to_roll_right",
+      "file": "print/hip_yaw_to_roll_right.stl",
+      "is_ref": false,
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.1,
+      "kit_6dof": false,
+      "step_title": "골반 2축 브래킷 (Yaw→Roll→Pitch)",
+      "category": "leg",
+      "screws": "중심축 M2×4mm × 1개 + 혼 나사 M1.7×4mm × 2개 + 서보 귀 M2×6mm × 2개",
+      "explode_mm": [
+        0,
+        -22.0,
+        -16
+      ],
+      "extents_mm": [
+        33.6,
+        37.7,
+        21.35
+      ],
+      "bbox_min_mm": [
+        -7.8,
+        -41.55,
+        74.65
+      ],
+      "bbox_max_mm": [
+        25.8,
+        -3.85,
+        96.0
+      ],
+      "volume_cm3": 2.46,
+      "est_pla_g": 1.6,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.22,
+        0.24,
+        0.28,
+        1.0
+      ],
+      "note": "right Hip Yaw(ID 6) 32.2mm 양날혼 체결 + Hip Roll 서보(ID 7) 고정"
+    },
+    {
+      "name": "hip_roll_to_pitch_right",
+      "file": "print/hip_roll_to_pitch_right.stl",
+      "is_ref": false,
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.2,
+      "kit_6dof": false,
+      "step_title": "골반 2축 브래킷 (Yaw→Roll→Pitch)",
+      "category": "leg",
+      "screws": "중심축 M2×4mm × 1개 + 혼 나사 M1.7×4mm × 2개 + 서보 귀 M2×6mm × 2개",
+      "explode_mm": [
+        22,
+        -28.0,
+        -24
+      ],
+      "extents_mm": [
+        36.5,
+        32.2,
+        32.45
+      ],
+      "bbox_min_mm": [
+        -3.55,
+        -33.7,
+        57.75
+      ],
+      "bbox_max_mm": [
+        32.95,
+        -1.5,
+        90.2
+      ],
+      "volume_cm3": 2.27,
+      "est_pla_g": 1.48,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.26,
+        0.29,
+        0.34,
+        1.0
+      ],
+      "note": "right Hip Roll(ID 7) 32.2mm 양날혼 체결 + 3G 보강 컬럼 + Hip Pitch(ID 8) 고정"
+    },
+    {
+      "name": "thigh_link_right",
+      "file": "print/thigh_link_right.stl",
+      "is_ref": false,
+      "step": 4,
+      "micro_step": 4,
+      "sub_step": 4.0,
+      "kit_6dof": false,
+      "step_title": "역관절 허벅지 링크 조립 (축간 38.42mm)",
+      "category": "leg",
+      "screws": "중심축 M2×4mm × 1개 + 혼 나사 M1.7×4mm × 2개 + 무릎 서보 귀 M2×6mm × 2개",
+      "explode_mm": [
+        0,
+        -38.0,
+        -32
+      ],
+      "extents_mm": [
+        53.94,
+        20.1,
+        46.43
+      ],
+      "bbox_min_mm": [
+        -32.7,
+        -37.6,
+        30.96
+      ],
+      "bbox_max_mm": [
+        21.25,
+        -17.5,
+        77.39
+      ],
+      "volume_cm3": 2.06,
+      "est_pla_g": 1.34,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.18,
+        0.2,
+        0.24,
+        1.0
+      ],
+      "note": "right 허벅지(축간 L=38.42mm): Hip Pitch 혼 체결 + 무릎 서보(ID 9) 고정 (PH0 직선 체결홀 완비)"
+    },
+    {
+      "name": "shin_link_right",
+      "file": "print/shin_link_right.stl",
+      "is_ref": false,
+      "step": 4,
+      "micro_step": 5,
+      "sub_step": 5.0,
+      "kit_6dof": false,
+      "step_title": "역관절 정강이 링크 조립 (축간 38.42mm)",
+      "category": "leg",
+      "screws": "중심축 M2×4mm × 1개 + 혼 나사 M1.7×4mm × 2개 + 발목 서보 귀 M2×6mm × 2개",
+      "explode_mm": [
+        0,
+        -44.0,
+        -48
+      ],
+      "extents_mm": [
+        53.94,
+        20.1,
+        46.43
+      ],
+      "bbox_min_mm": [
+        -33.25,
+        -37.6,
+        6.96
+      ],
+      "bbox_max_mm": [
+        20.7,
+        -17.5,
+        53.39
+      ],
+      "volume_cm3": 2.19,
+      "est_pla_g": 1.42,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.22,
+        0.24,
+        0.29,
+        1.0
+      ],
+      "note": "right 정강이(축간 L=38.42mm): 무릎 혼 체결 + 발목 서보(ID 10) 고정 (PH0 직선 체결홀 완비)"
+    },
+    {
+      "name": "foot_base_right",
+      "file": "print/foot_base_right.stl",
+      "is_ref": false,
+      "step": 4,
+      "micro_step": 6,
+      "sub_step": 6.0,
+      "kit_6dof": false,
+      "step_title": "넓적 발바닥(64×36×5mm) + 논슬립 시트 체결",
+      "category": "foot",
+      "screws": "중심축 M2×4mm × 1개 + 혼 나사 M1.7×4mm × 2개 + 바닥 1mm 실리콘 논슬립 패드",
+      "explode_mm": [
+        0,
+        -34.0,
+        -68
+      ],
+      "extents_mm": [
+        64.0,
+        36.0,
+        34.8
+      ],
+      "bbox_min_mm": [
+        -22.0,
+        -42.5,
+        0.0
+      ],
+      "bbox_max_mm": [
+        42.0,
+        -6.5,
+        34.8
+      ],
+      "volume_cm3": 10.45,
+      "est_pla_g": 6.79,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.14,
+        0.16,
+        0.19,
+        1.0
+      ],
+      "note": "right 넓적 타원 발 (64.0×36.0×5.0 mm) + 발목 혼 체결 (±40° 가동 릴리프 홈 적용)"
+    },
+    {
+      "name": "neck_yaw_to_pitch",
+      "file": "print/neck_yaw_to_pitch.stl",
+      "is_ref": false,
+      "step": 5,
+      "micro_step": 7,
+      "sub_step": 7.1,
+      "kit_6dof": false,
+      "step_title": "3축 목 짐벌 조립 (Yaw→Pitch→Roll)",
+      "category": "neck",
+      "screws": "중심축 M2×4mm × 1개 + 혼 나사 M1.7×4mm × 2개 + M2×6mm × 2개",
+      "explode_mm": [
+        0,
+        0,
+        22
+      ],
+      "extents_mm": [
+        36.9,
+        34.4,
+        20.5
+      ],
+      "bbox_min_mm": [
+        -24.15,
+        -17.2,
+        144.0
+      ],
+      "bbox_max_mm": [
+        12.75,
+        17.2,
+        164.5
+      ],
+      "volume_cm3": 2.37,
+      "est_pla_g": 1.54,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.16,
+        0.18,
+        0.22,
+        1.0
+      ],
+      "note": "Neck Yaw(ID 11 · Y축 90° 양날혼) 직선 드라이버 체결 + Neck Pitch 서보(ID 12) 고정"
+    },
+    {
+      "name": "neck_pitch_to_roll",
+      "file": "print/neck_pitch_to_roll.stl",
+      "is_ref": false,
+      "step": 5,
+      "micro_step": 7,
+      "sub_step": 7.2,
+      "kit_6dof": false,
+      "step_title": "3축 목 짐벌 조립 (Yaw→Pitch→Roll)",
+      "category": "neck",
+      "screws": "중심축 M2×4mm × 1개 + 혼 나사 M1.7×4mm × 2개 + M2×6mm × 2개",
+      "explode_mm": [
+        -14,
+        18,
+        36
+      ],
+      "extents_mm": [
+        33.6,
+        36.9,
+        44.55
+      ],
+      "bbox_min_mm": [
+        -16.8,
+        -12.75,
+        148.7
+      ],
+      "bbox_max_mm": [
+        16.8,
+        24.15,
+        193.25
+      ],
+      "volume_cm3": 2.68,
+      "est_pla_g": 1.74,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.22,
+        0.25,
+        0.3,
+        1.0
+      ],
+      "note": "Neck Pitch(ID 12) 32.2mm 혼 체결 + Head Roll 서보(ID 13) 고정"
+    },
+    {
+      "name": "head_shell_rear",
+      "file": "print/head_shell_rear.stl",
+      "is_ref": false,
+      "step": 6,
+      "micro_step": 8,
+      "sub_step": 8.0,
+      "kit_6dof": false,
+      "step_title": "조약돌 후면 두상 ID 13 선(先)체결",
+      "category": "head",
+      "screws": "ID 13 중심축 M2×4mm × 1개 + 혼 나사 M1.7×4mm × 2개 (전면 개방 상태 직선 체결!)",
+      "explode_mm": [
+        -24,
+        0,
+        48
+      ],
+      "extents_mm": [
+        37.35,
+        88.48,
+        45.52
+      ],
+      "bbox_min_mm": [
+        -28.0,
+        -44.24,
+        162.25
+      ],
+      "bbox_max_mm": [
+        9.35,
+        44.24,
+        207.77
+      ],
+      "volume_cm3": 50.24,
+      "est_pla_g": 32.66,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.11,
+        0.12,
+        0.14,
+        1.0
+      ],
+      "note": "전면이 열린 상태에서 Head Roll(ID 13) 혼에 먼저 직선 드라이버 체결 (파팅라인 0.30mm 유격)"
+    },
+    {
+      "name": "head_shell_front",
+      "file": "print/head_shell_front.stl",
+      "is_ref": false,
+      "step": 6,
+      "micro_step": 9,
+      "sub_step": 9.2,
+      "kit_6dof": false,
+      "step_title": "조약돌 전면 바이저(Pi+광학계) 결합 & 헤드 마감",
+      "category": "head",
+      "screws": "M2.5×5mm × 4개(벤치 선조립) + 후면 카운터보어 M2×8mm × 4개",
+      "explode_mm": [
+        24,
+        0,
+        48
+      ],
+      "extents_mm": [
+        22.85,
+        89.85,
+        46.05
+      ],
+      "bbox_min_mm": [
+        9.65,
+        -44.92,
+        161.94
+      ],
+      "bbox_max_mm": [
+        32.5,
+        44.92,
+        207.99
+      ],
+      "volume_cm3": 18.11,
+      "est_pla_g": 11.77,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.12,
+        0.13,
+        0.15,
+        1.0
+      ],
+      "note": "Pi Zero 2W / Radxa Zero 3W(65.0×30.0mm) 일체형 보스 내장 전면 바이저 하우징"
+    },
+    {
+      "name": "head_faceplate",
+      "file": "print/head_faceplate.stl",
+      "is_ref": false,
+      "step": 6,
+      "micro_step": 9,
+      "sub_step": 9.1,
+      "kit_6dof": false,
+      "step_title": "조약돌 전면 바이저(Pi+광학계) 결합 & 헤드 마감",
+      "category": "head",
+      "screws": "전면 단차 슬립핏 (75.0×34.4×1.15mm · 유격 0.15mm)",
+      "explode_mm": [
+        36,
+        0,
+        48
+      ],
+      "extents_mm": [
+        1.15,
+        75.0,
+        34.4
+      ],
+      "bbox_min_mm": [
+        31.35,
+        -37.5,
+        167.8
+      ],
+      "bbox_max_mm": [
+        32.5,
+        37.5,
+        202.2
+      ],
+      "volume_cm3": 1.59,
+      "est_pla_g": 1.03,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.22,
+        0.24,
+        0.27,
+        1.0
+      ],
+      "note": "새틴 차콜 라이카 전면 페이스플레이트 (메인 Ø31.4 / 보조 Ø14.9 / LED Ø3.1 홀)"
+    },
+    {
+      "name": "head_lens_barrel",
+      "file": "print/head_lens_barrel.stl",
+      "is_ref": false,
+      "step": 6,
+      "micro_step": 9,
+      "sub_step": 9.1,
+      "kit_6dof": false,
+      "step_title": "조약돌 전면 바이저(Pi+광학계) 결합 & 헤드 마감",
+      "category": "head",
+      "screws": "전면 스냅 체결 (외경 Ø31.0mm · 널링 Ø32.9mm)",
+      "explode_mm": [
+        48,
+        -6,
+        48
+      ],
+      "extents_mm": [
+        9.0,
+        33.76,
+        33.76
+      ],
+      "bbox_min_mm": [
+        31.6,
+        -30.38,
+        168.12
+      ],
+      "bbox_max_mm": [
+        40.6,
+        3.38,
+        201.88
+      ],
+      "volume_cm3": 3.79,
+      "est_pla_g": 2.46,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.84,
+        0.86,
+        0.89,
+        1.0
+      ],
+      "note": "24줄 널링 가공 알루미늄 스타일 라이카 메인 렌즈 경통 (내경 Ø21.5mm)"
+    },
+    {
+      "name": "head_lens_glass",
+      "file": "print/head_lens_glass.stl",
+      "is_ref": false,
+      "step": 6,
+      "micro_step": 9,
+      "sub_step": 9.1,
+      "kit_6dof": false,
+      "step_title": "조약돌 전면 바이저(Pi+광학계) 결합 & 헤드 마감",
+      "category": "head",
+      "screws": "경통 내부 삽입 (Ø21.1×2.2mm)",
+      "explode_mm": [
+        54,
+        -6,
+        48
+      ],
+      "extents_mm": [
+        2.2,
+        21.1,
+        21.1
+      ],
+      "bbox_min_mm": [
+        34.1,
+        -24.05,
+        174.45
+      ],
+      "bbox_max_mm": [
+        36.3,
+        -2.95,
+        195.55
+      ],
+      "volume_cm3": 0.77,
+      "est_pla_g": 0.5,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.03,
+        0.06,
+        0.11,
+        1.0
+      ],
+      "note": "딥 옵시디언 광학 렌즈 글래스 (경통 내경 대비 0.20mm 유격)"
+    },
+    {
+      "name": "head_iris_blades",
+      "file": "print/head_iris_blades.stl",
+      "is_ref": false,
+      "step": 6,
+      "micro_step": 9,
+      "sub_step": 9.1,
+      "kit_6dof": false,
+      "step_title": "조약돌 전면 바이저(Pi+광학계) 결합 & 헤드 마감",
+      "category": "head",
+      "screws": "경통 내부 삽입 (외경 Ø21.0mm · 내경 Ø11.6mm)",
+      "explode_mm": [
+        60,
+        -6,
+        48
+      ],
+      "extents_mm": [
+        1.0,
+        21.0,
+        21.0
+      ],
+      "bbox_min_mm": [
+        36.7,
+        -24.0,
+        174.5
+      ],
+      "bbox_max_mm": [
+        37.7,
+        -3.0,
+        195.5
+      ],
+      "volume_cm3": 0.24,
+      "est_pla_g": 0.16,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.28,
+        0.31,
+        0.36,
+        1.0
+      ],
+      "note": "6매 기계식 조리개 블레이드 디테일 (원형 외경 트리밍 0.00mm³ 무간섭)"
+    },
+    {
+      "name": "head_lens_aux",
+      "file": "print/head_lens_aux.stl",
+      "is_ref": false,
+      "step": 6,
+      "micro_step": 9,
+      "sub_step": 9.1,
+      "kit_6dof": false,
+      "step_title": "조약돌 전면 바이저(Pi+광학계) 결합 & 헤드 마감",
+      "category": "head",
+      "screws": "전면 스냅 (외경 Ø14.5mm)",
+      "explode_mm": [
+        46,
+        8,
+        48
+      ],
+      "extents_mm": [
+        3.8,
+        14.5,
+        14.5
+      ],
+      "bbox_min_mm": [
+        31.6,
+        11.75,
+        179.75
+      ],
+      "bbox_max_mm": [
+        35.4,
+        26.25,
+        194.25
+      ],
+      "volume_cm3": 0.35,
+      "est_pla_g": 0.23,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.28,
+        0.31,
+        0.36,
+        1.0
+      ],
+      "note": "건메탈 보조 센서(VL53L8CX ToF) 베젤"
+    },
+    {
+      "name": "head_lens_aux_glass",
+      "file": "print/head_lens_aux_glass.stl",
+      "is_ref": false,
+      "step": 6,
+      "micro_step": 9,
+      "sub_step": 9.1,
+      "kit_6dof": false,
+      "step_title": "조약돌 전면 바이저(Pi+광학계) 결합 & 헤드 마감",
+      "category": "head",
+      "screws": "베젤 내부 삽입 (Ø9.86×1.7mm)",
+      "explode_mm": [
+        52,
+        8,
+        48
+      ],
+      "extents_mm": [
+        1.7,
+        9.86,
+        9.86
+      ],
+      "bbox_min_mm": [
+        33.2,
+        14.07,
+        182.07
+      ],
+      "bbox_max_mm": [
+        34.9,
+        23.93,
+        191.93
+      ],
+      "volume_cm3": 0.13,
+      "est_pla_g": 0.08,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.04,
+        0.07,
+        0.12,
+        1.0
+      ],
+      "note": "보조 ToF 광학 윈도우"
+    },
+    {
+      "name": "head_power_led",
+      "file": "print/head_power_led.stl",
+      "is_ref": false,
+      "step": 6,
+      "micro_step": 9,
+      "sub_step": 9.1,
+      "kit_6dof": false,
+      "step_title": "조약돌 전면 바이저(Pi+광학계) 결합 & 헤드 마감",
+      "category": "head",
+      "screws": "페이스플레이트 Ø3.1mm 홀 삽입 (Ø2.76×1.3mm)",
+      "explode_mm": [
+        46,
+        4,
+        46
+      ],
+      "extents_mm": [
+        1.3,
+        2.76,
+        2.76
+      ],
+      "bbox_min_mm": [
+        32.6,
+        9.12,
+        175.12
+      ],
+      "bbox_max_mm": [
+        33.9,
+        11.88,
+        177.88
+      ],
+      "volume_cm3": 0.01,
+      "est_pla_g": 0.01,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.14,
+        0.9,
+        0.42,
+        1.0
+      ],
+      "note": "시그니처 에메랄드 그린 상태 LED 캡"
+    },
+    {
+      "name": "torso_shell_front",
+      "file": "print/torso_shell_front.stl",
+      "is_ref": false,
+      "step": 7,
+      "micro_step": 10,
+      "sub_step": 10.0,
+      "kit_6dof": false,
+      "step_title": "매트 세라믹 전·후면 몸통 쉘 볼트 체결",
+      "category": "torso",
+      "screws": "측면 M2×8mm × 2개 (X=+10.0, Z=109.55mm 좌·우)",
+      "explode_mm": [
+        38,
+        0,
+        0
+      ],
+      "extents_mm": [
+        40.53,
+        88.3,
+        66.5
+      ],
+      "bbox_min_mm": [
+        2.15,
+        -44.15,
+        76.0
+      ],
+      "bbox_max_mm": [
+        42.68,
+        44.15,
+        142.5
+      ],
+      "volume_cm3": 20.58,
+      "est_pla_g": 13.38,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.95,
+        0.93,
+        0.89,
+        1.0
+      ],
+      "note": "매트 세라믹 화이트 전면 쉘 (X≥+2.15mm · 후면 쉘과 0.30mm 정밀 파팅라인)"
+    },
+    {
+      "name": "torso_shell_rear",
+      "file": "print/torso_shell_rear.stl",
+      "is_ref": false,
+      "step": 7,
+      "micro_step": 10,
+      "sub_step": 10.0,
+      "kit_6dof": false,
+      "step_title": "매트 세라믹 전·후면 몸통 쉘 볼트 체결",
+      "category": "torso",
+      "screws": "측면 M2×8mm × 2개 (X=-6.0, Z=109.55mm 좌·우)",
+      "explode_mm": [
+        -40,
+        0,
+        0
+      ],
+      "extents_mm": [
+        43.53,
+        88.3,
+        66.5
+      ],
+      "bbox_min_mm": [
+        -41.68,
+        -44.15,
+        76.0
+      ],
+      "bbox_max_mm": [
+        1.85,
+        44.15,
+        142.5
+      ],
+      "volume_cm3": 16.92,
+      "est_pla_g": 11.0,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.95,
+        0.93,
+        0.89,
+        1.0
+      ],
+      "note": "매트 세라믹 화이트 후면 쉘 (날개·꼬리 무분해 PH0 드라이버 서비스 포트 완비)"
+    },
+    {
+      "name": "wing_left_black",
+      "file": "print/wing_left_black.stl",
+      "is_ref": false,
+      "step": 7,
+      "micro_step": 11,
+      "sub_step": 11.0,
+      "kit_6dof": true,
+      "step_title": "X축 85° 파닥이는 한국 까치 양날개(ID 14·15) 체결",
+      "category": "wing",
+      "screws": "ID 14 중심축 M2×4mm × 1개 + 32.2mm 양날혼 나사 M1.7×4mm × 2개",
+      "explode_mm": [
+        0,
+        48,
+        8
+      ],
+      "extents_mm": [
+        46.73,
+        39.8,
+        74.36
+      ],
+      "bbox_min_mm": [
+        -22.5,
+        13.8,
+        60.14
+      ],
+      "bbox_max_mm": [
+        24.23,
+        53.6,
+        134.5
+      ],
+      "volume_cm3": 16.11,
+      "est_pla_g": 10.47,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.11,
+        0.12,
+        0.14,
+        1.0
+      ],
+      "note": "X축 외측 상방 0°~85° 전구간 0.00mm³ 무간섭 왼쪽 날개 본체"
+    },
+    {
+      "name": "wing_left_sapphire",
+      "file": "print/wing_left_sapphire.stl",
+      "is_ref": false,
+      "step": 7,
+      "micro_step": 11,
+      "sub_step": 11.1,
+      "kit_6dof": true,
+      "step_title": "X축 85° 파닥이는 한국 까치 양날개(ID 14·15) 체결",
+      "category": "wing",
+      "screws": "날개 외측 투톤 인레이 결합",
+      "explode_mm": [
+        -4,
+        58,
+        8
+      ],
+      "extents_mm": [
+        19.87,
+        3.5,
+        55.51
+      ],
+      "bbox_min_mm": [
+        -11.65,
+        50.1,
+        75.05
+      ],
+      "bbox_max_mm": [
+        8.22,
+        53.6,
+        130.56
+      ],
+      "volume_cm3": 1.67,
+      "est_pla_g": 1.09,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.11,
+        0.28,
+        0.72,
+        1.0
+      ],
+      "note": "한국 까치 사파이어 블루 왼쪽 깃털 인레이"
+    },
+    {
+      "name": "wing_right_black",
+      "file": "print/wing_right_black.stl",
+      "is_ref": false,
+      "step": 7,
+      "micro_step": 11,
+      "sub_step": 11.0,
+      "kit_6dof": false,
+      "step_title": "X축 85° 파닥이는 한국 까치 양날개(ID 14·15) 체결",
+      "category": "wing",
+      "screws": "ID 15 중심축 M2×4mm × 1개 + 32.2mm 양날혼 나사 M1.7×4mm × 2개",
+      "explode_mm": [
+        0,
+        -48,
+        8
+      ],
+      "extents_mm": [
+        46.73,
+        39.8,
+        74.36
+      ],
+      "bbox_min_mm": [
+        -22.5,
+        -53.6,
+        60.14
+      ],
+      "bbox_max_mm": [
+        24.23,
+        -13.8,
+        134.5
+      ],
+      "volume_cm3": 16.11,
+      "est_pla_g": 10.47,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.11,
+        0.12,
+        0.14,
+        1.0
+      ],
+      "note": "X축 외측 상방 0°~85° 전구간 0.00mm³ 무간섭 오른쪽 날개 본체"
+    },
+    {
+      "name": "wing_right_sapphire",
+      "file": "print/wing_right_sapphire.stl",
+      "is_ref": false,
+      "step": 7,
+      "micro_step": 11,
+      "sub_step": 11.1,
+      "kit_6dof": false,
+      "step_title": "X축 85° 파닥이는 한국 까치 양날개(ID 14·15) 체결",
+      "category": "wing",
+      "screws": "날개 외측 투톤 인레이 결합",
+      "explode_mm": [
+        -4,
+        -58,
+        8
+      ],
+      "extents_mm": [
+        19.87,
+        3.5,
+        55.51
+      ],
+      "bbox_min_mm": [
+        -11.65,
+        -53.6,
+        75.05
+      ],
+      "bbox_max_mm": [
+        8.22,
+        -50.1,
+        130.56
+      ],
+      "volume_cm3": 1.67,
+      "est_pla_g": 1.09,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.11,
+        0.28,
+        0.72,
+        1.0
+      ],
+      "note": "한국 까치 사파이어 블루 오른쪽 깃털 인레이"
+    },
+    {
+      "name": "tail_black_bar",
+      "file": "print/tail_black_bar.stl",
+      "is_ref": false,
+      "step": 7,
+      "micro_step": 12,
+      "sub_step": 12.0,
+      "kit_6dof": false,
+      "step_title": "+46° 치켜든 가동형 까치 꼬리(ID 16) 마감",
+      "category": "tail",
+      "screws": "ID 16 중심축 M2×4mm × 1개 + 32.2mm 양날혼 나사 M1.7×4mm × 2개",
+      "explode_mm": [
+        -54,
+        0,
+        14
+      ],
+      "extents_mm": [
+        80.14,
+        26.85,
+        71.14
+      ],
+      "bbox_min_mm": [
+        -92.03,
+        -8.25,
+        84.64
+      ],
+      "bbox_max_mm": [
+        -11.89,
+        18.6,
+        155.78
+      ],
+      "volume_cm3": 9.91,
+      "est_pla_g": 6.44,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.11,
+        0.12,
+        0.14,
+        1.0
+      ],
+      "note": "가동형 잉크블랙 까치 꼬리 본체 (±25° 전구간 0.00mm³ 무간섭 · 측면 드라이버 포트 직결)"
+    },
+    {
+      "name": "tail_sapphire_tip",
+      "file": "print/tail_sapphire_tip.stl",
+      "is_ref": false,
+      "step": 7,
+      "micro_step": 12,
+      "sub_step": 12.1,
+      "kit_6dof": false,
+      "step_title": "+46° 치켜든 가동형 까치 꼬리(ID 16) 마감",
+      "category": "tail",
+      "screws": "꼬리 끝 투톤 인레이 결합",
+      "explode_mm": [
+        -66,
+        0,
+        22
+      ],
+      "extents_mm": [
+        21.71,
+        16.5,
+        22.13
+      ],
+      "bbox_min_mm": [
+        -108.7,
+        -8.25,
+        150.91
+      ],
+      "bbox_max_mm": [
+        -86.99,
+        8.25,
+        173.04
+      ],
+      "volume_cm3": 2.74,
+      "est_pla_g": 1.78,
+      "watertight": true,
+      "step_solids": 1,
+      "stl_bodies": 1,
+      "rgba": [
+        0.11,
+        0.28,
+        0.72,
+        1.0
+      ],
+      "note": "사파이어 블루 까치 꼬리 끝 포인트"
+    }
+  ],
+  "ref_servos": [
+    {
+      "id": 1,
+      "name": "left_hip_yaw",
+      "step": 2,
+      "micro_step": 2,
+      "sub_step": 2.1,
+      "kit_6dof": true,
+      "holder": "torso_core_chassis",
+      "driven": "hip_yaw_to_roll_left",
+      "origin": [
+        9.0,
+        17.0,
+        96.0
+      ],
+      "shaft_dir": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "ear_dir": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "matrix4": [
+        -1.0,
+        0.0,
+        0.0,
+        9.0,
+        0.0,
+        1.0,
+        0.0,
+        17.0,
+        0.0,
+        0.0,
+        -1.0,
+        96.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "horn_angle_deg": 0.0,
+      "explode_mm": [
+        18.0,
+        22.0,
+        -20.0
+      ]
+    },
+    {
+      "id": 2,
+      "name": "left_hip_roll",
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.15,
+      "kit_6dof": true,
+      "holder": "hip_yaw_to_roll_left",
+      "driven": "hip_roll_to_pitch_left",
+      "origin": [
+        19.0,
+        17.0,
+        83.5
+      ],
+      "shaft_dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "ear_dir": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "matrix4": [
+        0.0,
+        0.0,
+        1.0,
+        19.0,
+        1.0,
+        0.0,
+        0.0,
+        17.0,
+        0.0,
+        1.0,
+        0.0,
+        83.5,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "horn_angle_deg": 0.0,
+      "explode_mm": [
+        18.0,
+        22.0,
+        -20.0
+      ]
+    },
+    {
+      "id": 3,
+      "name": "left_hip_pitch",
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.25,
+      "kit_6dof": true,
+      "holder": "hip_roll_to_pitch_left",
+      "driven": "thigh_link_left",
+      "origin": [
+        9.0,
+        33.0,
+        66.0
+      ],
+      "shaft_dir": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "ear_dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "matrix4": [
+        1.0,
+        0.0,
+        0.0,
+        9.0,
+        0.0,
+        0.0,
+        1.0,
+        33.0,
+        0.0,
+        -1.0,
+        0.0,
+        66.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "horn_angle_deg": -38.66,
+      "explode_mm": [
+        18.0,
+        22.0,
+        -20.0
+      ]
+    },
+    {
+      "id": 4,
+      "name": "left_knee",
+      "step": 4,
+      "micro_step": 4,
+      "sub_step": 4.1,
+      "kit_6dof": true,
+      "holder": "thigh_link_left",
+      "driven": "shin_link_left",
+      "origin": [
+        -21.0,
+        33.0,
+        42.0
+      ],
+      "shaft_dir": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "ear_dir": [
+        0.7809,
+        0.0,
+        0.6247
+      ],
+      "matrix4": [
+        0.7808688094430304,
+        0.6246950475544243,
+        0.0,
+        -21.0,
+        0.0,
+        0.0,
+        1.0,
+        33.0,
+        0.6246950475544243,
+        -0.7808688094430304,
+        0.0,
+        42.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "horn_angle_deg": -102.68,
+      "explode_mm": [
+        18.0,
+        22.0,
+        -20.0
+      ]
+    },
+    {
+      "id": 5,
+      "name": "left_ankle",
+      "step": 4,
+      "micro_step": 5,
+      "sub_step": 5.1,
+      "kit_6dof": true,
+      "holder": "shin_link_left",
+      "driven": "foot_base_left",
+      "origin": [
+        9.0,
+        33.0,
+        18.0
+      ],
+      "shaft_dir": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "ear_dir": [
+        -0.7809,
+        0.0,
+        0.6247
+      ],
+      "matrix4": [
+        -0.7808688094430304,
+        0.6246950475544243,
+        0.0,
+        9.0,
+        0.0,
+        -0.0,
+        1.0,
+        33.0,
+        0.6246950475544243,
+        0.7808688094430304,
+        0.0,
+        18.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "horn_angle_deg": 51.34,
+      "explode_mm": [
+        18.0,
+        22.0,
+        -20.0
+      ]
+    },
+    {
+      "id": 6,
+      "name": "right_hip_yaw",
+      "step": 2,
+      "micro_step": 2,
+      "sub_step": 2.1,
+      "kit_6dof": false,
+      "holder": "torso_core_chassis",
+      "driven": "hip_yaw_to_roll_right",
+      "origin": [
+        9.0,
+        -17.0,
+        96.0
+      ],
+      "shaft_dir": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "ear_dir": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "matrix4": [
+        -1.0,
+        0.0,
+        0.0,
+        9.0,
+        0.0,
+        1.0,
+        0.0,
+        -17.0,
+        0.0,
+        0.0,
+        -1.0,
+        96.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "horn_angle_deg": 0.0,
+      "explode_mm": [
+        -18.0,
+        -22.0,
+        -20.0
+      ]
+    },
+    {
+      "id": 7,
+      "name": "right_hip_roll",
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.15,
+      "kit_6dof": false,
+      "holder": "hip_yaw_to_roll_right",
+      "driven": "hip_roll_to_pitch_right",
+      "origin": [
+        19.0,
+        -17.0,
+        83.5
+      ],
+      "shaft_dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "ear_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "matrix4": [
+        0.0,
+        0.0,
+        1.0,
+        19.0,
+        -1.0,
+        0.0,
+        0.0,
+        -17.0,
+        0.0,
+        -1.0,
+        0.0,
+        83.5,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "horn_angle_deg": 0.0,
+      "explode_mm": [
+        -18.0,
+        -22.0,
+        -20.0
+      ]
+    },
+    {
+      "id": 8,
+      "name": "right_hip_pitch",
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.25,
+      "kit_6dof": false,
+      "holder": "hip_roll_to_pitch_right",
+      "driven": "thigh_link_right",
+      "origin": [
+        9.0,
+        -33.0,
+        66.0
+      ],
+      "shaft_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "ear_dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "matrix4": [
+        1.0,
+        -0.0,
+        0.0,
+        9.0,
+        0.0,
+        0.0,
+        -1.0,
+        -33.0,
+        0.0,
+        1.0,
+        0.0,
+        66.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "horn_angle_deg": 38.66,
+      "explode_mm": [
+        -18.0,
+        -22.0,
+        -20.0
+      ]
+    },
+    {
+      "id": 9,
+      "name": "right_knee",
+      "step": 4,
+      "micro_step": 4,
+      "sub_step": 4.1,
+      "kit_6dof": false,
+      "holder": "thigh_link_right",
+      "driven": "shin_link_right",
+      "origin": [
+        -21.0,
+        -33.0,
+        42.0
+      ],
+      "shaft_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "ear_dir": [
+        0.7809,
+        0.0,
+        0.6247
+      ],
+      "matrix4": [
+        0.7808688094430304,
+        -0.6246950475544243,
+        0.0,
+        -21.0,
+        0.0,
+        0.0,
+        -1.0,
+        -33.0,
+        0.6246950475544243,
+        0.7808688094430304,
+        0.0,
+        42.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "horn_angle_deg": 102.68,
+      "explode_mm": [
+        -18.0,
+        -22.0,
+        -20.0
+      ]
+    },
+    {
+      "id": 10,
+      "name": "right_ankle",
+      "step": 4,
+      "micro_step": 5,
+      "sub_step": 5.1,
+      "kit_6dof": false,
+      "holder": "shin_link_right",
+      "driven": "foot_base_right",
+      "origin": [
+        9.0,
+        -33.0,
+        18.0
+      ],
+      "shaft_dir": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "ear_dir": [
+        -0.7809,
+        0.0,
+        0.6247
+      ],
+      "matrix4": [
+        -0.7808688094430304,
+        -0.6246950475544243,
+        0.0,
+        9.0,
+        0.0,
+        -0.0,
+        -1.0,
+        -33.0,
+        0.6246950475544243,
+        -0.7808688094430304,
+        0.0,
+        18.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "horn_angle_deg": -51.34,
+      "explode_mm": [
+        -18.0,
+        -22.0,
+        -20.0
+      ]
+    },
+    {
+      "id": 11,
+      "name": "neck_yaw",
+      "step": 2,
+      "micro_step": 2,
+      "sub_step": 2.1,
+      "kit_6dof": false,
+      "holder": "torso_core_chassis",
+      "driven": "neck_yaw_to_pitch",
+      "origin": [
+        0.0,
+        0.0,
+        144.0
+      ],
+      "shaft_dir": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "ear_dir": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "matrix4": [
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        144.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "horn_angle_deg": 90.0,
+      "explode_mm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": 12,
+      "name": "neck_pitch",
+      "step": 5,
+      "micro_step": 7,
+      "sub_step": 7.15,
+      "kit_6dof": false,
+      "holder": "neck_yaw_to_pitch",
+      "driven": "neck_pitch_to_roll",
+      "origin": [
+        0.0,
+        14.0,
+        155.5
+      ],
+      "shaft_dir": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "ear_dir": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "matrix4": [
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -0.0,
+        1.0,
+        14.0,
+        0.0,
+        1.0,
+        0.0,
+        155.5,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "horn_angle_deg": 0.0,
+      "explode_mm": [
+        18.0,
+        22.0,
+        0.0
+      ]
+    },
+    {
+      "id": 13,
+      "name": "head_roll",
+      "step": 5,
+      "micro_step": 7,
+      "sub_step": 7.25,
+      "kit_6dof": false,
+      "holder": "neck_pitch_to_roll",
+      "driven": "head_shell_rear",
+      "origin": [
+        4.0,
+        0.0,
+        185.0
+      ],
+      "shaft_dir": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "ear_dir": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "matrix4": [
+        0.0,
+        0.0,
+        1.0,
+        4.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        185.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "horn_angle_deg": 0.0,
+      "explode_mm": [
+        0.0,
+        0.0,
+        24.0
+      ]
+    },
+    {
+      "id": 14,
+      "name": "left_wing",
+      "step": 2,
+      "micro_step": 2,
+      "sub_step": 2.1,
+      "kit_6dof": true,
+      "holder": "torso_core_chassis",
+      "driven": "wing_left_black",
+      "origin": [
+        -14.0,
+        31.0,
+        126.0
+      ],
+      "shaft_dir": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "ear_dir": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "matrix4": [
+        0.0,
+        -0.0,
+        -1.0,
+        -14.0,
+        0.0,
+        -1.0,
+        0.0,
+        31.0,
+        -1.0,
+        -0.0,
+        0.0,
+        126.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "horn_angle_deg": -90.0,
+      "explode_mm": [
+        18.0,
+        22.0,
+        0.0
+      ]
+    },
+    {
+      "id": 15,
+      "name": "right_wing",
+      "step": 2,
+      "micro_step": 2,
+      "sub_step": 2.1,
+      "kit_6dof": false,
+      "holder": "torso_core_chassis",
+      "driven": "wing_right_black",
+      "origin": [
+        -14.0,
+        -31.0,
+        126.0
+      ],
+      "shaft_dir": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "ear_dir": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "matrix4": [
+        0.0,
+        -0.0,
+        -1.0,
+        -14.0,
+        0.0,
+        -1.0,
+        0.0,
+        -31.0,
+        -1.0,
+        -0.0,
+        0.0,
+        126.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "horn_angle_deg": 90.0,
+      "explode_mm": [
+        -18.0,
+        -22.0,
+        0.0
+      ]
+    },
+    {
+      "id": 16,
+      "name": "tail_pitch",
+      "step": 2,
+      "micro_step": 2,
+      "sub_step": 2.1,
+      "kit_6dof": false,
+      "holder": "torso_core_chassis",
+      "driven": "tail_black_bar",
+      "origin": [
+        -26.0,
+        14.0,
+        99.0
+      ],
+      "shaft_dir": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "ear_dir": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "matrix4": [
+        0.0,
+        -1.0,
+        0.0,
+        -26.0,
+        0.0,
+        0.0,
+        1.0,
+        14.0,
+        -1.0,
+        0.0,
+        0.0,
+        99.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "horn_angle_deg": 136.0,
+      "explode_mm": [
+        18.0,
+        22.0,
+        -20.0
+      ]
+    }
+  ],
+  "fasteners": [
+    {
+      "id": 1,
+      "type": "M2×6mm",
+      "role": "ID1 서보 귀 볼트 #1 (피치 28.50mm)",
+      "target_part": "torso_core_chassis",
+      "step": 2,
+      "micro_step": 2,
+      "sub_step": 2.1,
+      "kit_6dof": true,
+      "pos_mm": [
+        17.55,
+        17.0,
+        106.05
+      ],
+      "axis": [
+        -0.0,
+        -0.0,
+        1.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 2,
+      "type": "M2×6mm",
+      "role": "ID1 서보 귀 볼트 #2 (피치 28.50mm)",
+      "target_part": "torso_core_chassis",
+      "step": 2,
+      "micro_step": 2,
+      "sub_step": 2.1,
+      "kit_6dof": true,
+      "pos_mm": [
+        -10.95,
+        17.0,
+        106.05
+      ],
+      "axis": [
+        -0.0,
+        -0.0,
+        1.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 3,
+      "type": "M2×4mm(중심축)",
+      "role": "ID1→hip_yaw_to_roll_left 스플라인 중심축 나사",
+      "target_part": "hip_yaw_to_roll_left",
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.1,
+      "kit_6dof": true,
+      "pos_mm": [
+        9.0,
+        17.0,
+        92.8
+      ],
+      "axis": [
+        -0.0,
+        -0.0,
+        1.0
+      ],
+      "head_d_mm": 3.6,
+      "shank_d_mm": 2.0,
+      "len_mm": 4.5,
+      "color": "#38bdf8"
+    },
+    {
+      "id": 4,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID1→hip_yaw_to_roll_left 양날혼 체결 나사 #1 (±10.43mm)",
+      "target_part": "hip_yaw_to_roll_left",
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.1,
+      "kit_6dof": true,
+      "pos_mm": [
+        19.43,
+        17.0,
+        91.6
+      ],
+      "axis": [
+        -0.0,
+        -0.0,
+        1.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 5,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID1→hip_yaw_to_roll_left 양날혼 체결 나사 #2 (±10.43mm)",
+      "target_part": "hip_yaw_to_roll_left",
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.1,
+      "kit_6dof": true,
+      "pos_mm": [
+        -1.43,
+        17.0,
+        91.6
+      ],
+      "axis": [
+        -0.0,
+        -0.0,
+        1.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 6,
+      "type": "M2×6mm",
+      "role": "ID2 서보 귀 볼트 #1 (피치 28.50mm)",
+      "target_part": "hip_yaw_to_roll_left",
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.15,
+      "kit_6dof": true,
+      "pos_mm": [
+        8.95,
+        8.45,
+        83.5
+      ],
+      "axis": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 7,
+      "type": "M2×6mm",
+      "role": "ID2 서보 귀 볼트 #2 (피치 28.50mm)",
+      "target_part": "hip_yaw_to_roll_left",
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.15,
+      "kit_6dof": true,
+      "pos_mm": [
+        8.95,
+        36.95,
+        83.5
+      ],
+      "axis": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 8,
+      "type": "M2×4mm(중심축)",
+      "role": "ID2→hip_roll_to_pitch_left 스플라인 중심축 나사",
+      "target_part": "hip_roll_to_pitch_left",
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.2,
+      "kit_6dof": true,
+      "pos_mm": [
+        22.2,
+        17.0,
+        83.5
+      ],
+      "axis": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.6,
+      "shank_d_mm": 2.0,
+      "len_mm": 4.5,
+      "color": "#38bdf8"
+    },
+    {
+      "id": 9,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID2→hip_roll_to_pitch_left 양날혼 체결 나사 #1 (±10.43mm)",
+      "target_part": "hip_roll_to_pitch_left",
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.2,
+      "kit_6dof": true,
+      "pos_mm": [
+        23.4,
+        6.57,
+        83.5
+      ],
+      "axis": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 10,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID2→hip_roll_to_pitch_left 양날혼 체결 나사 #2 (±10.43mm)",
+      "target_part": "hip_roll_to_pitch_left",
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.2,
+      "kit_6dof": true,
+      "pos_mm": [
+        23.4,
+        27.43,
+        83.5
+      ],
+      "axis": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 11,
+      "type": "M2×6mm",
+      "role": "ID3 서보 귀 볼트 #1 (피치 28.50mm)",
+      "target_part": "hip_roll_to_pitch_left",
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.25,
+      "kit_6dof": true,
+      "pos_mm": [
+        0.45,
+        22.95,
+        66.0
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 12,
+      "type": "M2×6mm",
+      "role": "ID3 서보 귀 볼트 #2 (피치 28.50mm)",
+      "target_part": "hip_roll_to_pitch_left",
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.25,
+      "kit_6dof": true,
+      "pos_mm": [
+        28.95,
+        22.95,
+        66.0
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 13,
+      "type": "M2×4mm(중심축)",
+      "role": "ID3→thigh_link_left 스플라인 중심축 나사",
+      "target_part": "thigh_link_left",
+      "step": 4,
+      "micro_step": 4,
+      "sub_step": 4.0,
+      "kit_6dof": true,
+      "pos_mm": [
+        9.0,
+        36.2,
+        66.0
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.6,
+      "shank_d_mm": 2.0,
+      "len_mm": 4.5,
+      "color": "#38bdf8"
+    },
+    {
+      "id": 14,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID3→thigh_link_left 양날혼 체결 나사 #1 (±10.43mm)",
+      "target_part": "thigh_link_left",
+      "step": 4,
+      "micro_step": 4,
+      "sub_step": 4.0,
+      "kit_6dof": true,
+      "pos_mm": [
+        0.86,
+        37.4,
+        59.48
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 15,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID3→thigh_link_left 양날혼 체결 나사 #2 (±10.43mm)",
+      "target_part": "thigh_link_left",
+      "step": 4,
+      "micro_step": 4,
+      "sub_step": 4.0,
+      "kit_6dof": true,
+      "pos_mm": [
+        17.14,
+        37.4,
+        72.52
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 16,
+      "type": "M2×6mm",
+      "role": "ID4 서보 귀 볼트 #1 (피치 28.50mm)",
+      "target_part": "thigh_link_left",
+      "step": 4,
+      "micro_step": 4,
+      "sub_step": 4.1,
+      "kit_6dof": true,
+      "pos_mm": [
+        -27.68,
+        22.95,
+        36.66
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 17,
+      "type": "M2×6mm",
+      "role": "ID4 서보 귀 볼트 #2 (피치 28.50mm)",
+      "target_part": "thigh_link_left",
+      "step": 4,
+      "micro_step": 4,
+      "sub_step": 4.1,
+      "kit_6dof": true,
+      "pos_mm": [
+        -5.42,
+        22.95,
+        54.46
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 18,
+      "type": "M2×4mm(중심축)",
+      "role": "ID4→shin_link_left 스플라인 중심축 나사",
+      "target_part": "shin_link_left",
+      "step": 4,
+      "micro_step": 5,
+      "sub_step": 5.0,
+      "kit_6dof": true,
+      "pos_mm": [
+        -21.0,
+        36.2,
+        42.0
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.6,
+      "shank_d_mm": 2.0,
+      "len_mm": 4.5,
+      "color": "#38bdf8"
+    },
+    {
+      "id": 19,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID4→shin_link_left 양날혼 체결 나사 #1 (±10.43mm)",
+      "target_part": "shin_link_left",
+      "step": 4,
+      "micro_step": 5,
+      "sub_step": 5.0,
+      "kit_6dof": true,
+      "pos_mm": [
+        -12.86,
+        37.4,
+        35.48
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 20,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID4→shin_link_left 양날혼 체결 나사 #2 (±10.43mm)",
+      "target_part": "shin_link_left",
+      "step": 4,
+      "micro_step": 5,
+      "sub_step": 5.0,
+      "kit_6dof": true,
+      "pos_mm": [
+        -29.14,
+        37.4,
+        48.52
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 21,
+      "type": "M2×6mm",
+      "role": "ID5 서보 귀 볼트 #1 (피치 28.50mm)",
+      "target_part": "shin_link_left",
+      "step": 4,
+      "micro_step": 5,
+      "sub_step": 5.1,
+      "kit_6dof": true,
+      "pos_mm": [
+        15.68,
+        22.95,
+        12.66
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 22,
+      "type": "M2×6mm",
+      "role": "ID5 서보 귀 볼트 #2 (피치 28.50mm)",
+      "target_part": "shin_link_left",
+      "step": 4,
+      "micro_step": 5,
+      "sub_step": 5.1,
+      "kit_6dof": true,
+      "pos_mm": [
+        -6.58,
+        22.95,
+        30.46
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 23,
+      "type": "M2×4mm(중심축)",
+      "role": "ID5→foot_base_left 스플라인 중심축 나사",
+      "target_part": "foot_base_left",
+      "step": 4,
+      "micro_step": 6,
+      "sub_step": 6.0,
+      "kit_6dof": true,
+      "pos_mm": [
+        9.0,
+        36.2,
+        18.0
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.6,
+      "shank_d_mm": 2.0,
+      "len_mm": 4.5,
+      "color": "#38bdf8"
+    },
+    {
+      "id": 24,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID5→foot_base_left 양날혼 체결 나사 #1 (±10.43mm)",
+      "target_part": "foot_base_left",
+      "step": 4,
+      "micro_step": 6,
+      "sub_step": 6.0,
+      "kit_6dof": true,
+      "pos_mm": [
+        9.0,
+        37.4,
+        7.57
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 25,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID5→foot_base_left 양날혼 체결 나사 #2 (±10.43mm)",
+      "target_part": "foot_base_left",
+      "step": 4,
+      "micro_step": 6,
+      "sub_step": 6.0,
+      "kit_6dof": true,
+      "pos_mm": [
+        9.0,
+        37.4,
+        28.43
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 26,
+      "type": "M2×6mm",
+      "role": "ID6 서보 귀 볼트 #1 (피치 28.50mm)",
+      "target_part": "torso_core_chassis",
+      "step": 2,
+      "micro_step": 2,
+      "sub_step": 2.1,
+      "kit_6dof": false,
+      "pos_mm": [
+        17.55,
+        -17.0,
+        106.05
+      ],
+      "axis": [
+        -0.0,
+        -0.0,
+        1.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 27,
+      "type": "M2×6mm",
+      "role": "ID6 서보 귀 볼트 #2 (피치 28.50mm)",
+      "target_part": "torso_core_chassis",
+      "step": 2,
+      "micro_step": 2,
+      "sub_step": 2.1,
+      "kit_6dof": false,
+      "pos_mm": [
+        -10.95,
+        -17.0,
+        106.05
+      ],
+      "axis": [
+        -0.0,
+        -0.0,
+        1.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 28,
+      "type": "M2×4mm(중심축)",
+      "role": "ID6→hip_yaw_to_roll_right 스플라인 중심축 나사",
+      "target_part": "hip_yaw_to_roll_right",
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.1,
+      "kit_6dof": false,
+      "pos_mm": [
+        9.0,
+        -17.0,
+        92.8
+      ],
+      "axis": [
+        -0.0,
+        -0.0,
+        1.0
+      ],
+      "head_d_mm": 3.6,
+      "shank_d_mm": 2.0,
+      "len_mm": 4.5,
+      "color": "#38bdf8"
+    },
+    {
+      "id": 29,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID6→hip_yaw_to_roll_right 양날혼 체결 나사 #1 (±10.43mm)",
+      "target_part": "hip_yaw_to_roll_right",
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.1,
+      "kit_6dof": false,
+      "pos_mm": [
+        19.43,
+        -17.0,
+        91.6
+      ],
+      "axis": [
+        -0.0,
+        -0.0,
+        1.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 30,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID6→hip_yaw_to_roll_right 양날혼 체결 나사 #2 (±10.43mm)",
+      "target_part": "hip_yaw_to_roll_right",
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.1,
+      "kit_6dof": false,
+      "pos_mm": [
+        -1.43,
+        -17.0,
+        91.6
+      ],
+      "axis": [
+        -0.0,
+        -0.0,
+        1.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 31,
+      "type": "M2×6mm",
+      "role": "ID7 서보 귀 볼트 #1 (피치 28.50mm)",
+      "target_part": "hip_yaw_to_roll_right",
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.15,
+      "kit_6dof": false,
+      "pos_mm": [
+        8.95,
+        -8.45,
+        83.5
+      ],
+      "axis": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 32,
+      "type": "M2×6mm",
+      "role": "ID7 서보 귀 볼트 #2 (피치 28.50mm)",
+      "target_part": "hip_yaw_to_roll_right",
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.15,
+      "kit_6dof": false,
+      "pos_mm": [
+        8.95,
+        -36.95,
+        83.5
+      ],
+      "axis": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 33,
+      "type": "M2×4mm(중심축)",
+      "role": "ID7→hip_roll_to_pitch_right 스플라인 중심축 나사",
+      "target_part": "hip_roll_to_pitch_right",
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.2,
+      "kit_6dof": false,
+      "pos_mm": [
+        22.2,
+        -17.0,
+        83.5
+      ],
+      "axis": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.6,
+      "shank_d_mm": 2.0,
+      "len_mm": 4.5,
+      "color": "#38bdf8"
+    },
+    {
+      "id": 34,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID7→hip_roll_to_pitch_right 양날혼 체결 나사 #1 (±10.43mm)",
+      "target_part": "hip_roll_to_pitch_right",
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.2,
+      "kit_6dof": false,
+      "pos_mm": [
+        23.4,
+        -6.57,
+        83.5
+      ],
+      "axis": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 35,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID7→hip_roll_to_pitch_right 양날혼 체결 나사 #2 (±10.43mm)",
+      "target_part": "hip_roll_to_pitch_right",
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.2,
+      "kit_6dof": false,
+      "pos_mm": [
+        23.4,
+        -27.43,
+        83.5
+      ],
+      "axis": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 36,
+      "type": "M2×6mm",
+      "role": "ID8 서보 귀 볼트 #1 (피치 28.50mm)",
+      "target_part": "hip_roll_to_pitch_right",
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.25,
+      "kit_6dof": false,
+      "pos_mm": [
+        0.45,
+        -22.95,
+        66.0
+      ],
+      "axis": [
+        -0.0,
+        1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 37,
+      "type": "M2×6mm",
+      "role": "ID8 서보 귀 볼트 #2 (피치 28.50mm)",
+      "target_part": "hip_roll_to_pitch_right",
+      "step": 3,
+      "micro_step": 3,
+      "sub_step": 3.25,
+      "kit_6dof": false,
+      "pos_mm": [
+        28.95,
+        -22.95,
+        66.0
+      ],
+      "axis": [
+        -0.0,
+        1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 38,
+      "type": "M2×4mm(중심축)",
+      "role": "ID8→thigh_link_right 스플라인 중심축 나사",
+      "target_part": "thigh_link_right",
+      "step": 4,
+      "micro_step": 4,
+      "sub_step": 4.0,
+      "kit_6dof": false,
+      "pos_mm": [
+        9.0,
+        -36.2,
+        66.0
+      ],
+      "axis": [
+        -0.0,
+        1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.6,
+      "shank_d_mm": 2.0,
+      "len_mm": 4.5,
+      "color": "#38bdf8"
+    },
+    {
+      "id": 39,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID8→thigh_link_right 양날혼 체결 나사 #1 (±10.43mm)",
+      "target_part": "thigh_link_right",
+      "step": 4,
+      "micro_step": 4,
+      "sub_step": 4.0,
+      "kit_6dof": false,
+      "pos_mm": [
+        0.86,
+        -37.4,
+        59.48
+      ],
+      "axis": [
+        -0.0,
+        1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 40,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID8→thigh_link_right 양날혼 체결 나사 #2 (±10.43mm)",
+      "target_part": "thigh_link_right",
+      "step": 4,
+      "micro_step": 4,
+      "sub_step": 4.0,
+      "kit_6dof": false,
+      "pos_mm": [
+        17.14,
+        -37.4,
+        72.52
+      ],
+      "axis": [
+        -0.0,
+        1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 41,
+      "type": "M2×6mm",
+      "role": "ID9 서보 귀 볼트 #1 (피치 28.50mm)",
+      "target_part": "thigh_link_right",
+      "step": 4,
+      "micro_step": 4,
+      "sub_step": 4.1,
+      "kit_6dof": false,
+      "pos_mm": [
+        -27.68,
+        -22.95,
+        36.66
+      ],
+      "axis": [
+        -0.0,
+        1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 42,
+      "type": "M2×6mm",
+      "role": "ID9 서보 귀 볼트 #2 (피치 28.50mm)",
+      "target_part": "thigh_link_right",
+      "step": 4,
+      "micro_step": 4,
+      "sub_step": 4.1,
+      "kit_6dof": false,
+      "pos_mm": [
+        -5.42,
+        -22.95,
+        54.46
+      ],
+      "axis": [
+        -0.0,
+        1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 43,
+      "type": "M2×4mm(중심축)",
+      "role": "ID9→shin_link_right 스플라인 중심축 나사",
+      "target_part": "shin_link_right",
+      "step": 4,
+      "micro_step": 5,
+      "sub_step": 5.0,
+      "kit_6dof": false,
+      "pos_mm": [
+        -21.0,
+        -36.2,
+        42.0
+      ],
+      "axis": [
+        -0.0,
+        1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.6,
+      "shank_d_mm": 2.0,
+      "len_mm": 4.5,
+      "color": "#38bdf8"
+    },
+    {
+      "id": 44,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID9→shin_link_right 양날혼 체결 나사 #1 (±10.43mm)",
+      "target_part": "shin_link_right",
+      "step": 4,
+      "micro_step": 5,
+      "sub_step": 5.0,
+      "kit_6dof": false,
+      "pos_mm": [
+        -12.86,
+        -37.4,
+        35.48
+      ],
+      "axis": [
+        -0.0,
+        1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 45,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID9→shin_link_right 양날혼 체결 나사 #2 (±10.43mm)",
+      "target_part": "shin_link_right",
+      "step": 4,
+      "micro_step": 5,
+      "sub_step": 5.0,
+      "kit_6dof": false,
+      "pos_mm": [
+        -29.14,
+        -37.4,
+        48.52
+      ],
+      "axis": [
+        -0.0,
+        1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 46,
+      "type": "M2×6mm",
+      "role": "ID10 서보 귀 볼트 #1 (피치 28.50mm)",
+      "target_part": "shin_link_right",
+      "step": 4,
+      "micro_step": 5,
+      "sub_step": 5.1,
+      "kit_6dof": false,
+      "pos_mm": [
+        15.68,
+        -22.95,
+        12.66
+      ],
+      "axis": [
+        -0.0,
+        1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 47,
+      "type": "M2×6mm",
+      "role": "ID10 서보 귀 볼트 #2 (피치 28.50mm)",
+      "target_part": "shin_link_right",
+      "step": 4,
+      "micro_step": 5,
+      "sub_step": 5.1,
+      "kit_6dof": false,
+      "pos_mm": [
+        -6.58,
+        -22.95,
+        30.46
+      ],
+      "axis": [
+        -0.0,
+        1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 48,
+      "type": "M2×4mm(중심축)",
+      "role": "ID10→foot_base_right 스플라인 중심축 나사",
+      "target_part": "foot_base_right",
+      "step": 4,
+      "micro_step": 6,
+      "sub_step": 6.0,
+      "kit_6dof": false,
+      "pos_mm": [
+        9.0,
+        -36.2,
+        18.0
+      ],
+      "axis": [
+        -0.0,
+        1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.6,
+      "shank_d_mm": 2.0,
+      "len_mm": 4.5,
+      "color": "#38bdf8"
+    },
+    {
+      "id": 49,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID10→foot_base_right 양날혼 체결 나사 #1 (±10.43mm)",
+      "target_part": "foot_base_right",
+      "step": 4,
+      "micro_step": 6,
+      "sub_step": 6.0,
+      "kit_6dof": false,
+      "pos_mm": [
+        9.0,
+        -37.4,
+        7.57
+      ],
+      "axis": [
+        -0.0,
+        1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 50,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID10→foot_base_right 양날혼 체결 나사 #2 (±10.43mm)",
+      "target_part": "foot_base_right",
+      "step": 4,
+      "micro_step": 6,
+      "sub_step": 6.0,
+      "kit_6dof": false,
+      "pos_mm": [
+        9.0,
+        -37.4,
+        28.43
+      ],
+      "axis": [
+        -0.0,
+        1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 51,
+      "type": "M2×6mm",
+      "role": "ID11 서보 귀 볼트 #1 (피치 28.50mm)",
+      "target_part": "torso_core_chassis",
+      "step": 2,
+      "micro_step": 2,
+      "sub_step": 2.1,
+      "kit_6dof": false,
+      "pos_mm": [
+        8.55,
+        0.0,
+        133.95
+      ],
+      "axis": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 52,
+      "type": "M2×6mm",
+      "role": "ID11 서보 귀 볼트 #2 (피치 28.50mm)",
+      "target_part": "torso_core_chassis",
+      "step": 2,
+      "micro_step": 2,
+      "sub_step": 2.1,
+      "kit_6dof": false,
+      "pos_mm": [
+        -19.95,
+        0.0,
+        133.95
+      ],
+      "axis": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 53,
+      "type": "M2×4mm(중심축)",
+      "role": "ID11→neck_yaw_to_pitch 스플라인 중심축 나사",
+      "target_part": "neck_yaw_to_pitch",
+      "step": 5,
+      "micro_step": 7,
+      "sub_step": 7.1,
+      "kit_6dof": false,
+      "pos_mm": [
+        0.0,
+        0.0,
+        147.2
+      ],
+      "axis": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "head_d_mm": 3.6,
+      "shank_d_mm": 2.0,
+      "len_mm": 4.5,
+      "color": "#38bdf8"
+    },
+    {
+      "id": 54,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID11→neck_yaw_to_pitch 양날혼 체결 나사 #1 (±10.43mm)",
+      "target_part": "neck_yaw_to_pitch",
+      "step": 5,
+      "micro_step": 7,
+      "sub_step": 7.1,
+      "kit_6dof": false,
+      "pos_mm": [
+        0.0,
+        10.43,
+        148.4
+      ],
+      "axis": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 55,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID11→neck_yaw_to_pitch 양날혼 체결 나사 #2 (±10.43mm)",
+      "target_part": "neck_yaw_to_pitch",
+      "step": 5,
+      "micro_step": 7,
+      "sub_step": 7.1,
+      "kit_6dof": false,
+      "pos_mm": [
+        -0.0,
+        -10.43,
+        148.4
+      ],
+      "axis": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 56,
+      "type": "M2×6mm",
+      "role": "ID12 서보 귀 볼트 #1 (피치 28.50mm)",
+      "target_part": "neck_yaw_to_pitch",
+      "step": 5,
+      "micro_step": 7,
+      "sub_step": 7.15,
+      "kit_6dof": false,
+      "pos_mm": [
+        8.55,
+        3.95,
+        155.5
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 57,
+      "type": "M2×6mm",
+      "role": "ID12 서보 귀 볼트 #2 (피치 28.50mm)",
+      "target_part": "neck_yaw_to_pitch",
+      "step": 5,
+      "micro_step": 7,
+      "sub_step": 7.15,
+      "kit_6dof": false,
+      "pos_mm": [
+        -19.95,
+        3.95,
+        155.5
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 58,
+      "type": "M2×4mm(중심축)",
+      "role": "ID12→neck_pitch_to_roll 스플라인 중심축 나사",
+      "target_part": "neck_pitch_to_roll",
+      "step": 5,
+      "micro_step": 7,
+      "sub_step": 7.2,
+      "kit_6dof": false,
+      "pos_mm": [
+        0.0,
+        17.2,
+        155.5
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.6,
+      "shank_d_mm": 2.0,
+      "len_mm": 4.5,
+      "color": "#38bdf8"
+    },
+    {
+      "id": 59,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID12→neck_pitch_to_roll 양날혼 체결 나사 #1 (±10.43mm)",
+      "target_part": "neck_pitch_to_roll",
+      "step": 5,
+      "micro_step": 7,
+      "sub_step": 7.2,
+      "kit_6dof": false,
+      "pos_mm": [
+        10.43,
+        18.4,
+        155.5
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 60,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID12→neck_pitch_to_roll 양날혼 체결 나사 #2 (±10.43mm)",
+      "target_part": "neck_pitch_to_roll",
+      "step": 5,
+      "micro_step": 7,
+      "sub_step": 7.2,
+      "kit_6dof": false,
+      "pos_mm": [
+        -10.43,
+        18.4,
+        155.5
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 61,
+      "type": "M2×6mm",
+      "role": "ID13 서보 귀 볼트 #1 (피치 28.50mm)",
+      "target_part": "neck_pitch_to_roll",
+      "step": 5,
+      "micro_step": 7,
+      "sub_step": 7.25,
+      "kit_6dof": false,
+      "pos_mm": [
+        -6.05,
+        -8.55,
+        185.0
+      ],
+      "axis": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 62,
+      "type": "M2×6mm",
+      "role": "ID13 서보 귀 볼트 #2 (피치 28.50mm)",
+      "target_part": "neck_pitch_to_roll",
+      "step": 5,
+      "micro_step": 7,
+      "sub_step": 7.25,
+      "kit_6dof": false,
+      "pos_mm": [
+        -6.05,
+        19.95,
+        185.0
+      ],
+      "axis": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 63,
+      "type": "M2×4mm(중심축)",
+      "role": "ID13→head_shell_rear 스플라인 중심축 나사",
+      "target_part": "head_shell_rear",
+      "step": 6,
+      "micro_step": 8,
+      "sub_step": 8.0,
+      "kit_6dof": false,
+      "pos_mm": [
+        7.2,
+        0.0,
+        185.0
+      ],
+      "axis": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.6,
+      "shank_d_mm": 2.0,
+      "len_mm": 4.5,
+      "color": "#38bdf8"
+    },
+    {
+      "id": 64,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID13→head_shell_rear 양날혼 체결 나사 #1 (±10.43mm)",
+      "target_part": "head_shell_rear",
+      "step": 6,
+      "micro_step": 8,
+      "sub_step": 8.0,
+      "kit_6dof": false,
+      "pos_mm": [
+        8.4,
+        -10.43,
+        185.0
+      ],
+      "axis": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 65,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID13→head_shell_rear 양날혼 체결 나사 #2 (±10.43mm)",
+      "target_part": "head_shell_rear",
+      "step": 6,
+      "micro_step": 8,
+      "sub_step": 8.0,
+      "kit_6dof": false,
+      "pos_mm": [
+        8.4,
+        10.43,
+        185.0
+      ],
+      "axis": [
+        -1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 66,
+      "type": "M2×6mm",
+      "role": "ID14 서보 귀 볼트 #1 (피치 28.50mm)",
+      "target_part": "torso_core_chassis",
+      "step": 2,
+      "micro_step": 2,
+      "sub_step": 2.1,
+      "kit_6dof": true,
+      "pos_mm": [
+        -3.95,
+        31.0,
+        134.55
+      ],
+      "axis": [
+        1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 67,
+      "type": "M2×6mm",
+      "role": "ID14 서보 귀 볼트 #2 (피치 28.50mm)",
+      "target_part": "torso_core_chassis",
+      "step": 2,
+      "micro_step": 2,
+      "sub_step": 2.1,
+      "kit_6dof": true,
+      "pos_mm": [
+        -3.95,
+        31.0,
+        106.05
+      ],
+      "axis": [
+        1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 68,
+      "type": "M2×4mm(중심축)",
+      "role": "ID14→wing_left_black 스플라인 중심축 나사",
+      "target_part": "wing_left_black",
+      "step": 7,
+      "micro_step": 11,
+      "sub_step": 11.0,
+      "kit_6dof": true,
+      "pos_mm": [
+        -17.2,
+        31.0,
+        126.0
+      ],
+      "axis": [
+        1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.6,
+      "shank_d_mm": 2.0,
+      "len_mm": 4.5,
+      "color": "#38bdf8"
+    },
+    {
+      "id": 69,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID14→wing_left_black 양날혼 체결 나사 #1 (±10.43mm)",
+      "target_part": "wing_left_black",
+      "step": 7,
+      "micro_step": 11,
+      "sub_step": 11.0,
+      "kit_6dof": true,
+      "pos_mm": [
+        -18.4,
+        20.57,
+        126.0
+      ],
+      "axis": [
+        1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 70,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID14→wing_left_black 양날혼 체결 나사 #2 (±10.43mm)",
+      "target_part": "wing_left_black",
+      "step": 7,
+      "micro_step": 11,
+      "sub_step": 11.0,
+      "kit_6dof": true,
+      "pos_mm": [
+        -18.4,
+        41.43,
+        126.0
+      ],
+      "axis": [
+        1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 71,
+      "type": "M2×6mm",
+      "role": "ID15 서보 귀 볼트 #1 (피치 28.50mm)",
+      "target_part": "torso_core_chassis",
+      "step": 2,
+      "micro_step": 2,
+      "sub_step": 2.1,
+      "kit_6dof": false,
+      "pos_mm": [
+        -3.95,
+        -31.0,
+        134.55
+      ],
+      "axis": [
+        1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 72,
+      "type": "M2×6mm",
+      "role": "ID15 서보 귀 볼트 #2 (피치 28.50mm)",
+      "target_part": "torso_core_chassis",
+      "step": 2,
+      "micro_step": 2,
+      "sub_step": 2.1,
+      "kit_6dof": false,
+      "pos_mm": [
+        -3.95,
+        -31.0,
+        106.05
+      ],
+      "axis": [
+        1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 73,
+      "type": "M2×4mm(중심축)",
+      "role": "ID15→wing_right_black 스플라인 중심축 나사",
+      "target_part": "wing_right_black",
+      "step": 7,
+      "micro_step": 11,
+      "sub_step": 11.0,
+      "kit_6dof": false,
+      "pos_mm": [
+        -17.2,
+        -31.0,
+        126.0
+      ],
+      "axis": [
+        1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.6,
+      "shank_d_mm": 2.0,
+      "len_mm": 4.5,
+      "color": "#38bdf8"
+    },
+    {
+      "id": 74,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID15→wing_right_black 양날혼 체결 나사 #1 (±10.43mm)",
+      "target_part": "wing_right_black",
+      "step": 7,
+      "micro_step": 11,
+      "sub_step": 11.0,
+      "kit_6dof": false,
+      "pos_mm": [
+        -18.4,
+        -20.57,
+        126.0
+      ],
+      "axis": [
+        1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 75,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID15→wing_right_black 양날혼 체결 나사 #2 (±10.43mm)",
+      "target_part": "wing_right_black",
+      "step": 7,
+      "micro_step": 11,
+      "sub_step": 11.0,
+      "kit_6dof": false,
+      "pos_mm": [
+        -18.4,
+        -41.43,
+        126.0
+      ],
+      "axis": [
+        1.0,
+        -0.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 76,
+      "type": "M2×6mm",
+      "role": "ID16 서보 귀 볼트 #1 (피치 28.50mm)",
+      "target_part": "torso_core_chassis",
+      "step": 2,
+      "micro_step": 2,
+      "sub_step": 2.1,
+      "kit_6dof": false,
+      "pos_mm": [
+        -26.0,
+        3.95,
+        107.55
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 77,
+      "type": "M2×6mm",
+      "role": "ID16 서보 귀 볼트 #2 (피치 28.50mm)",
+      "target_part": "torso_core_chassis",
+      "step": 2,
+      "micro_step": 2,
+      "sub_step": 2.1,
+      "kit_6dof": false,
+      "pos_mm": [
+        -26.0,
+        3.95,
+        79.05
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 6.0,
+      "color": "#f59e0b"
+    },
+    {
+      "id": 78,
+      "type": "M2×4mm(중심축)",
+      "role": "ID16→tail_black_bar 스플라인 중심축 나사",
+      "target_part": "tail_black_bar",
+      "step": 7,
+      "micro_step": 12,
+      "sub_step": 12.0,
+      "kit_6dof": false,
+      "pos_mm": [
+        -26.0,
+        17.2,
+        99.0
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.6,
+      "shank_d_mm": 2.0,
+      "len_mm": 4.5,
+      "color": "#38bdf8"
+    },
+    {
+      "id": 79,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID16→tail_black_bar 양날혼 체결 나사 #1 (±10.43mm)",
+      "target_part": "tail_black_bar",
+      "step": 7,
+      "micro_step": 12,
+      "sub_step": 12.0,
+      "kit_6dof": false,
+      "pos_mm": [
+        -18.75,
+        18.4,
+        91.5
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 80,
+      "type": "M1.7×4mm(혼)",
+      "role": "ID16→tail_black_bar 양날혼 체결 나사 #2 (±10.43mm)",
+      "target_part": "tail_black_bar",
+      "step": 7,
+      "micro_step": 12,
+      "sub_step": 12.0,
+      "kit_6dof": false,
+      "pos_mm": [
+        -33.25,
+        18.4,
+        106.5
+      ],
+      "axis": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "head_d_mm": 3.0,
+      "shank_d_mm": 1.7,
+      "len_mm": 4.2,
+      "color": "#a78bfa"
+    },
+    {
+      "id": 81,
+      "type": "M2.5×5mm",
+      "role": "Pi Zero 2W / Radxa 스탠드오프 볼트 (벤치 선조립 · 58.0×23.0mm)",
+      "target_part": "head_shell_front",
+      "step": 6,
+      "micro_step": 9,
+      "sub_step": 9.1,
+      "bench_subassembly": true,
+      "kit_6dof": false,
+      "pos_mm": [
+        20.9,
+        -29.0,
+        173.5
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "head_d_mm": 4.2,
+      "shank_d_mm": 2.5,
+      "len_mm": 5.0,
+      "color": "#34d399"
+    },
+    {
+      "id": 82,
+      "type": "M2.5×5mm",
+      "role": "Pi Zero 2W / Radxa 스탠드오프 볼트 (벤치 선조립 · 58.0×23.0mm)",
+      "target_part": "head_shell_front",
+      "step": 6,
+      "micro_step": 9,
+      "sub_step": 9.1,
+      "bench_subassembly": true,
+      "kit_6dof": false,
+      "pos_mm": [
+        20.9,
+        -29.0,
+        196.5
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "head_d_mm": 4.2,
+      "shank_d_mm": 2.5,
+      "len_mm": 5.0,
+      "color": "#34d399"
+    },
+    {
+      "id": 83,
+      "type": "M2.5×5mm",
+      "role": "Pi Zero 2W / Radxa 스탠드오프 볼트 (벤치 선조립 · 58.0×23.0mm)",
+      "target_part": "head_shell_front",
+      "step": 6,
+      "micro_step": 9,
+      "sub_step": 9.1,
+      "bench_subassembly": true,
+      "kit_6dof": false,
+      "pos_mm": [
+        20.9,
+        29.0,
+        173.5
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "head_d_mm": 4.2,
+      "shank_d_mm": 2.5,
+      "len_mm": 5.0,
+      "color": "#34d399"
+    },
+    {
+      "id": 84,
+      "type": "M2.5×5mm",
+      "role": "Pi Zero 2W / Radxa 스탠드오프 볼트 (벤치 선조립 · 58.0×23.0mm)",
+      "target_part": "head_shell_front",
+      "step": 6,
+      "micro_step": 9,
+      "sub_step": 9.1,
+      "bench_subassembly": true,
+      "kit_6dof": false,
+      "pos_mm": [
+        20.9,
+        29.0,
+        196.5
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "head_d_mm": 4.2,
+      "shank_d_mm": 2.5,
+      "len_mm": 5.0,
+      "color": "#34d399"
+    },
+    {
+      "id": 85,
+      "type": "M2×8mm",
+      "role": "조약돌 헤드 전·후면 쉘 결합 볼트 (후면 카운터보어 관통 체결)",
+      "target_part": "head_shell_front",
+      "step": 6,
+      "micro_step": 9,
+      "sub_step": 9.2,
+      "kit_6dof": false,
+      "pos_mm": [
+        4.5,
+        -34.5,
+        176.5
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 8.0,
+      "color": "#f472b6"
+    },
+    {
+      "id": 86,
+      "type": "M2×8mm",
+      "role": "조약돌 헤드 전·후면 쉘 결합 볼트 (후면 카운터보어 관통 체결)",
+      "target_part": "head_shell_front",
+      "step": 6,
+      "micro_step": 9,
+      "sub_step": 9.2,
+      "kit_6dof": false,
+      "pos_mm": [
+        4.5,
+        -34.5,
+        193.5
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 8.0,
+      "color": "#f472b6"
+    },
+    {
+      "id": 87,
+      "type": "M2×8mm",
+      "role": "조약돌 헤드 전·후면 쉘 결합 볼트 (후면 카운터보어 관통 체결)",
+      "target_part": "head_shell_front",
+      "step": 6,
+      "micro_step": 9,
+      "sub_step": 9.2,
+      "kit_6dof": false,
+      "pos_mm": [
+        4.5,
+        34.5,
+        176.5
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 8.0,
+      "color": "#f472b6"
+    },
+    {
+      "id": 88,
+      "type": "M2×8mm",
+      "role": "조약돌 헤드 전·후면 쉘 결합 볼트 (후면 카운터보어 관통 체결)",
+      "target_part": "head_shell_front",
+      "step": 6,
+      "micro_step": 9,
+      "sub_step": 9.2,
+      "kit_6dof": false,
+      "pos_mm": [
+        4.5,
+        34.5,
+        193.5
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 8.0,
+      "color": "#f472b6"
+    },
+    {
+      "id": 89,
+      "type": "M2×8mm",
+      "role": "torso_shell_rear 측면 무접착 체결 볼트",
+      "target_part": "torso_shell_rear",
+      "step": 7,
+      "micro_step": 10,
+      "sub_step": 10.0,
+      "kit_6dof": false,
+      "pos_mm": [
+        -6.0,
+        -42.5,
+        109.55
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 8.0,
+      "color": "#f472b6"
+    },
+    {
+      "id": 90,
+      "type": "M2×8mm",
+      "role": "torso_shell_rear 측면 무접착 체결 볼트",
+      "target_part": "torso_shell_rear",
+      "step": 7,
+      "micro_step": 10,
+      "sub_step": 10.0,
+      "kit_6dof": false,
+      "pos_mm": [
+        -6.0,
+        42.5,
+        109.55
+      ],
+      "axis": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 8.0,
+      "color": "#f472b6"
+    },
+    {
+      "id": 91,
+      "type": "M2×8mm",
+      "role": "torso_shell_front 측면 무접착 체결 볼트",
+      "target_part": "torso_shell_front",
+      "step": 7,
+      "micro_step": 10,
+      "sub_step": 10.0,
+      "kit_6dof": false,
+      "pos_mm": [
+        10.0,
+        -42.5,
+        109.55
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 8.0,
+      "color": "#f472b6"
+    },
+    {
+      "id": 92,
+      "type": "M2×8mm",
+      "role": "torso_shell_front 측면 무접착 체결 볼트",
+      "target_part": "torso_shell_front",
+      "step": 7,
+      "micro_step": 10,
+      "sub_step": 10.0,
+      "kit_6dof": false,
+      "pos_mm": [
+        10.0,
+        42.5,
+        109.55
+      ],
+      "axis": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "head_d_mm": 3.8,
+      "shank_d_mm": 2.0,
+      "len_mm": 8.0,
+      "color": "#f472b6"
+    }
+  ],
+  "cad_dimensions": [
+    {
+      "id": "total_h",
+      "label": "전고 207.50 mm",
+      "p1": [
+        0.0,
+        -64.0,
+        0.0
+      ],
+      "p2": [
+        0.0,
+        -64.0,
+        207.5
+      ],
+      "color": "#38bdf8",
+      "group": "overall"
+    },
+    {
+      "id": "head_w",
+      "label": "조약돌 헤드 폭 88.00 mm",
+      "p1": [
+        16.0,
+        -44.0,
+        214.0
+      ],
+      "p2": [
+        16.0,
+        44.0,
+        214.0
+      ],
+      "color": "#a78bfa",
+      "group": "overall"
+    },
+    {
+      "id": "head_d",
+      "label": "헤드 전후 60.50 mm",
+      "p1": [
+        -28.0,
+        50.0,
+        185.0
+      ],
+      "p2": [
+        32.5,
+        50.0,
+        185.0
+      ],
+      "color": "#a78bfa",
+      "group": "overall"
+    },
+    {
+      "id": "torso_w",
+      "label": "세라믹 몸통 폭 88.00 mm (날개 외폭 106.40 mm)",
+      "p1": [
+        0.0,
+        -44.0,
+        109.0
+      ],
+      "p2": [
+        0.0,
+        44.0,
+        109.0
+      ],
+      "color": "#34d399",
+      "group": "overall"
+    },
+    {
+      "id": "foot_len",
+      "label": "발바닥 길이 64.00 × 폭 36.00 × 두께 5.00 mm",
+      "p1": [
+        -22.0,
+        46.0,
+        0.5
+      ],
+      "p2": [
+        42.0,
+        46.0,
+        0.5
+      ],
+      "color": "#fbbf24",
+      "group": "overall"
+    },
+    {
+      "id": "thigh_l",
+      "label": "역관절 허벅지 축간 38.42 mm",
+      "p1": [
+        9.0,
+        42.0,
+        66.0
+      ],
+      "p2": [
+        -21.0,
+        42.0,
+        42.0
+      ],
+      "color": "#f97316",
+      "group": "joints"
+    },
+    {
+      "id": "shin_l",
+      "label": "역관절 정강이 축간 38.42 mm",
+      "p1": [
+        -21.0,
+        42.0,
+        42.0
+      ],
+      "p2": [
+        9.0,
+        42.0,
+        18.0
+      ],
+      "color": "#f97316",
+      "group": "joints"
+    },
+    {
+      "id": "leg_span",
+      "label": "양다리 축 간격 66.00 mm (±33.00)",
+      "p1": [
+        9.0,
+        -33.0,
+        18.0
+      ],
+      "p2": [
+        9.0,
+        33.0,
+        18.0
+      ],
+      "color": "#f97316",
+      "group": "joints"
+    },
+    {
+      "id": "wing_span",
+      "label": "X축 날개 힌지 간격 62.00 mm (±31.00, Z=126.0)",
+      "p1": [
+        -14.0,
+        -31.0,
+        126.0
+      ],
+      "p2": [
+        -14.0,
+        31.0,
+        126.0
+      ],
+      "color": "#60a5fa",
+      "group": "joints"
+    },
+    {
+      "id": "sc09_pitch",
+      "label": "SC09 귀 나사홀 피치 28.50 mm (포켓 23.90×12.70 mm, 공차 +0.30)",
+      "p1": [
+        -10.95,
+        17.0,
+        107.65
+      ],
+      "p2": [
+        17.55,
+        17.0,
+        107.65
+      ],
+      "color": "#f43f5e",
+      "group": "precision"
+    },
+    {
+      "id": "horn_len",
+      "label": "공식 양날혼 슬롯 32.20 × 7.60 × 깊이 2.15 mm (홀 ±6.49 / ±10.43)",
+      "p1": [
+        -14.0,
+        14.9,
+        126.0
+      ],
+      "p2": [
+        -14.0,
+        47.1,
+        126.0
+      ],
+      "color": "#f43f5e",
+      "group": "precision"
+    },
+    {
+      "id": "pi_holes",
+      "label": "Pi Zero 2W / Radxa M2.5 홀 피치 58.00 × 23.00 mm",
+      "p1": [
+        24.5,
+        -29.0,
+        196.5
+      ],
+      "p2": [
+        24.5,
+        29.0,
+        196.5
+      ],
+      "color": "#10b981",
+      "group": "precision"
+    }
+  ],
+  "ref_boards": [
+    {
+      "name": "Raspberry Pi Zero 2 W / Radxa Zero 3W",
+      "file": "ref/ref_pi_zero_2w.stl",
+      "step": 6,
+      "micro_step": 8,
+      "kit_6dof": false,
+      "extents_mm": [
+        5.0,
+        65.0,
+        30.0
+      ],
+      "hole_pitch_mm": [
+        58.0,
+        23.0
+      ],
+      "rgba": [
+        0.1,
+        0.45,
+        0.22,
+        1.0
+      ],
+      "explode_mm": [
+        16,
+        0,
+        48
+      ]
+    },
+    {
+      "name": "2S 7.4V 650mAh LiPo Battery",
+      "file": "ref/ref_lipo_2s.stl",
+      "step": 2,
+      "micro_step": 2,
+      "kit_6dof": false,
+      "extents_mm": [
+        12.0,
+        42.0,
+        22.0
+      ],
+      "rgba": [
+        0.85,
+        0.62,
+        0.1,
+        1.0
+      ],
+      "explode_mm": [
+        26,
+        0,
+        -6
+      ]
+    }
+  ]
+}
