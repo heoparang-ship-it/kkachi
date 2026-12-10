@@ -1,0 +1,426 @@
+{
+  "schema": "kkachi-v5-audit-report/2",
+  "all_5_gates_pass": true,
+  "gates": {
+    "gate1_watertight_and_dfm": true,
+    "gate2_zero_obb_clashes_and_overlaps": true,
+    "gate3_18_of_18_xl330_coaxial_26mm": true,
+    "gate4_100pct_full_size_datasheet_modules": true,
+    "gate5_zero_dynamic_multipose_collisions": true
+  },
+  "watertight_ok": true,
+  "disconnected_structural_parts": [],
+  "battery_door_bbox_mm": [
+    61.91,
+    15.8,
+    3.1
+  ],
+  "battery_door_fits_lipo": true,
+  "step_errors": [],
+  "missing_dfm_parts": [],
+  "standing_height_mm": 246.0,
+  "head_width_mm": 105.6,
+  "torso_width_mm": 99.6,
+  "chibi_ratio": 1.0602,
+  "true_chibi_2_5_head": true,
+  "l_shin_mm": 38.6,
+  "l_thigh_mm": 39.25,
+  "bought_count": 30,
+  "printed_body_parts": 49,
+  "bought_vs_bought_clashes": [],
+  "bought_vs_printed_overlaps": [],
+  "gate3_xl330_coaxial": {
+    "total_xl330": 18,
+    "passed_xl330": 18,
+    "all_18_pass": true,
+    "servos": [
+      {
+        "servo": "left_ankle_xl330",
+        "tilt_y_deg": -36.57,
+        "dim_along_axis_mm": 26.0,
+        "perp_dist_to_pivot_mm": 7.0,
+        "coaxial_error_mm": 0.0,
+        "width_20_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "left_knee_xl330",
+        "tilt_y_deg": 35.88,
+        "dim_along_axis_mm": 26.0,
+        "perp_dist_to_pivot_mm": 7.0,
+        "coaxial_error_mm": 0.0,
+        "width_20_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "left_hip_pitch_xl330",
+        "tilt_y_deg": 0.0,
+        "dim_along_axis_mm": 26.0,
+        "perp_dist_to_pivot_mm": 7.0,
+        "coaxial_error_mm": 0.0,
+        "width_20_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "left_hip_roll_xl330",
+        "tilt_y_deg": 0.0,
+        "dim_along_axis_mm": 26.0,
+        "perp_dist_to_pivot_mm": 7.0,
+        "coaxial_error_mm": 0.0,
+        "width_20_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "left_hip_yaw_xl330",
+        "tilt_y_deg": 0.0,
+        "dim_along_axis_mm": 26.0,
+        "perp_dist_to_pivot_mm": 7.0,
+        "coaxial_error_mm": 0.0,
+        "width_20_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "left_wing_pitch_xl330",
+        "tilt_y_deg": 0.0,
+        "dim_along_axis_mm": 26.0,
+        "perp_dist_to_pivot_mm": 7.0,
+        "coaxial_error_mm": 0.0,
+        "width_20_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "left_wing_hug_xl330",
+        "tilt_y_deg": 0.0,
+        "dim_along_axis_mm": 26.0,
+        "perp_dist_to_pivot_mm": 7.0,
+        "coaxial_error_mm": 0.0,
+        "width_20_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "right_ankle_xl330",
+        "tilt_y_deg": -36.57,
+        "dim_along_axis_mm": 26.0,
+        "perp_dist_to_pivot_mm": 7.0,
+        "coaxial_error_mm": 0.0,
+        "width_20_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "right_knee_xl330",
+        "tilt_y_deg": 35.88,
+        "dim_along_axis_mm": 26.0,
+        "perp_dist_to_pivot_mm": 7.0,
+        "coaxial_error_mm": 0.0,
+        "width_20_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "right_hip_pitch_xl330",
+        "tilt_y_deg": 0.0,
+        "dim_along_axis_mm": 26.0,
+        "perp_dist_to_pivot_mm": 7.0,
+        "coaxial_error_mm": 0.0,
+        "width_20_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "right_hip_roll_xl330",
+        "tilt_y_deg": 0.0,
+        "dim_along_axis_mm": 26.0,
+        "perp_dist_to_pivot_mm": 7.0,
+        "coaxial_error_mm": 0.0,
+        "width_20_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "right_hip_yaw_xl330",
+        "tilt_y_deg": 0.0,
+        "dim_along_axis_mm": 26.0,
+        "perp_dist_to_pivot_mm": 7.0,
+        "coaxial_error_mm": 0.0,
+        "width_20_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "right_wing_pitch_xl330",
+        "tilt_y_deg": 0.0,
+        "dim_along_axis_mm": 26.0,
+        "perp_dist_to_pivot_mm": 7.0,
+        "coaxial_error_mm": 0.0,
+        "width_20_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "right_wing_hug_xl330",
+        "tilt_y_deg": 0.0,
+        "dim_along_axis_mm": 26.0,
+        "perp_dist_to_pivot_mm": 7.0,
+        "coaxial_error_mm": 0.0,
+        "width_20_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "tail_pitch_xl330",
+        "tilt_y_deg": 0.0,
+        "dim_along_axis_mm": 26.0,
+        "perp_dist_to_pivot_mm": 7.0,
+        "coaxial_error_mm": 0.0,
+        "width_20_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "neck_yaw_xl330",
+        "tilt_y_deg": 0.0,
+        "dim_along_axis_mm": 26.0,
+        "perp_dist_to_pivot_mm": 7.0,
+        "coaxial_error_mm": 0.0,
+        "width_20_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "neck_pitch_xl330",
+        "tilt_y_deg": 0.0,
+        "dim_along_axis_mm": 26.0,
+        "perp_dist_to_pivot_mm": 7.0,
+        "coaxial_error_mm": 0.0,
+        "width_20_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "head_roll_xl330",
+        "tilt_y_deg": 0.0,
+        "dim_along_axis_mm": 26.0,
+        "perp_dist_to_pivot_mm": 7.0,
+        "coaxial_error_mm": 0.0,
+        "width_20_offset_mm": 0.0,
+        "pass": true
+      }
+    ]
+  },
+  "gate4_datasheet_fit": {
+    "checked_count": 30,
+    "all_fit_real_parts": true,
+    "modules": [
+      {
+        "name": "battery_2s_850mah",
+        "category": "power",
+        "cad_obb_sorted_mm": [
+          15.5,
+          30.0,
+          55.0
+        ],
+        "datasheet_sorted_mm": [
+          15.5,
+          30.0,
+          55.0
+        ],
+        "fits_real_part": true
+      },
+      {
+        "name": "ubec_5v0_8a",
+        "category": "power",
+        "cad_obb_sorted_mm": [
+          11.5,
+          22.0,
+          42.0
+        ],
+        "datasheet_sorted_mm": [
+          11.5,
+          22.0,
+          42.0
+        ],
+        "fits_real_part": true
+      },
+      {
+        "name": "x330_6port_hub",
+        "category": "electronics",
+        "cad_obb_sorted_mm": [
+          10.0,
+          18.0,
+          38.0
+        ],
+        "datasheet_sorted_mm": [
+          10.0,
+          18.0,
+          38.0
+        ],
+        "fits_real_part": true
+      },
+      {
+        "name": "u2d2_usb_ttl",
+        "category": "electronics",
+        "cad_obb_sorted_mm": [
+          14.6,
+          18.0,
+          48.0
+        ],
+        "datasheet_sorted_mm": [
+          14.6,
+          18.0,
+          48.0
+        ],
+        "fits_real_part": true
+      },
+      {
+        "name": "sk16_metal_iris",
+        "category": "optics",
+        "cad_obb_sorted_mm": [
+          4.8,
+          26.0,
+          26.0
+        ],
+        "datasheet_sorted_mm": [
+          4.8,
+          26.0,
+          26.0
+        ],
+        "fits_real_part": true
+      },
+      {
+        "name": "pi_cam3_af",
+        "category": "optics",
+        "cad_obb_sorted_mm": [
+          11.5,
+          24.0,
+          25.0
+        ],
+        "datasheet_sorted_mm": [
+          11.5,
+          24.0,
+          25.0
+        ],
+        "fits_real_part": true
+      },
+      {
+        "name": "iris_micro_servo",
+        "category": "servo",
+        "cad_obb_sorted_mm": [
+          8.5,
+          17.0,
+          20.0
+        ],
+        "datasheet_sorted_mm": [
+          8.5,
+          17.0,
+          20.0
+        ],
+        "fits_real_part": true
+      },
+      {
+        "name": "vl53l8cx_8x8_tof",
+        "category": "sensor",
+        "cad_obb_sorted_mm": [
+          3.5,
+          13.5,
+          23.0
+        ],
+        "datasheet_sorted_mm": [
+          3.5,
+          13.5,
+          23.0
+        ],
+        "fits_real_part": true
+      },
+      {
+        "name": "usb_speaker_mic",
+        "category": "audio",
+        "cad_obb_sorted_mm": [
+          11.0,
+          20.0,
+          28.0
+        ],
+        "datasheet_sorted_mm": [
+          11.0,
+          20.0,
+          28.0
+        ],
+        "fits_real_part": true
+      },
+      {
+        "name": "bno085_qwiic_imu",
+        "category": "sensor",
+        "cad_obb_sorted_mm": [
+          4.6,
+          22.7,
+          25.6
+        ],
+        "datasheet_sorted_mm": [
+          4.6,
+          22.7,
+          25.6
+        ],
+        "fits_real_part": true
+      },
+      {
+        "name": "pn532_nfc",
+        "category": "sensor",
+        "cad_obb_sorted_mm": [
+          4.0,
+          30.0,
+          38.0
+        ],
+        "datasheet_sorted_mm": [
+          4.0,
+          30.0,
+          38.0
+        ],
+        "fits_real_part": true
+      },
+      {
+        "name": "pi_zero_2wh_sbc",
+        "category": "electronics",
+        "cad_obb_sorted_mm": [
+          11.5,
+          30.0,
+          65.0
+        ],
+        "datasheet_sorted_mm": [
+          11.5,
+          30.0,
+          65.0
+        ],
+        "fits_real_part": true
+      }
+    ]
+  },
+  "gate5_dynamic_sweep": {
+    "poses_tested": 12,
+    "pose_collision_counts": {
+      "standing_home": 0,
+      "head_roll_plus_25deg": 0,
+      "head_roll_minus_25deg": 0,
+      "neck_pitch_plus_30deg": 0,
+      "neck_pitch_minus_30deg": 0,
+      "curious_tilt_combo": 0,
+      "walk_stride_left_fwd": 0,
+      "walk_stride_right_fwd": 0,
+      "soccer_kick_windup": 0,
+      "soccer_kick_strike": 0,
+      "scholar_bow": 0,
+      "wing_hug": 0
+    },
+    "head_vs_torso_25deg_roll_penetrating_pts": 0,
+    "total_collisions": 0,
+    "collisions": [],
+    "pass": true
+  },
+  "mass_and_com": {
+    "bought_g": 471.4,
+    "printed_g": 124.4,
+    "total_g": 595.8,
+    "printed_by_region_g": {
+      "head": 34.3,
+      "neck": 3.4,
+      "torso": 35.7,
+      "wings": 20.0,
+      "tail": 5.0,
+      "legs": 26.0
+    },
+    "com_mm": [
+      2.44,
+      -0.19,
+      130.95
+    ]
+  }
+}

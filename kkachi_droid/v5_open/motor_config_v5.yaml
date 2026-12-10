@@ -1,0 +1,58 @@
+# KKACHI-Droid v5.1 — Single Source of Actuator Truth (DYNAMIXEL XL330-M288-T @ 5.0V Fixed-Jumper UBEC)
+# Compatible 1:1 with `kkachi_droid/hardware/servo_model.py` (`ServoCurveActuator`).
+schema: kkachi-motor-config/1
+
+motors:
+  xl330_leg_load:
+    part_number: "ROBOTIS DYNAMIXEL XL330-M288-T (5.0V Official Leg & Wing-Pitch)"
+    applies_to:
+      - left_hip_yaw
+      - left_hip_roll
+      - left_hip_pitch
+      - left_knee
+      - left_ankle
+      - right_hip_yaw
+      - right_hip_roll
+      - right_hip_pitch
+      - right_knee
+      - right_ankle
+      - wing_left_pitch
+      - wing_right_pitch
+    backlash_rad: 0.0087   # ±0.50 deg measured X330 precision gear train backlash
+    torque_speed:
+      model: exp_decay_with_cutoff
+      plateau_torque_nm: 0.42
+      corner_speed_rpm: 38.0
+      decay_speed_rpm: 46.0
+      cutoff_speed_rpm: 103.0
+      thermal_continuous_torque_nm: 0.15
+      peak_duration_s: 22.0
+    control:
+      sim_stiffness_nm_per_rad: 8.6
+      sim_damping_nm_s_per_rad: 0.16
+      ramp_kp: 9.0
+      ramp_kd: 0.18
+
+  xl330_expressive_compliant:
+    part_number: "ROBOTIS DYNAMIXEL XL330-M288-T (5.0V Current-Limited Compliant Neck/Wing-Hug/Tail)"
+    applies_to:
+      - neck_yaw
+      - neck_pitch
+      - head_roll
+      - wing_left_hug
+      - wing_right_hug
+      - tail_pitch
+    backlash_rad: 0.0087
+    torque_speed:
+      model: exp_decay_with_cutoff
+      plateau_torque_nm: 0.36
+      corner_speed_rpm: 38.0
+      decay_speed_rpm: 46.0
+      cutoff_speed_rpm: 103.0
+      thermal_continuous_torque_nm: 0.14
+      peak_duration_s: 25.0
+    control:
+      sim_stiffness_nm_per_rad: 5.8
+      sim_damping_nm_s_per_rad: 0.12
+      ramp_kp: 6.2
+      ramp_kd: 0.14

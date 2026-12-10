@@ -1,0 +1,125 @@
+{
+  "protocol": "kkachi-policy-bundle/1",
+  "version": "5.1.0",
+  "voltage_v": 5.0,
+  "plateau_torque_nm": 0.42,
+  "obs_dim": 250,
+  "act_dim": 18,
+  "control_hz": 50,
+  "joints": [
+    "left_hip_yaw",
+    "left_hip_roll",
+    "left_hip_pitch",
+    "left_knee",
+    "left_ankle",
+    "right_hip_yaw",
+    "right_hip_roll",
+    "right_hip_pitch",
+    "right_knee",
+    "right_ankle",
+    "neck_yaw",
+    "neck_pitch",
+    "head_roll",
+    "wing_left_pitch",
+    "wing_left_hug",
+    "wing_right_pitch",
+    "wing_right_hug",
+    "tail_pitch"
+  ],
+  "home_pose_rad": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.04,
+    0.0,
+    2.3,
+    0.14,
+    2.3,
+    0.14,
+    0.0
+  ],
+  "action_scale_rad": [
+    0.45,
+    0.45,
+    0.85,
+    1.05,
+    0.85,
+    0.45,
+    0.45,
+    0.85,
+    1.05,
+    0.85,
+    0.95,
+    0.65,
+    0.5,
+    2.4,
+    0.9,
+    2.4,
+    0.9,
+    0.8
+  ],
+  "parity_verified": {
+    "frames": 32,
+    "max_obs_diff": 0.0,
+    "max_target_diff": 0.0,
+    "ok": true
+  },
+  "policies": {
+    "locomotion": {
+      "samples": 7725,
+      "mse": 1e-06,
+      "size_kb": 625.1,
+      "sha256": "24c36615fd6da8b21ab2c41caa70498b523db59590d81aaf8aed192c1d6f5544"
+    },
+    "standup": {
+      "samples": 9400,
+      "mse": 1.7e-05,
+      "size_kb": 625.1,
+      "sha256": "086bd98ec678a1374e55287520d81f6f7831ab5f6c85d7cb6b98750482f82ce0"
+    },
+    "soccer_kick": {
+      "samples": 3430,
+      "mse": 2e-06,
+      "size_kb": 625.1,
+      "sha256": "7c42610318e75b250757ddeebc8e3966f62bc591a7039a871325a2e0253a058f"
+    },
+    "wing_hug_deliver": {
+      "samples": 3360,
+      "mse": 3e-06,
+      "size_kb": 625.1,
+      "sha256": "185145e2d21d7007895430f6ae41c191a74306fbe0e992b0eaaa438f93fa976c"
+    },
+    "roller_skate_glide": {
+      "samples": 3028,
+      "mse": 7e-06,
+      "size_kb": 625.1,
+      "sha256": "9ad1df6fd8e92c7bb3c190c57e4c9a05d78f64943b60dfefc9e28d8b843235af"
+    },
+    "curious_greet": {
+      "samples": 1710,
+      "mse": 2e-06,
+      "size_kb": 625.1,
+      "sha256": "21d975c3f9e1e4a47c9b1228fc753cb35b0635b2a9de7d273111db6f3f9fcb36"
+    },
+    "scholar_bow": {
+      "samples": 1710,
+      "mse": 4e-06,
+      "size_kb": 625.1,
+      "sha256": "13c77e9747a9faf03f03990ea0454db2d25891991bbd47b5353a3f03eebc7431"
+    },
+    "kkachi_dance": {
+      "samples": 1710,
+      "mse": 1.1e-05,
+      "size_kb": 625.1,
+      "sha256": "f312b4902a9dab7c157fa712d305860b409d0f554f6a0540f9573f136d270779"
+    }
+  }
+}

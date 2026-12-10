@@ -1,0 +1,150 @@
+{
+  "schema": "kkachi-v5-open-parts/2",
+  "notes": "100% off-the-shelf zero-soldering datasheet-verified dimensions (mm), masses (g), and domestic/AliExpress KRW prices for KKACHI-Droid v5.1 Zero-Solder Beginner Buildable Edition (244.5 mm tall, 105.5 mm Leica head > 99.6 mm spotless oat-cream river-pebble torso = 1.059x true 2.5-head chibi proportion, 18x coaxial ROBOTIS DYNAMIXEL XL330-M288-T @ official 5.0V 0.42 N*m + 19th SK16 metal iris + MR63ZZ press-fit idler bearings + captive M2 hex-nut pockets).",
+  "actuators": {
+    "xl330_m288": {
+      "vendor": "ROBOTIS (Korea)",
+      "part_number": "DYNAMIXEL XL330-M288-T",
+      "qty": 18,
+      "roles": [
+        "left_hip_yaw", "left_hip_roll", "left_hip_pitch", "left_knee", "left_ankle",
+        "right_hip_yaw", "right_hip_roll", "right_hip_pitch", "right_knee", "right_ankle",
+        "neck_yaw", "neck_pitch", "head_roll",
+        "wing_left_pitch", "wing_left_hug",
+        "wing_right_pitch", "wing_right_hug",
+        "tail_pitch"
+      ],
+      "protocol": "DYNAMIXEL_Protocol_2.0_TTL_4Mbps",
+      "encoder": "ams AS5601 12-bit contactless magnetic (4096 pulses/rev, 0.088 deg)",
+      "control_modes": ["Position", "Velocity", "Current (Torque)", "Current-based Position (Compliant)"],
+      "connector": "JST X330 3-Pin Plug-and-Play TTL (GND-VDD-DATA, zero soldering)",
+      "voltage_v": [3.7, 6.0],
+      "nominal_v": 5.0,
+      "stall_torque_nm": 0.42,
+      "rated_torque_nm": 0.15,
+      "noload_rpm": 103.0,
+      "stall_current_a": 1.47,
+      "idle_current_a": 0.04,
+      "body_mm": [20.0, 34.0, 26.0],
+      "axis_dim_mm": 26.0,
+      "shaft_offset_from_end_mm": 10.0,
+      "shaft_offset_from_center_mm": 7.0,
+      "horn_d_mm": 16.0,
+      "mounting_screw": "M2 (screw + captive M2 hex nut, zero heat-set brass inserts)",
+      "mass_g": 18.0,
+      "unit_krw": 26400
+    },
+    "iris_micro_servo": {
+      "vendor": "Generic / EMAX / GH",
+      "part_number": "GH-S37D 3.7g Digital Micro PWM Servo (3-Pin 2.54mm Dupont Female Plug)",
+      "qty": 1,
+      "roles": ["optical_iris"],
+      "protocol": "Hardware_PWM_GPIO13_50Hz",
+      "voltage_v": [4.8, 5.0],
+      "body_mm": [20.0, 8.5, 17.0],
+      "size_mm": [20.0, 8.5, 17.0],
+      "mass_g": 3.7,
+      "unit_krw": 4500
+    }
+  },
+  "electronics": {
+    "pi_zero_2wh_sbc": {
+      "name": "Raspberry Pi Zero 2 WH (Factory Pre-Soldered 40-Pin GPIO Header) + Plug-On Qwiic 4-Port I2C SHIM",
+      "size_mm": [65.0, 30.0, 11.5],
+      "mass_g": 12.0,
+      "voltage_v": 5.0,
+      "location": "v5_head_rear_lid",
+      "unit_krw": 34000
+    },
+    "u2d2_usb_ttl": {
+      "name": "ROBOTIS U2D2 USB-to-TTL 4Mbps Half-Duplex Bus Master (Micro-USB OTG Plug-and-Play)",
+      "size_mm": [48.0, 18.0, 14.6],
+      "mass_g": 8.0,
+      "location": "v5_torso_electronics_rack",
+      "unit_krw": 29000
+    },
+    "x330_6port_hub": {
+      "name": "ROBOTIS / AliExpress X330 6-Port Power & Data Distribution Hub PCB",
+      "size_mm": [38.0, 18.0, 10.0],
+      "mass_g": 6.5,
+      "location": "v5_torso_electronics_rack",
+      "unit_krw": 8500
+    },
+    "ubec_5v0_8a": {
+      "name": "Hobbywing QuicRun/EZRUN Fixed-Jumper 5.0V 8A Continuous / 15A Peak Switch-Mode UBEC w/ Built-In Power Switch",
+      "size_mm": [42.0, 22.0, 11.5],
+      "mass_g": 20.0,
+      "output_v": 5.0,
+      "location": "v5_torso_electronics_rack",
+      "unit_krw": 15000
+    },
+    "battery_2s_850mah": {
+      "name": "GNB / Tattu 2S 7.4V 850mAh 35C-45C Mini LiPo Battery (Factory XT30 Female + JST-XH Balance Plug)",
+      "size_mm": [55.0, 30.0, 15.5],
+      "mass_g": 48.0,
+      "location": "v5_torso_electronics_rack_via_v5_torso_battery_door",
+      "unit_krw": 16500
+    }
+  },
+  "optics_and_sensors": {
+    "sk16_metal_iris": {
+      "name": "SK16 10-Blade Metal Mechanical Optical Iris Diaphragm (OD 26.0mm, ID 1.0-16.0mm)",
+      "od_mm": 26.0,
+      "id_range_mm": [1.0, 16.0],
+      "thick_mm": 4.8,
+      "size_mm": [26.0, 26.0, 4.8],
+      "mass_g": 7.5,
+      "unit_krw": 12000
+    },
+    "pi_cam3_af": {
+      "name": "Raspberry Pi Camera Module 3 (Sony IMX708 12MP HDR Autofocus + Zero 22-to-15pin CSI Ribbon)",
+      "size_mm": [25.0, 24.0, 11.5],
+      "mass_g": 4.0,
+      "unit_krw": 38000
+    },
+    "vl53l8cx_8x8_tof": {
+      "name": "VL53L8CX 8x8 Multi-Zone Time-of-Flight dToF Qwiic Breakout Sensor",
+      "size_mm": [23.0, 13.5, 3.5],
+      "mass_g": 1.2,
+      "unit_krw": 22000
+    },
+    "bno085_qwiic_imu": {
+      "name": "Adafruit BNO085 9-DOF Hardware Sensor-Fusion Orientation IMU (STEMMA QT / Qwiic 4-Pin Plug)",
+      "size_mm": [25.6, 22.7, 4.6],
+      "mass_g": 2.5,
+      "unit_krw": 32000
+    },
+    "pn532_nfc": {
+      "name": "PN532 Mini I2C NFC Reader Module (Pre-Wired 4-Pin Plug) + 5x NTAG215 Hat Coins + Ø6x2mm N52 Magnets",
+      "size_mm": [38.0, 30.0, 4.0],
+      "mass_g": 5.5,
+      "unit_krw": 9500
+    },
+    "usb_speaker_mic": {
+      "name": "Mini Plug-and-Play USB Digital Speaker + Microphone Combo Module (Zero I2S Soldering)",
+      "size_mm": [28.0, 20.0, 11.0],
+      "mass_g": 7.5,
+      "unit_krw": 9000
+    }
+  },
+  "mechanical_hardware": {
+    "mr63zz_idler_bearing": {
+      "name": "MR63ZZ Miniature Double-Shielded Ball Bearing (3.0mm ID x 6.0mm OD x 2.5mm Thick, Hand Press-Fit)",
+      "id_mm": 3.0,
+      "od_mm": 6.0,
+      "thick_mm": 2.5,
+      "seat_diameter_mm": 6.15,
+      "seat_depth_mm": 2.6,
+      "qty": 10,
+      "mass_g": 0.3,
+      "unit_krw": 500
+    },
+    "m2_screw_hex_nut_kit": {
+      "name": "M2 Stainless Steel Screw & Hex Nut Assortment (M2x6/8/12/16 + 4.0mm M2 Hex Nuts in 4.2mm Captive Pockets)",
+      "through_hole_mm": 2.2,
+      "hex_nut_pocket_af_mm": 4.2,
+      "mass_g": 18.0,
+      "unit_krw": 8000
+    }
+  }
+}

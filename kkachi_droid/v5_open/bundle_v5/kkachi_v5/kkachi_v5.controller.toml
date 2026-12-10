@@ -1,0 +1,13 @@
+# KKACHI-Droid v5.1 Universal Policy Bundle Configuration (`kkachi-policy-bundle/1` · 5.0V XL330)
+protocol = "kkachi-policy-bundle/1"
+robot = "kkachi_v5_open_xl330"
+voltage_v = 5.0
+plateau_torque_nm = 0.42
+obs_dim = 250
+act_dim = 18
+control_hz = 50
+bus_protocol = "DYNAMIXEL_Protocol_2.0_4Mbps"
+joints = ["left_hip_yaw", "left_hip_roll", "left_hip_pitch", "left_knee", "left_ankle", "right_hip_yaw", "right_hip_roll", "right_hip_pitch", "right_knee", "right_ankle", "neck_yaw", "neck_pitch", "head_roll", "wing_left_pitch", "wing_left_hug", "wing_right_pitch", "wing_right_hug", "tail_pitch"]
+home_pose_rad = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.04, 0.0, 2.3, 0.14, 2.3, 0.14, 0.0]
+action_scale_rad = [0.45, 0.45, 0.85, 1.05, 0.85, 0.45, 0.45, 0.85, 1.05, 0.85, 0.95, 0.65, 0.5, 2.4, 0.9, 2.4, 0.9, 0.8]
+skills = ["locomotion", "standup", "soccer_kick", "wing_hug_deliver", "roller_skate_glide", "curious_greet", "scholar_bow", "kkachi_dance"]
