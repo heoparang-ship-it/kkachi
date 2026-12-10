@@ -1,0 +1,452 @@
+{
+  "schema": "kkachi-v6-audit-report/2",
+  "all_5_gates_pass": true,
+  "all_6_gates_pass": true,
+  "gates": {
+    "gate1_watertight_and_dfm": true,
+    "gate2_zero_obb_clashes_and_overlaps": true,
+    "gate3_14_of_14_pwm_coaxial_mg92b_mg90s": true,
+    "gate4_100pct_full_size_datasheet_modules": true,
+    "gate5_zero_dynamic_multipose_collisions": true,
+    "gate6_sub1mm_physical_assembly": true
+  },
+  "watertight_ok": true,
+  "disconnected_structural_parts": [],
+  "battery_door_bbox_mm": [
+    75.78,
+    15.9,
+    13.11
+  ],
+  "battery_door_fits_lipo": true,
+  "step_errors": [],
+  "missing_dfm_parts": [],
+  "standing_height_mm": 245.0,
+  "head_width_mm": 105.6,
+  "torso_width_mm": 99.6,
+  "chibi_ratio": 1.0602,
+  "true_chibi_2_5_head": true,
+  "l_shin_mm": 36.35,
+  "l_thigh_mm": 36.35,
+  "bought_count": 25,
+  "printed_body_parts": 47,
+  "bought_vs_bought_clashes": [],
+  "bought_vs_printed_overlaps": [],
+  "pebble_breaches": [],
+  "gate3_pwm_coaxial": {
+    "total_motion_servos": 14,
+    "passed_motion_servos": 14,
+    "mg92b_passed": 8,
+    "mg90s_passed": 6,
+    "all_14_pass": true,
+    "servos": [
+      {
+        "servo": "left_ankle_mg92b",
+        "model": "mg92b",
+        "tilt_y_deg": -39.25,
+        "dim_along_axis_mm": 31.0,
+        "expected_axis_mm": 31.0,
+        "perp_dist_to_pivot_mm": 5.4,
+        "expected_offset_mm": 5.4,
+        "coaxial_error_mm": 0.0,
+        "width_12_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "left_knee_mg92b",
+        "model": "mg92b",
+        "tilt_y_deg": 39.25,
+        "dim_along_axis_mm": 31.0,
+        "expected_axis_mm": 31.0,
+        "perp_dist_to_pivot_mm": 5.4,
+        "expected_offset_mm": 5.4,
+        "coaxial_error_mm": 0.0,
+        "width_12_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "left_hip_pitch_mg92b",
+        "model": "mg92b",
+        "tilt_y_deg": 0.0,
+        "dim_along_axis_mm": 31.0,
+        "expected_axis_mm": 31.0,
+        "perp_dist_to_pivot_mm": 5.4,
+        "expected_offset_mm": 5.4,
+        "coaxial_error_mm": 0.0,
+        "width_12_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "left_hip_roll_mg92b",
+        "model": "mg92b",
+        "tilt_y_deg": 0.0,
+        "dim_along_axis_mm": 31.0,
+        "expected_axis_mm": 31.0,
+        "perp_dist_to_pivot_mm": 5.4,
+        "expected_offset_mm": 5.4,
+        "coaxial_error_mm": 0.0,
+        "width_12_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "left_wing_pitch_mg90s",
+        "model": "mg90s",
+        "tilt_y_deg": 0.0,
+        "dim_along_axis_mm": 29.0,
+        "expected_axis_mm": 29.0,
+        "perp_dist_to_pivot_mm": 5.25,
+        "expected_offset_mm": 5.25,
+        "coaxial_error_mm": 0.0,
+        "width_12_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "right_ankle_mg92b",
+        "model": "mg92b",
+        "tilt_y_deg": -39.25,
+        "dim_along_axis_mm": 31.0,
+        "expected_axis_mm": 31.0,
+        "perp_dist_to_pivot_mm": 5.4,
+        "expected_offset_mm": 5.4,
+        "coaxial_error_mm": 0.0,
+        "width_12_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "right_knee_mg92b",
+        "model": "mg92b",
+        "tilt_y_deg": 39.25,
+        "dim_along_axis_mm": 31.0,
+        "expected_axis_mm": 31.0,
+        "perp_dist_to_pivot_mm": 5.4,
+        "expected_offset_mm": 5.4,
+        "coaxial_error_mm": 0.0,
+        "width_12_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "right_hip_pitch_mg92b",
+        "model": "mg92b",
+        "tilt_y_deg": 0.0,
+        "dim_along_axis_mm": 31.0,
+        "expected_axis_mm": 31.0,
+        "perp_dist_to_pivot_mm": 5.4,
+        "expected_offset_mm": 5.4,
+        "coaxial_error_mm": 0.0,
+        "width_12_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "right_hip_roll_mg92b",
+        "model": "mg92b",
+        "tilt_y_deg": 0.0,
+        "dim_along_axis_mm": 31.0,
+        "expected_axis_mm": 31.0,
+        "perp_dist_to_pivot_mm": 5.4,
+        "expected_offset_mm": 5.4,
+        "coaxial_error_mm": 0.0,
+        "width_12_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "right_wing_pitch_mg90s",
+        "model": "mg90s",
+        "tilt_y_deg": 0.0,
+        "dim_along_axis_mm": 29.0,
+        "expected_axis_mm": 29.0,
+        "perp_dist_to_pivot_mm": 5.25,
+        "expected_offset_mm": 5.25,
+        "coaxial_error_mm": 0.0,
+        "width_12_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "tail_pitch_mg90s",
+        "model": "mg90s",
+        "tilt_y_deg": 0.0,
+        "dim_along_axis_mm": 29.0,
+        "expected_axis_mm": 29.0,
+        "perp_dist_to_pivot_mm": 5.25,
+        "expected_offset_mm": 5.25,
+        "coaxial_error_mm": 0.0,
+        "width_12_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "neck_yaw_mg90s",
+        "model": "mg90s",
+        "tilt_y_deg": 0.0,
+        "dim_along_axis_mm": 29.0,
+        "expected_axis_mm": 29.0,
+        "perp_dist_to_pivot_mm": 5.25,
+        "expected_offset_mm": 5.25,
+        "coaxial_error_mm": 0.0,
+        "width_12_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "neck_pitch_mg90s",
+        "model": "mg90s",
+        "tilt_y_deg": 0.0,
+        "dim_along_axis_mm": 29.0,
+        "expected_axis_mm": 29.0,
+        "perp_dist_to_pivot_mm": 5.25,
+        "expected_offset_mm": 5.25,
+        "coaxial_error_mm": 0.0,
+        "width_12_offset_mm": 0.0,
+        "pass": true
+      },
+      {
+        "servo": "head_roll_mg90s",
+        "model": "mg90s",
+        "tilt_y_deg": 0.0,
+        "dim_along_axis_mm": 29.0,
+        "expected_axis_mm": 29.0,
+        "perp_dist_to_pivot_mm": 5.25,
+        "expected_offset_mm": 5.25,
+        "coaxial_error_mm": 0.0,
+        "width_12_offset_mm": 0.0,
+        "pass": true
+      }
+    ]
+  },
+  "gate4_datasheet_fit": {
+    "checked_count": 25,
+    "all_fit_real_parts": true,
+    "modules": [
+      {
+        "name": "iris_micro_servo",
+        "category": "servo",
+        "cad_obb_sorted_mm": [
+          8.5,
+          17.0,
+          20.0
+        ],
+        "datasheet_sorted_mm": [
+          8.5,
+          17.0,
+          20.0
+        ],
+        "fits_real_part": true
+      },
+      {
+        "name": "battery_2s_850mah",
+        "category": "power",
+        "cad_obb_sorted_mm": [
+          15.5,
+          30.0,
+          55.0
+        ],
+        "datasheet_sorted_mm": [
+          15.5,
+          30.0,
+          55.0
+        ],
+        "fits_real_part": true
+      },
+      {
+        "name": "pca9685_16ch_pwm",
+        "category": "electronics",
+        "cad_obb_sorted_mm": [
+          13.0,
+          25.4,
+          62.0
+        ],
+        "datasheet_sorted_mm": [
+          13.0,
+          25.4,
+          62.0
+        ],
+        "fits_real_part": true
+      },
+      {
+        "name": "ubec_5v0_8a",
+        "category": "power",
+        "cad_obb_sorted_mm": [
+          11.5,
+          22.0,
+          42.0
+        ],
+        "datasheet_sorted_mm": [
+          11.5,
+          22.0,
+          42.0
+        ],
+        "fits_real_part": true
+      },
+      {
+        "name": "wago_221_412_bay",
+        "category": "power",
+        "cad_obb_sorted_mm": [
+          8.5,
+          18.8,
+          26.0
+        ],
+        "datasheet_sorted_mm": [
+          8.5,
+          18.8,
+          26.0
+        ],
+        "fits_real_part": true
+      },
+      {
+        "name": "sk16_metal_iris",
+        "category": "optics",
+        "cad_obb_sorted_mm": [
+          4.8,
+          26.0,
+          26.0
+        ],
+        "datasheet_sorted_mm": [
+          4.8,
+          26.0,
+          26.0
+        ],
+        "fits_real_part": true
+      },
+      {
+        "name": "ov5647_mini_cam",
+        "category": "optics",
+        "cad_obb_sorted_mm": [
+          9.0,
+          24.0,
+          25.0
+        ],
+        "datasheet_sorted_mm": [
+          9.0,
+          24.0,
+          25.0
+        ],
+        "fits_real_part": true
+      },
+      {
+        "name": "vl53l0x_tof",
+        "category": "sensor",
+        "cad_obb_sorted_mm": [
+          3.0,
+          10.5,
+          13.3
+        ],
+        "datasheet_sorted_mm": [
+          3.0,
+          10.5,
+          13.3
+        ],
+        "fits_real_part": true
+      },
+      {
+        "name": "usb_speaker_mic",
+        "category": "audio",
+        "cad_obb_sorted_mm": [
+          11.0,
+          20.0,
+          28.0
+        ],
+        "datasheet_sorted_mm": [
+          11.0,
+          20.0,
+          28.0
+        ],
+        "fits_real_part": true
+      },
+      {
+        "name": "mpu6050_imu",
+        "category": "sensor",
+        "cad_obb_sorted_mm": [
+          3.5,
+          16.0,
+          21.0
+        ],
+        "datasheet_sorted_mm": [
+          3.5,
+          16.0,
+          21.0
+        ],
+        "fits_real_part": true
+      },
+      {
+        "name": "pi_zero_2wh_sbc",
+        "category": "electronics",
+        "cad_obb_sorted_mm": [
+          11.5,
+          30.0,
+          65.0
+        ],
+        "datasheet_sorted_mm": [
+          11.5,
+          30.0,
+          65.0
+        ],
+        "fits_real_part": true
+      }
+    ]
+  },
+  "gate5_dynamic_sweep": {
+    "poses_tested": 12,
+    "pose_collision_counts": {
+      "standing_home": 0,
+      "head_roll_plus_25deg": 0,
+      "head_roll_minus_25deg": 0,
+      "neck_pitch_plus_30deg": 0,
+      "neck_pitch_minus_30deg": 0,
+      "curious_tilt_combo": 0,
+      "walk_stride_left_fwd": 0,
+      "walk_stride_right_fwd": 0,
+      "soccer_kick_windup": 0,
+      "soccer_kick_strike": 0,
+      "scholar_bow": 0,
+      "wing_hug": 0
+    },
+    "head_vs_torso_25deg_roll_penetrating_pts": 0,
+    "total_collisions": 0,
+    "collisions": [],
+    "pass": true
+  },
+  "gate6_real_assembly": {
+    "pass": true,
+    "check_6_1_servos_flanges_horns_mr52": {
+      "pass": true,
+      "flange_m2_holes_passed": "15/15",
+      "mr52zz_non_punch_ears_passed": "10/10",
+      "failures": []
+    },
+    "check_6_2_plugged_connectors": {
+      "pass": true,
+      "failures": []
+    },
+    "check_6_3_jr_plug_wire_slots": {
+      "pass": true,
+      "failures": []
+    },
+    "check_6_4_mating_anchoring_linkages": {
+      "pass": true,
+      "pi_zero_m25_standoffs": "4/4",
+      "failures": []
+    },
+    "check_6_5_screwdriver_access": {
+      "pass": true,
+      "failures": []
+    },
+    "check_6_6_linear_insertion_sweeps": {
+      "pass": true,
+      "failures": []
+    }
+  },
+  "mass_and_com": {
+    "bought_g": 328.6,
+    "printed_g": 115.6,
+    "total_g": 444.2,
+    "printed_by_region_g": {
+      "head": 23.2,
+      "neck": 3.2,
+      "torso": 30.8,
+      "wings": 23.9,
+      "tail": 5.6,
+      "legs": 28.8
+    },
+    "com_mm": [
+      2.16,
+      -0.08,
+      127.31
+    ]
+  }
+}

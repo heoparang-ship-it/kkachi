@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KKACHI-Droid v6.0 — ₩15만 원대 초저가 무가공 3D 하드웨어 아틀라스</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%231C1B19'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%230072B8'/%3E%3Ccircle cx='14' cy='14' r='2' fill='%23F4F0E8'/%3E%3C/svg%3E" />
+  <meta name="description" content="로봇 본품 ₩154,600(올인 ₩173,000)·드라이버 1개로 조립하는 14+1자유도 초저가 오픈소스 까치 로봇 KKACHI-Droid v6.0의 3D 분해도, 81개 부품 전개도, WAGO 221·PCA9685 실척 하네스 및 30단계 등각투영 CAD 조립 도감." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/atlas_v6/vendor/three.module.js",
+        "three/addons/": "/atlas_v6/vendor/"
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="/atlas_v6/styles.css" />
+</head>
+<body id="top">
+  <!-- Top Floating Monograph Navigation -->
+  <header class="top-nav" id="topNav">
+    <nav class="nav-group nav-left" aria-label="주요 섹션">
+      <a href="#chapter-10" class="nav-link" data-jump-chapter="10">3D 분해도</a>
+      <a href="#dossier" class="nav-link" data-jump-tab="parts">부품·₩15만 BOM</a>
+      <a href="#dossier" class="nav-link" data-jump-tab="cables">배선·핀아웃</a>
+      <a href="#dossier" class="nav-link" data-jump-tab="steps">30단계 조립</a>
+    </nav>
+
+    <a href="#top" class="brand-mark" aria-label="KKACHI-Droid v6.0 맨 위로" data-jump-chapter="0">
+      <span class="brand-square">
+        <span class="brand-iris"></span>
+      </span>
+    </a>
+
+    <div class="nav-group nav-right">
+      <a href="http://127.0.0.1:8765" target="_blank" rel="noopener noreferrer" class="nav-link nav-external">
+        라이브 3D 시뮬레이터 <span class="arrow">↗</span>
+      </a>
+      <span class="micro-hint" id="topMicroHint">CLICK THE MAGPIE</span>
+    </div>
+  </header>
+
+  <!-- Right Floating Chapter Scrubber Rail -->
+  <aside class="chapter-rail" id="chapterRail" aria-label="3D 챕터 탐색"></aside>
+
+  <!-- =====================================================================
+       ACT 1: STICKY FULL-VIEWPORT INTERACTIVE 3D WEBGL SCROLLYTELLING
+       ===================================================================== -->
+  <section id="act1" class="act-scrolly" aria-label="3D 인터랙티브 분해 스토리텔링">
+    <div class="stage-sticky" id="stageSticky">
+      <!-- Giant Background Editorial Wordmark (Hero only) -->
+      <div class="hero-wordmark" id="heroWordmark" aria-hidden="true">KKACHI</div>
+
+      <!-- Full-bleed WebGL2 3D Viewport -->
+      <canvas id="viewport3d" aria-label="KKACHI-Droid v6.0 인터랙티브 3D 모델"></canvas>
+
+      <!-- Real-time 3D-Projected SVG Hairline Leader-Line Callout Overlay -->
+      <svg id="calloutOverlay" class="callout-svg" aria-hidden="true"></svg>
+
+      <!-- Progressive Loading Indicator -->
+      <div id="loadProgress" class="load-pill" role="status" aria-live="polite">
+        <span class="load-dot"></span>
+        <span id="loadProgressText">B-Rep CAD STL 불러오는 중 (0 / 81)</span>
+      </div>
+
+      <!-- Hero Bottom Controls & Colorway Switcher -->
+      <div class="hero-overlay" id="heroOverlay">
+        <div class="swatch-bar" id="swatchBar" role="radiogroup" aria-label="컬러웨이 선택"></div>
+        <div class="swatch-caption" id="swatchCaption">OAT-CREAM / SAPPHIRE · v6.0 ULTRA-LOW-COST (~₩155k)</div>
+        <p class="hero-summary">
+          로봇 본품 <strong>₩154,600</strong> (올인 ₩173,000 · 기존 ₩953,000 DYNAMIXEL v5.1 대비 <strong>83% 절감</strong>).<br />
+          WAGO 221 원터치 레버·PCA9685 15채널 PWM·MR52ZZ 정밀 베어링·56종 B-Rep STL을 한 권의 도감에 담았습니다.
+        </p>
+        <div class="hero-cta-row">
+          <a href="#dossier" class="btn btn-primary" data-jump-tab="parts">
+            ₩15만 BOM · 1단계 ₩7.3만 테스트 카트 <span class="arrow">↓</span>
+          </a>
+          <a href="http://127.0.0.1:8765" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+            라이브 3D 시뮬레이터 <span class="arrow">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Scrollytelling Chapter Editorial HUD (Bottom-Left) -->
+      <div class="chapter-hud" id="chapterHud" aria-live="polite">
+        <div class="chapter-eyebrow" id="hudEyebrow">CH 01 / 11 · OVERVIEW</div>
+        <h2 class="chapter-title" id="hudTitle">까치를 <em>만나다.</em></h2>
+        <div class="chapter-sub-en" id="hudSubEn">Follow the magpie.</div>
+        <p class="chapter-desc" id="hudDesc"></p>
+        <div class="chapter-kpis" id="hudKpis"></div>
+      </div>
+
+      <!-- Bottom-Right Micro Controls & Interaction Hints -->
+      <div class="stage-controls">
+        <button type="button" class="stage-chip" id="btnToggleProps" title="책상 소품 (미니 갓·두루마리·둥지·스케이트) 표시 전환">
+          소품 보기
+        </button>
+        <button type="button" class="stage-chip" id="btnResetCamera" hidden title="현재 챕터 기본 카메라 시점으로 복귀">
+          시점 리셋
+        </button>
+        <span class="drag-hint" id="dragHint">DRAG TO TURN</span>
+      </div>
+    </div>
+
+    <!-- Scroll Spacer Track (Hero + 11 Chapters) -->
+    <div class="scrolly-track" id="scrollyTrack">
+      <div class="scrolly-step step-hero" id="chapter-0" data-chapter="0"></div>
+      <div class="scrolly-step" id="chapter-1" data-chapter="1"></div>
+      <div class="scrolly-step" id="chapter-2" data-chapter="2"></div>
+      <div class="scrolly-step" id="chapter-3" data-chapter="3"></div>
+      <div class="scrolly-step" id="chapter-4" data-chapter="4"></div>
+      <div class="scrolly-step" id="chapter-5" data-chapter="5"></div>
+      <div class="scrolly-step" id="chapter-6" data-chapter="6"></div>
+      <div class="scrolly-step" id="chapter-7" data-chapter="7"></div>
+      <div class="scrolly-step" id="chapter-8" data-chapter="8"></div>
+      <div class="scrolly-step" id="chapter-9" data-chapter="9"></div>
+      <div class="scrolly-step" id="chapter-10" data-chapter="10"></div>
+      <div class="scrolly-step step-closing" id="chapter-11" data-chapter="11"></div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       ACT 2: "전부 공개된 설계도 (The build, shared.)" 4-TAB DOSSIER
+       ===================================================================== -->
+  <main id="dossier" class="act-dossier">
+    <div class="dossier-container">
+      <header class="dossier-header">
+        <div class="dossier-eyebrow">OPEN HARDWARE TECHNICAL MONOGRAPH · EDITION v6.0 ULTRA-LOW-COST</div>
+        <h1 class="dossier-title">전부 공개된 <em>₩15만 설계도.</em></h1>
+        <p class="dossier-subtitle">
+          <em>The build, shared.</em> — 커스텀 PCB 제로, 전선 가공 제로, 열가공 부품 제로, 드라이버 단 1개.
+          모든 치수·단가·채널은 실제 <code>cad_v6_manifest.json</code>, <code>BOM_v6_LOWCOST.csv</code>, <code>deploy_v6_pca9685.py</code>와 1:1 일치합니다.
+        </p>
+      </header>
+
+      <!-- 4 Giant Numeric Plate Tabs -->
+      <div class="dossier-tabs" role="tablist" aria-label="설계 도감 탭">
+        <button type="button" class="dossier-tab is-active" role="tab" aria-selected="true" aria-controls="panel-parts" id="tab-parts" data-tab="parts">
+          <span class="tab-num">81</span>
+          <span class="tab-label-en">PARTS IN THE BUILD</span>
+          <span class="tab-label-ko">부품 전개도 · ₩15만 BOM</span>
+        </button>
+
+        <button type="button" class="dossier-tab" role="tab" aria-selected="false" aria-controls="panel-boards" id="tab-boards" data-tab="boards">
+          <span class="tab-num">10</span>
+          <span class="tab-label-en">MODULES &amp; BOARDS, TO SCALE</span>
+          <span class="tab-label-ko">실척 전자·WAGO·광학 모듈</span>
+        </button>
+
+        <button type="button" class="dossier-tab" role="tab" aria-selected="false" aria-controls="panel-cables" id="tab-cables" data-tab="cables">
+          <span class="tab-num">15</span>
+          <span class="tab-label-en">PWM CHANNELS &amp; I2C HARNESS</span>
+          <span class="tab-label-ko">CH 0..14 배선 · 12:1 핀아웃</span>
+        </button>
+
+        <button type="button" class="dossier-tab" role="tab" aria-selected="false" aria-controls="panel-steps" id="tab-steps" data-tab="steps">
+          <span class="tab-num">30</span>
+          <span class="tab-label-en">ASSEMBLY STEPS</span>
+          <span class="tab-label-ko">30단계 등각투영 CAD 조립</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: 81 PARTS KNOLLING + FILTERABLE BOM + STAGE-1 TEST KIT -->
+      <section class="dossier-panel is-active" id="panel-parts" role="tabpanel" aria-labelledby="tab-parts">
+        <div class="knolling-stack">
+          <figure class="knolling-plate" data-lightbox-src="/atlas_v6/assets/knolling_parts.png" data-lightbox-caption="KKACHI-Droid v6.0 전체 81개 부품 실척 전개도 (56종 수밀 B-Rep STL + 25종 기성 모듈 · 100 MM 스케일 바)">
+            <div class="plate-media">
+              <img src="/atlas_v6/assets/knolling_parts.png" alt="KKACHI-Droid v6.0 전체 81개 부품 실척 플랫레이 전개도" loading="eager" />
+              <span class="zoom-badge">클릭하여 확대 ⤢</span>
+            </div>
+            <figcaption class="plate-caption">
+              <span class="cap-left">56 PRINTED B-REP STLs (본체 47종 115.6 g + 소품 9종) + 25 BOUGHT MODULES (328.6 g) = <strong>444.2 g</strong></span>
+              <span class="cap-right">TRUE-TO-SCALE · 100 MM BAR</span>
+            </figcaption>
+          </figure>
+
+          <figure class="knolling-plate knolling-plate-fasteners" data-lightbox-src="/atlas_v6/assets/knolling_fasteners.png" data-lightbox-caption="M2 스테인리스 볼트, 4.0mm 육각 너트, 10× MR52ZZ(2×5×2.5mm) 정밀 베어링, 2× WAGO 221-412 레버 커넥터, 20× Ø6×2mm N52 자석 (10 MM 스케일 바)">
+            <div class="plate-media">
+              <img src="/atlas_v6/assets/knolling_fasteners.png" alt="M2 볼트, 육각 너트, MR52ZZ 베어링, WAGO 221-412, N52 자석 실척 플랫레이" loading="lazy" />
+              <span class="zoom-badge">클릭하여 확대 ⤢</span>
+            </div>
+            <figcaption class="plate-caption">
+              <span class="cap-left">168 HARDWARE PCS · 104 M2 SCREWS + 32 M2 NUTS + 10× MR52ZZ (2×5mm) + 2× WAGO 221-412 + 20× N52 MAGNETS</span>
+              <span class="cap-right">SINGLE M2 DRIVER · 10 MM BAR</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- Searchable & Filterable 22-Item Ultra-Low-Cost BOM + Stage-1 Test Kit Pill -->
+        <div class="bom-section">
+          <div class="bom-header">
+            <div>
+              <div class="sub-eyebrow">ULTRA-LOW-COST PLUG-AND-PLAY BOM · 22 COMMERCIAL LINE ITEMS</div>
+              <h3 class="sub-heading">알리익스프레스 초저가 완제품 BOM (본품 ₩154,600 · 올인 ₩173,000)</h3>
+            </div>
+            <div class="bom-summary-card">
+              <span class="bom-sum-label" id="bomSumLabel">표시 항목 합계 (올인: 필라멘트·충전기·드라이버 포함)</span>
+              <strong class="bom-sum-value" id="bomTotalKrw">₩173,000</strong>
+              <span class="bom-sum-meta" id="bomVisibleCount">22 / 22개 품목 · 로봇 본품 ₩154,600 · 실장 444.2 g</span>
+            </div>
+          </div>
+
+          <div class="bom-toolbar">
+            <div class="filter-pills" id="bomCategoryPills" role="group" aria-label="부품 카테고리 필터">
+              <button type="button" class="pill is-active" data-cat="all">전체 22 (₩17.3만)</button>
+              <button type="button" class="pill" data-cat="robot_only">로봇 본품만 (₩15.5만)</button>
+              <button type="button" class="pill" data-cat="stage1">★ 1단계 테스트 키트 (₩7.3만)</button>
+              <button type="button" class="pill" data-cat="Actuators">모터</button>
+              <button type="button" class="pill" data-cat="Compute & Sensors">컴퓨팅·센서</button>
+              <button type="button" class="pill" data-cat="Power">전원·WAGO</button>
+              <button type="button" class="pill" data-cat="Bus & Wiring">PCA9685·배선</button>
+              <button type="button" class="pill" data-cat="Optics & Hardware">광학·MR52ZZ</button>
+              <button type="button" class="pill" data-cat="Tools & Filament">충전기·필라멘트</button>
+            </div>
+            <div class="bom-search-wrap">
+              <input type="search" id="bomSearchInput" class="bom-search" placeholder="품번, 모델명, 키워드 검색 (예: MG92B, WAGO, PCA9685, MR52ZZ)..." aria-label="BOM 검색" />
+            </div>
+          </div>
+
+          <div class="bom-table-wrap">
+            <table class="bom-table">
+              <thead>
+                <tr>
+                  <th style="width: 82px;">ID</th>
+                  <th>부품명 · 핵심 규격 · 실전 오구매 방지 체크</th>
+                  <th class="num" style="width: 78px;">수량</th>
+                  <th class="num" style="width: 74px;">중량</th>
+                  <th class="num" style="width: 112px;">소계 (KRW)</th>
+                  <th style="width: 224px;">알리익스프레스 검색어</th>
+                </tr>
+              </thead>
+              <tbody id="bomTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: 10 MODULES & BOARDS TO SCALE -->
+      <section class="dossier-panel" id="panel-boards" role="tabpanel" aria-labelledby="tab-boards" hidden>
+        <div class="panel-intro">
+          <div>
+            <div class="sub-eyebrow">OFF-THE-SHELF COMMERCIAL ELECTRONICS · ZERO CUSTOM PCBS</div>
+            <h3 class="sub-heading">실척 전자·WAGO·광학 모듈 10종 도감 (공통 1:1 비례 축척)</h3>
+          </div>
+          <p class="panel-note">
+            아래 10개 기성 모듈(<code>PCA9685</code> · <code>WAGO 221-412</code> 포함)은 모두 동일한 물리 축척(<code>mm</code> 비례)으로 그려졌습니다.
+            카드를 클릭하면 장착 위치, I2C 주소 및 전원 사양을 바로 확인할 수 있습니다.
+          </p>
+        </div>
+
+        <div class="boards-stage" id="boardsGrid"></div>
+
+        <div class="scale-bar-row">
+          <div class="scale-legend">ALL 10 v6.0 MODULES AT IDENTICAL PHYSICAL SCALE · CLICK ANY MODULE FOR PORT DETAILS</div>
+          <div class="physical-scale-bar" id="boardsScaleBar">
+            <span class="scale-label">50 MM</span>
+            <span class="scale-bracket" style="width: 190px;"></span>
+          </div>
+        </div>
+
+        <div class="board-inspector" id="boardInspector" hidden></div>
+      </section>
+
+      <!-- TAB 3: CH 0..14 PWM + I2C HARNESS + 12:1 CONNECTORS -->
+      <section class="dossier-panel" id="panel-cables" role="tabpanel" aria-labelledby="tab-cables" hidden>
+        <div class="panel-intro">
+          <div>
+            <div class="sub-eyebrow">PLUG-AND-PLAY PWM + I2C HARNESS · 1:1 MATCH WITH --CHECK-WIRING</div>
+            <h3 class="sub-heading">CH 0..14 실척 하네스 &amp; 12:1 커넥터 핀아웃</h3>
+          </div>
+          <p class="panel-note">
+            <code>WAGO 221-412</code> 레버 전원 분기, <code>PCA9685</code> 초록 나사 단자대와 15개 3핀 PWM 채널(<code>CH 0..14</code>),
+            그리고 <code>I2C1 (0x40 / 0x68 / 0x29)</code> 4가닥 배선 길이를 실제 규격에 비례해 도식화했습니다.
+          </p>
+        </div>
+
+        <!-- Proportional-Length SVG Harness -->
+        <div class="harness-wrapper">
+          <div class="harness-svg-shell" id="harnessContainer"></div>
+          <div class="harness-tooltip" id="harnessTooltip" hidden></div>
+        </div>
+
+        <!-- 5x 12:1 Connector Face Pinout Matrix -->
+        <div class="connectors-section">
+          <div class="connectors-header">
+            <span class="sub-eyebrow">CONNECTORS, EACH FACE AT 12:1</span>
+            <span class="connectors-sub">실물 정면 기준 핀 번호 · 와이어 색상 · 플러그/소켓 규격 · 구매 SKU</span>
+          </div>
+          <div class="connectors-grid" id="connectorsGrid"></div>
+        </div>
+
+        <!-- Compact Pi Zero 2 WH 40-Pin Header Reference Strip -->
+        <div class="gpio-strip" id="gpioStrip"></div>
+
+        <div class="harness-legend-bar">
+          <span class="legend-item"><span class="bus-id-pill">CH0</span> PCA9685 50Hz PWM 채널 (<code>CH 0..7</code> MG92B · <code>CH 8..13</code> MG90S · <code>CH 14</code> SK16 조리개)</span>
+          <span class="legend-item"><span class="bus-id-pill is-sensor">0x68</span> Pi Zero I2C1 센서/드라이버 주소</span>
+          <span class="legend-item">15× 3P PWM + 3× 4P I2C + WAGO 221 전원 + 2P LED + 22P CSI + USB OTG = <strong>전선 가공 0건 완제품 결선</strong></span>
+        </div>
+      </section>
+
+      <!-- TAB 4: 30 ASSEMBLY STEPS -->
+      <section class="dossier-panel" id="panel-steps" role="tabpanel" aria-labelledby="tab-steps" hidden>
+        <div class="panel-intro">
+          <div>
+            <div class="sub-eyebrow">ISOMETRIC CAD EXPLODED MANUAL · BENCH SETUP TO FIRST BOOT</div>
+            <h3 class="sub-heading">30단계 등각투영 CAD 완조립 매뉴얼</h3>
+          </div>
+          <div class="filter-pills" id="stepPhasePills" role="group" aria-label="조립 단계 구간 필터">
+            <button type="button" class="pill is-active" data-phase="all">전체 30단계</button>
+            <button type="button" class="pill" data-phase="bench">01–03 WAGO·영점·베어링</button>
+            <button type="button" class="pill" data-phase="legs">04–12 양다리 (MG92B)</button>
+            <button type="button" class="pill" data-phase="torso">13–20 날개·몸통·목</button>
+            <button type="button" class="pill" data-phase="head">21–25 라이카 헤드</button>
+            <button type="button" class="pill" data-phase="finish">26–30 소품·진단·마감</button>
+          </div>
+        </div>
+
+        <div class="steps-grid" id="stepsGrid"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       FOOTER: OPEN LICENSES, LOCAL ARTIFACTS & TRANSPARENT VALIDATION
+       ===================================================================== -->
+  <footer class="atlas-footer">
+    <div class="footer-inner">
+      <div class="license-row">
+        <div class="license-pill">
+          <span class="lic-k">MECHANICS &amp; 56 STLs</span>
+          <span class="lic-v">CC BY-NC-SA 4.0</span>
+        </div>
+        <div class="license-pill">
+          <span class="lic-k">RUNTIME &amp; ONNX POLICIES</span>
+          <span class="lic-v">APACHE-2.0</span>
+        </div>
+        <div class="license-pill">
+          <span class="lic-k">MUJOCO MJCF &amp; ATLAS</span>
+          <span class="lic-v">APACHE-2.0</span>
+        </div>
+      </div>
+
+      <div class="footer-cta-row">
+        <a href="http://127.0.0.1:8765" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+          라이브 3D 시뮬레이터 열기 (50 Hz IMU-Only) <span class="arrow">↗</span>
+        </a>
+        <a href="/BOM_v6_LOWCOST.csv" download class="btn btn-outline">
+          전체 BOM CSV (₩17.3만) <span class="arrow">↓</span>
+        </a>
+        <a href="/BOM_v6_TEST_KIT_STAGE1.csv" download class="btn btn-outline">
+          1단계 테스트 카트 CSV (₩7.3만) <span class="arrow">↓</span>
+        </a>
+        <a href="/ASSEMBLY_GUIDE_KO.md" target="_blank" class="btn btn-outline">
+          한국어 완조립 매뉴얼 (.md) <span class="arrow">↗</span>
+        </a>
+        <a href="/cad_v6_manifest.json" target="_blank" class="btn btn-outline">
+          CAD 매니페스트 (.json) <span class="arrow">↗</span>
+        </a>
+      </div>
+
+      <div class="footer-honesty">
+        <p>
+          <strong>엔지니어링 검증 현황 (Transparent Validation Status):</strong>
+          KKACHI-Droid v6.0은 <strong>6개 기구·실물 조립 게이트</strong>(56종 수밀 단일 바디 STL, 14/14 MG92B/MG90S 동축 &amp; 15/15 서보 플랜지 M2 홀, <code>9.0×4.2 mm</code> JR 플러그 슬롯, 바닥 4개 <code>Ø4.5 mm</code> 클램쉘 드라이버 터널, <code>Ø5.2 mm</code> <code>+Z</code> 전자 랙 체결홀, <code>Pi Zero</code> 4× M2.5 스탠드오프, 커넥터·직선 삽입 간섭 <code>0.00 mm³</code>, 12자세 동적 충돌 0건)와 정직한 <code>5.0 V</code> 오픈루프 PWM 물리 모델(<code>MG92B 0.30 N·m / ±1.0°</code> 백래시, 엔코더 치팅 없는 100% IMU-Only <code>144D→14D</code> ONNX 정책)을 기반으로 설계되었습니다.
+        </p>
+        <p>
+          처음 제작할 때는 <code>BOM_v6_TEST_KIT_STAGE1.csv</code>(₩73,300)로 먼저 <code>v6_left_ankle_clevis.stl</code> 1개를 출력해
+          <code>4.2 mm</code> 육각 너트 포켓과 <code>Ø5.15 mm</code> <code>MR52ZZ</code> 베어링 공차를 확인하고,
+          쉘을 닫기 전 <code>python3 deploy_v6_pca9685.py --check-wiring --i2c-bus 1</code>으로 I2C 3종(<code>0x40 / 0x68 / 0x29</code>)과 15채널을 반드시 점검하세요.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       MODAL: 30-STEP ASSEMBLY READER
+       ===================================================================== -->
+  <div class="modal-backdrop" id="stepModal" role="dialog" aria-modal="true" aria-labelledby="stepModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-topbar">
+        <div class="modal-step-meta">
+          <span class="modal-step-num" id="stepModalNum">STEP 01 / 30</span>
+          <span class="modal-step-phase" id="stepModalPhase">BENCH SETUP</span>
+        </div>
+        <button type="button" class="modal-close" id="stepModalClose" aria-label="닫기">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-visual">
+          <img id="stepModalImg" alt="" />
+        </div>
+        <div class="modal-copy">
+          <h3 class="modal-title-ko" id="stepModalTitle"></h3>
+          <div class="modal-title-en" id="stepModalTitleEn"></div>
+          <p class="modal-inst-ko" id="stepModalInstKo"></p>
+          <p class="modal-inst-en" id="stepModalInstEn"></p>
+
+          <div class="modal-chips-row" id="stepModalChips"></div>
+
+          <div class="modal-cli-box" id="stepModalCliBox" hidden>
+            <div class="cli-header">
+              <span>TERMINAL COMMAND</span>
+              <button type="button" class="copy-mini-btn" id="stepModalCliCopy">복사</button>
+            </div>
+            <pre><code id="stepModalCliCode"></code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="modal-nav-btn" id="stepPrevBtn">← 이전 단계</button>
+        <span class="modal-kbd-hint">← / → 키로 이동 · ESC 닫기</span>
+        <button type="button" class="modal-nav-btn" id="stepNextBtn">다음 단계 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       LIGHTBOX: KNOLLING PLATE HIGH-RES VIEWER
+       ===================================================================== -->
+  <div class="modal-backdrop" id="imageLightbox" role="dialog" aria-modal="true" aria-label="고해상도 도면 확대 보기" hidden>
+    <div class="lightbox-card">
+      <div class="lightbox-bar">
+        <span id="lightboxCaption"></span>
+        <button type="button" class="modal-close" id="lightboxClose" aria-label="닫기">×</button>
+      </div>
+      <div class="lightbox-img-wrap">
+        <img id="lightboxImg" alt="" />
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/atlas_v6/app.js"></script>
+</body>
+</html>

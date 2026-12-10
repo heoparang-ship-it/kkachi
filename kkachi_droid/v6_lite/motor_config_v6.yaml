@@ -1,0 +1,55 @@
+# KKACHI-Droid v6.0 Ultra-Low-Cost — Single Source of Actuator Truth (5.0V Cheap Metal-Gear PWM Servos)
+# Compatible 1:1 with `kkachi_droid/hardware/servo_model.py` (`ServoCurveActuator`).
+# Honest 5.0V UBEC bench curves with real micro metal-gear backlash — NO synthetic torque inflation!
+schema: kkachi-motor-config/1
+
+motors:
+  mg92b_leg_load:
+    part_number: "TowerPro MG92B Metal-Gear Digital Micro Servo (5.0V · 3.1 kg·cm · CH 0..7)"
+    applies_to:
+      - left_hip_roll
+      - left_hip_pitch
+      - left_knee
+      - left_ankle
+      - right_hip_roll
+      - right_hip_pitch
+      - right_knee
+      - right_ankle
+    backlash_rad: 0.0175   # ±1.00 deg real micro metal-gear slop
+    torque_speed:
+      model: exp_decay_with_cutoff
+      plateau_torque_nm: 0.30          # 3.1 kg·cm @ 5.0V
+      corner_speed_rpm: 40.0
+      decay_speed_rpm: 50.0
+      cutoff_speed_rpm: 100.0
+      thermal_continuous_torque_nm: 0.11
+      peak_duration_s: 18.0
+    control:
+      sim_stiffness_nm_per_rad: 7.2
+      sim_damping_nm_s_per_rad: 0.14
+      ramp_kp: 7.2
+      ramp_kd: 0.14
+
+  mg90s_upper_body:
+    part_number: "TowerPro MG90S Metal-Gear Micro Servo (5.0V · 1.9 kg·cm · CH 8..13)"
+    applies_to:
+      - neck_yaw
+      - neck_pitch
+      - head_roll
+      - wing_left_pitch
+      - wing_right_pitch
+      - tail_pitch
+    backlash_rad: 0.0218   # ±1.25 deg real micro metal-gear slop
+    torque_speed:
+      model: exp_decay_with_cutoff
+      plateau_torque_nm: 0.19          # 1.9 kg·cm @ 5.0V
+      corner_speed_rpm: 40.0
+      decay_speed_rpm: 50.0
+      cutoff_speed_rpm: 100.0
+      thermal_continuous_torque_nm: 0.08
+      peak_duration_s: 20.0
+    control:
+      sim_stiffness_nm_per_rad: 4.5
+      sim_damping_nm_s_per_rad: 0.10
+      ramp_kp: 4.5
+      ramp_kd: 0.10

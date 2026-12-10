@@ -1,0 +1,147 @@
+{
+  "protocol": "kkachi-policy-bundle/1",
+  "version": "6.0.0",
+  "voltage_v": 5.0,
+  "leg_plateau_torque_nm": 0.3,
+  "upper_plateau_torque_nm": 0.19,
+  "obs_mode": "imu_only_open_loop_pwm",
+  "obs_dim": 144,
+  "act_dim": 14,
+  "control_hz": 50,
+  "joints": [
+    "left_hip_roll",
+    "left_hip_pitch",
+    "left_knee",
+    "left_ankle",
+    "right_hip_roll",
+    "right_hip_pitch",
+    "right_knee",
+    "right_ankle",
+    "neck_yaw",
+    "neck_pitch",
+    "head_roll",
+    "wing_left_pitch",
+    "wing_right_pitch",
+    "tail_pitch"
+  ],
+  "home_pose_rad": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.04,
+    0.0,
+    2.25,
+    2.25,
+    0.0
+  ],
+  "action_scale_rad": [
+    0.45,
+    0.85,
+    1.05,
+    0.85,
+    0.45,
+    0.85,
+    1.05,
+    0.85,
+    0.95,
+    0.65,
+    0.5,
+    2.35,
+    2.35,
+    0.85
+  ],
+  "servo_neutral_rad": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.1,
+    1.1,
+    0.0
+  ],
+  "servo_sign": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "parity_verified": {
+    "frames": 32,
+    "max_obs_diff": 0.0,
+    "max_target_diff": 0.0,
+    "ok": true
+  },
+  "policies": {
+    "locomotion": {
+      "samples": 7300,
+      "mse": 4e-06,
+      "size_kb": 360.1,
+      "sha256": "6e65e480da2ce06d9b38171f8b594095f4ead6346204114c4c41527bb4d37065"
+    },
+    "standup": {
+      "samples": 17280,
+      "mse": 2.5e-05,
+      "size_kb": 360.1,
+      "sha256": "c432baf1d728bad479661fc3550aede15bf278f6584f938f19d9923fcff97ece"
+    },
+    "soccer_kick": {
+      "samples": 3542,
+      "mse": 7e-06,
+      "size_kb": 360.1,
+      "sha256": "8e6cb244c5d9046b1fe542fedab51f7f4d5cf546adde6a465e57630529ded31c"
+    },
+    "wing_hug_deliver": {
+      "samples": 3360,
+      "mse": 5e-06,
+      "size_kb": 360.1,
+      "sha256": "e0d81dac10ec5382ad5f76c3e0a3b59a54e9897bd0a3ea55ddad3304db6ad9e6"
+    },
+    "roller_skate_glide": {
+      "samples": 5496,
+      "mse": 5e-06,
+      "size_kb": 360.1,
+      "sha256": "08009f4a1b245f2c0b9aed42d41a6beeeedb7c74c561d9eaef440ec3a6a497ac"
+    },
+    "curious_greet": {
+      "samples": 1710,
+      "mse": 4e-06,
+      "size_kb": 360.1,
+      "sha256": "25fb39b42fb49af148577b2c6da2315fe279ed5d458aa573f9098d8330c0a2f6"
+    },
+    "scholar_bow": {
+      "samples": 1710,
+      "mse": 5e-06,
+      "size_kb": 360.1,
+      "sha256": "a50199774cc26fa8223360e82f52d3114ce4d1ab064e4f4da0fbf6cea8d034e3"
+    },
+    "kkachi_dance": {
+      "samples": 1710,
+      "mse": 2.5e-05,
+      "size_kb": 360.1,
+      "sha256": "56f316f623b97d8a89717641dbdf431219af506d246272f5cfbe140677077594"
+    }
+  }
+}

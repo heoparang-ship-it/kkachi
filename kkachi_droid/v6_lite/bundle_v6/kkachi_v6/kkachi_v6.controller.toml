@@ -1,0 +1,18 @@
+# KKACHI-Droid v6.0 Ultra-Low-Cost Policy Bundle (`kkachi-policy-bundle/1` · 5.0V MG92B/MG90S · IMU-ONLY)
+protocol = "kkachi-policy-bundle/1"
+robot = "kkachi_v6_lite_pca9685"
+version = "6.0.0"
+voltage_v = 5.0
+leg_plateau_torque_nm = 0.30
+upper_plateau_torque_nm = 0.19
+obs_mode = "imu_only_open_loop_pwm"
+obs_dim = 144
+act_dim = 14
+control_hz = 50
+bus_protocol = "I2C_PCA9685_50Hz_MPU6050_VL53L0X"
+joints = ["left_hip_roll", "left_hip_pitch", "left_knee", "left_ankle", "right_hip_roll", "right_hip_pitch", "right_knee", "right_ankle", "neck_yaw", "neck_pitch", "head_roll", "wing_left_pitch", "wing_right_pitch", "tail_pitch"]
+home_pose_rad = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.04, 0.0, 2.25, 2.25, 0.0]
+action_scale_rad = [0.45, 0.85, 1.05, 0.85, 0.45, 0.85, 1.05, 0.85, 0.95, 0.65, 0.5, 2.35, 2.35, 0.85]
+servo_neutral_rad = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.1, 1.1, 0.0]
+servo_sign = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+skills = ["locomotion", "standup", "soccer_kick", "wing_hug_deliver", "roller_skate_glide", "curious_greet", "scholar_bow", "kkachi_dance"]

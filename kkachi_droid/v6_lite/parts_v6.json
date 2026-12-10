@@ -1,0 +1,190 @@
+{
+  "schema": "kkachi-v6-lite-parts/2",
+  "notes": "100% off-the-shelf zero-soldering ultra-low-cost (~150k KRW) sub-1.0mm assembly-verified dimensions (mm), real servo mounting flange specs, plugged-in connector envelopes, masses (g), and AliExpress/domestic KRW prices for KKACHI-Droid v6.0 Ultra-Low-Cost Zero-Solder Edition (244.0 mm tall, 105.6 mm Leica head > 99.6 mm spotless oat-cream river-pebble torso = 1.060x true 2.5-head chibi proportion, ~445 g total mass, 8x coaxial 31.0mm-axis TowerPro MG92B leg servos + 6x coaxial 29.0mm-axis MG90S upper-body servos + 1x GH-S37D SK16 metal iris servo = 15 plug-and-play PWM channels on 1x PCA9685 + WAGO 221-412 solder-free power splice + MR52ZZ exact 2.0mm M2-bore idler bearings + captive 4.2mm M2 hex-nut pockets).",
+  "actuators": {
+    "mg92b_metal_servo": {
+      "vendor": "TowerPro",
+      "part_number": "MG92B Digital Metal-Gear Micro Servo (3-Pin 2.54mm JR/Dupont Plug)",
+      "qty": 8,
+      "channels": [0, 1, 2, 3, 4, 5, 6, 7],
+      "roles": [
+        "left_hip_roll", "left_hip_pitch", "left_knee", "left_ankle",
+        "right_hip_roll", "right_hip_pitch", "right_knee", "right_ankle"
+      ],
+      "protocol": "PCA9685_50Hz_PWM_500_2500us",
+      "connector": "3-Pin 2.54mm JR/Dupont Female (7.8 x 2.6 x 14.0 mm plug, plug-and-play into PCA9685 CH 0..7)",
+      "voltage_v": [4.8, 6.0],
+      "nominal_v": 5.0,
+      "stall_torque_nm": 0.30,
+      "rated_torque_nm": 0.11,
+      "noload_rpm": 100.0,
+      "backlash_deg": 1.0,
+      "body_mm": [22.8, 12.0, 31.0],
+      "axis_dim_mm": 31.0,
+      "shaft_offset_from_end_mm": 6.0,
+      "shaft_offset_from_center_mm": 5.4,
+      "flange_span_mm": 32.5,
+      "flange_hole_spacing_mm": 27.8,
+      "flange_thick_mm": 2.5,
+      "flange_from_bottom_mm": 19.5,
+      "horn_protrude_mm": 4.5,
+      "mounting_screw": "M2 (exact 27.8mm flange M2 holes + captive 4.2mm hex nuts + MR52ZZ 2x5x2.5mm idler bearings)",
+      "mass_g": 13.8,
+      "unit_krw": 5200
+    },
+    "mg90s_metal_servo": {
+      "vendor": "TowerPro / Generic Metal-Gear",
+      "part_number": "MG90S Metal-Gear Micro Servo (3-Pin 2.54mm JR/Dupont Plug)",
+      "qty": 6,
+      "channels": [8, 9, 10, 11, 12, 13],
+      "roles": [
+        "neck_yaw", "neck_pitch", "head_roll",
+        "wing_left_pitch", "wing_right_pitch",
+        "tail_pitch"
+      ],
+      "protocol": "PCA9685_50Hz_PWM_500_2500us",
+      "connector": "3-Pin 2.54mm JR/Dupont Female (7.8 x 2.6 x 14.0 mm plug, plug-and-play into PCA9685 CH 8..13)",
+      "voltage_v": [4.8, 6.0],
+      "nominal_v": 5.0,
+      "stall_torque_nm": 0.19,
+      "rated_torque_nm": 0.08,
+      "noload_rpm": 100.0,
+      "backlash_deg": 1.25,
+      "body_mm": [22.5, 12.0, 29.0],
+      "axis_dim_mm": 29.0,
+      "shaft_offset_from_end_mm": 6.0,
+      "shaft_offset_from_center_mm": 5.25,
+      "flange_span_mm": 32.0,
+      "flange_hole_spacing_mm": 27.5,
+      "flange_thick_mm": 2.5,
+      "flange_from_bottom_mm": 18.0,
+      "horn_protrude_mm": 4.5,
+      "mounting_screw": "M2 (exact 27.5mm flange M2 holes + captive 4.2mm hex nuts + MR52ZZ 2x5x2.5mm idler bearings)",
+      "mass_g": 13.4,
+      "unit_krw": 2100
+    },
+    "iris_micro_servo": {
+      "vendor": "Generic / EMAX / GH",
+      "part_number": "GH-S37D 3.7g Digital Micro PWM Servo (3-Pin 2.54mm Dupont Female Plug)",
+      "qty": 1,
+      "channels": [14],
+      "roles": ["optical_iris"],
+      "protocol": "PCA9685_50Hz_PWM_CH14_900_2100us",
+      "voltage_v": [4.8, 5.0],
+      "body_mm": [20.0, 8.5, 17.0],
+      "size_mm": [20.0, 8.5, 17.0],
+      "flange_span_mm": 28.0,
+      "flange_hole_spacing_mm": 24.0,
+      "flange_thick_mm": 1.8,
+      "flange_from_bottom_mm": 11.0,
+      "horn_protrude_mm": 3.5,
+      "mass_g": 3.7,
+      "unit_krw": 3800
+    }
+  },
+  "electronics": {
+    "pi_zero_2wh_sbc": {
+      "name": "Raspberry Pi Zero 2 WH (Factory Pre-Soldered 40-Pin GPIO Header)",
+      "size_mm": [65.0, 30.0, 11.5],
+      "mounting_holes_mm": [58.0, 23.0],
+      "mass_g": 12.0,
+      "voltage_v": 5.0,
+      "location": "v6_head_rear_lid",
+      "unit_krw": 28500
+    },
+    "pca9685_16ch_pwm": {
+      "name": "PCA9685 16-Channel 12-Bit I2C PWM Servo Driver (Pre-Soldered 3-Pin Headers + Green Screw Terminal)",
+      "size_mm": [62.0, 25.4, 13.0],
+      "mass_g": 12.0,
+      "i2c_addr": "0x40",
+      "location": "v6_torso_electronics_rack",
+      "unit_krw": 3500
+    },
+    "ubec_5v0_8a": {
+      "name": "Hobbywing Fixed-Jumper 5.0V 8A Continuous / 15A Peak Switch-Mode UBEC w/ Built-In Power Switch",
+      "size_mm": [42.0, 22.0, 11.5],
+      "mass_g": 20.0,
+      "output_v": 5.0,
+      "location": "v6_torso_electronics_rack",
+      "unit_krw": 10800
+    },
+    "wago_221_412_bay": {
+      "name": "2x WAGO 221-412 2-Port Lever-Nut Connectors + Pre-Stripped XT30 Male 18AWG Lead (Zero-Solder Power Splice)",
+      "size_mm": [26.0, 18.8, 8.5],
+      "mass_g": 4.0,
+      "location": "v6_torso_electronics_rack",
+      "unit_krw": 2500
+    },
+    "battery_2s_850mah": {
+      "name": "GNB / Tattu 2S 7.4V 850mAh 35C-45C Mini LiPo Battery (Factory XT30 Female + JST-XH Balance Plug)",
+      "size_mm": [55.0, 30.0, 15.5],
+      "mass_g": 48.0,
+      "location": "v6_torso_electronics_rack_via_v6_torso_battery_door",
+      "unit_krw": 11800
+    }
+  },
+  "optics_and_sensors": {
+    "sk16_metal_iris": {
+      "name": "SK16 10-Blade Metal Mechanical Optical Iris Diaphragm (OD 26.0mm, ID 1.0-16.0mm)",
+      "od_mm": 26.0,
+      "id_range_mm": [1.0, 16.0],
+      "thick_mm": 4.8,
+      "size_mm": [26.0, 26.0, 4.8],
+      "mass_g": 7.5,
+      "unit_krw": 9500
+    },
+    "ov5647_mini_cam": {
+      "name": "OV5647 5MP Raspberry Pi Zero Mini Camera Module (w/ 22-Pin CSI Ribbon Included)",
+      "size_mm": [25.0, 24.0, 9.0],
+      "mass_g": 3.0,
+      "location": "v6_head_front_shell",
+      "unit_krw": 7500
+    },
+    "mpu6050_imu": {
+      "name": "GY-521 MPU6050 6-Axis Accelerometer + Gyroscope I2C IMU (Pre-Soldered Pin Header)",
+      "size_mm": [21.0, 16.0, 3.5],
+      "mass_g": 1.8,
+      "i2c_addr": "0x68",
+      "location": "v6_head_front_shell",
+      "unit_krw": 2200
+    },
+    "vl53l0x_tof": {
+      "name": "VL53L0X Laser Time-of-Flight Desk-Cliff Sensor I2C Breakout (Pre-Soldered Pin Header)",
+      "size_mm": [13.3, 10.5, 3.0],
+      "mass_g": 0.8,
+      "i2c_addr": "0x29",
+      "location": "v6_head_front_shell",
+      "unit_krw": 2500
+    },
+    "usb_speaker_mic": {
+      "name": "Mini Plug-and-Play USB Speaker + Microphone Combo + Pre-Wired 3mm Emerald LED (GPIO26)",
+      "size_mm": [28.0, 20.0, 11.0],
+      "mass_g": 7.0,
+      "location": "v6_head_front_shell",
+      "unit_krw": 5500
+    }
+  },
+  "mechanical_hardware": {
+    "mr52zz_idler_bearing": {
+      "name": "MR52ZZ Miniature Double-Shielded Ball Bearing (2.0mm ID x 5.0mm OD x 2.5mm Thick — Exact 0.00mm M2 Fit!)",
+      "id_mm": 2.0,
+      "od_mm": 5.0,
+      "thick_mm": 2.5,
+      "seat_diameter_mm": 5.15,
+      "seat_depth_mm": 2.6,
+      "min_ear_thickness_mm": 3.5,
+      "backing_shoulder_mm": 0.9,
+      "qty": 10,
+      "mass_g": 0.2,
+      "unit_krw": 300
+    },
+    "m2_screw_hex_nut_kit": {
+      "name": "M2 Stainless Screw & Hex Nut Kit (M2x6/8/12/16 + 4.0mm M2 Hex Nuts in 4.2mm Captive Pockets) + Dupont Jumpers + N52 Magnets",
+      "through_hole_mm": 2.2,
+      "hex_nut_pocket_af_mm": 4.2,
+      "wire_slot_min_mm": [8.5, 3.6],
+      "mass_g": 16.0,
+      "unit_krw": 5500
+    }
+  }
+}

@@ -1,0 +1,1378 @@
+{
+  "schema": "kkachi-v6-cad-manifest/2",
+  "edition": "v6.0-ultra-low-cost-zero-solder-sub1mm-verified",
+  "standing_height_mm": 245.0,
+  "head_width_mm": 105.6,
+  "torso_width_mm": 99.6,
+  "chibi_head_over_torso_ratio": 1.06,
+  "l_shin_mm": 36.35,
+  "l_thigh_mm": 36.35,
+  "dfm_features": {
+    "zero_soldering": true,
+    "zero_heat_set_inserts": true,
+    "m2_through_hole_d_mm": 2.24,
+    "m2_captive_hex_nut_af_mm": 4.2,
+    "mr52zz_bearing_seat_mm": [
+      5.15,
+      2.6
+    ],
+    "mr52zz_ear_thickness_mm": 3.55,
+    "mr52zz_backing_lip_mm": 0.95,
+    "horn_stackup_clearance_mm": 4.75,
+    "wire_channel_mm": [
+      9.0,
+      4.2
+    ],
+    "pi_zero_m25_standoffs": 4,
+    "torso_clamshell_underside_tunnels": 4,
+    "rack_coaxial_m2_anchors": 2
+  },
+  "part_count": 56,
+  "all_watertight": true,
+  "parts": [
+    {
+      "name": "v6_head_front_shell",
+      "parent_body": "head",
+      "material": "PETG_MATTE_BLACK",
+      "rgba": [
+        0.09,
+        0.1,
+        0.12,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        0.5,
+        0.0,
+        219.7
+      ],
+      "volume_cm3": 42.607,
+      "est_mass_g_each": 14.07,
+      "watertight": true,
+      "bbox_mm": [
+        58.0,
+        105.6,
+        50.6
+      ]
+    },
+    {
+      "name": "v6_head_rear_lid",
+      "parent_body": "head",
+      "material": "PETG_MATTE_BLACK",
+      "rgba": [
+        0.1,
+        0.11,
+        0.13,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        0.5,
+        0.0,
+        219.7
+      ],
+      "volume_cm3": 12.434,
+      "est_mass_g_each": 4.74,
+      "watertight": true,
+      "bbox_mm": [
+        5.8,
+        105.6,
+        50.6
+      ]
+    },
+    {
+      "name": "v6_head_faceplate",
+      "parent_body": "head",
+      "material": "PETG_CHARCOAL_METAL",
+      "rgba": [
+        0.19,
+        0.195,
+        0.21,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        0.5,
+        0.0,
+        219.7
+      ],
+      "volume_cm3": 2.847,
+      "est_mass_g_each": 1.63,
+      "watertight": true,
+      "bbox_mm": [
+        1.0,
+        97.4,
+        42.4
+      ]
+    },
+    {
+      "name": "v6_head_lens_barrel",
+      "parent_body": "head",
+      "material": "ALUMINUM_SATIN_SILVER",
+      "rgba": [
+        0.76,
+        0.75,
+        0.73,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        31.4,
+        -22.0,
+        219.7
+      ],
+      "volume_cm3": 1.942,
+      "est_mass_g_each": 1.36,
+      "watertight": true,
+      "bbox_mm": [
+        8.2,
+        38.4,
+        38.4
+      ]
+    },
+    {
+      "name": "v6_head_lens_inner_hood",
+      "parent_body": "head",
+      "material": "ANODIZED_BLACK",
+      "rgba": [
+        0.055,
+        0.06,
+        0.07,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        31.4,
+        -22.0,
+        219.7
+      ],
+      "volume_cm3": 0.703,
+      "est_mass_g_each": 0.31,
+      "watertight": true,
+      "bbox_mm": [
+        3.3,
+        33.7,
+        33.7
+      ]
+    },
+    {
+      "name": "v6_head_iris_blades",
+      "parent_body": "head",
+      "material": "GUNMETAL_IRIS_DARK",
+      "rgba": [
+        0.085,
+        0.09,
+        0.105,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        31.4,
+        -22.0,
+        219.7
+      ],
+      "volume_cm3": 0.338,
+      "est_mass_g_each": 0.15,
+      "watertight": true,
+      "bbox_mm": [
+        0.9,
+        29.3,
+        29.3
+      ]
+    },
+    {
+      "name": "v6_head_lens_glass",
+      "parent_body": "head",
+      "material": "OPTICAL_GLASS_DEEP",
+      "rgba": [
+        0.015,
+        0.018,
+        0.028,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        31.4,
+        -22.0,
+        219.7
+      ],
+      "volume_cm3": 0.528,
+      "est_mass_g_each": 0.23,
+      "watertight": true,
+      "bbox_mm": [
+        0.8,
+        29.0,
+        29.0
+      ]
+    },
+    {
+      "name": "v6_head_lens_glint",
+      "parent_body": "head",
+      "material": "SPECULAR_GLINT",
+      "rgba": [
+        0.72,
+        0.8,
+        0.92,
+        0.85
+      ],
+      "local_origin_world_mm": [
+        31.4,
+        -22.0,
+        219.7
+      ],
+      "volume_cm3": 0.002,
+      "est_mass_g_each": 0.15,
+      "watertight": true,
+      "bbox_mm": [
+        0.35,
+        2.5,
+        2.5
+      ]
+    },
+    {
+      "name": "v6_head_iris_lever",
+      "parent_body": "head",
+      "material": "PETG_MATTE_BLACK",
+      "rgba": [
+        0.12,
+        0.13,
+        0.15,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        31.15,
+        -39.5,
+        219.7
+      ],
+      "volume_cm3": 0.098,
+      "est_mass_g_each": 0.15,
+      "watertight": true,
+      "bbox_mm": [
+        1.8,
+        11.9,
+        6.4
+      ]
+    },
+    {
+      "name": "v6_head_aux_bezel",
+      "parent_body": "head",
+      "material": "GUNMETAL_DARK",
+      "rgba": [
+        0.22,
+        0.225,
+        0.24,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        31.4,
+        23.5,
+        220.2
+      ],
+      "volume_cm3": 0.355,
+      "est_mass_g_each": 0.16,
+      "watertight": true,
+      "bbox_mm": [
+        2.2,
+        20.6,
+        20.6
+      ]
+    },
+    {
+      "name": "v6_head_aux_glass",
+      "parent_body": "head",
+      "material": "TOF_IR_GLASS",
+      "rgba": [
+        0.03,
+        0.035,
+        0.05,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        31.4,
+        23.5,
+        220.2
+      ],
+      "volume_cm3": 0.134,
+      "est_mass_g_each": 0.15,
+      "watertight": true,
+      "bbox_mm": [
+        0.8,
+        14.6,
+        14.6
+      ]
+    },
+    {
+      "name": "v6_head_power_led",
+      "parent_body": "head",
+      "material": "EMERALD_LED",
+      "rgba": [
+        0.24,
+        0.95,
+        0.44,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        31.6,
+        2.2,
+        206.2
+      ],
+      "volume_cm3": 0.003,
+      "est_mass_g_each": 0.15,
+      "watertight": true,
+      "bbox_mm": [
+        1.1,
+        1.96,
+        1.96
+      ]
+    },
+    {
+      "name": "v6_torso_upper_dome",
+      "parent_body": "torso",
+      "material": "PETG_WARM_OAT_CREAM",
+      "rgba": [
+        0.76,
+        0.72,
+        0.65,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        4.5,
+        0.0,
+        134.5
+      ],
+      "volume_cm3": 37.241,
+      "est_mass_g_each": 11.82,
+      "watertight": true,
+      "bbox_mm": [
+        128.0,
+        98.69,
+        49.8
+      ]
+    },
+    {
+      "name": "v6_torso_lower_bowl",
+      "parent_body": "torso",
+      "material": "PETG_WARM_OAT_CREAM",
+      "rgba": [
+        0.76,
+        0.72,
+        0.65,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        4.5,
+        0.0,
+        134.5
+      ],
+      "volume_cm3": 29.173,
+      "est_mass_g_each": 9.26,
+      "watertight": true,
+      "bbox_mm": [
+        127.79,
+        98.69,
+        46.63
+      ]
+    },
+    {
+      "name": "v6_torso_battery_door",
+      "parent_body": "torso",
+      "material": "PETG_WARM_OAT_CREAM",
+      "rgba": [
+        0.76,
+        0.72,
+        0.65,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        4.5,
+        0.0,
+        134.5
+      ],
+      "volume_cm3": 2.401,
+      "est_mass_g_each": 0.98,
+      "watertight": true,
+      "bbox_mm": [
+        75.78,
+        15.9,
+        13.11
+      ]
+    },
+    {
+      "name": "v6_torso_electronics_rack",
+      "parent_body": "torso",
+      "material": "PETG_CHARCOAL_METAL",
+      "rgba": [
+        0.16,
+        0.17,
+        0.19,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        4.5,
+        0.0,
+        134.5
+      ],
+      "volume_cm3": 22.985,
+      "est_mass_g_each": 8.76,
+      "watertight": true,
+      "bbox_mm": [
+        104.64,
+        66.6,
+        53.85
+      ]
+    },
+    {
+      "name": "v6_torso_neck_collar",
+      "parent_body": "torso",
+      "material": "PETG_MATTE_BLACK",
+      "rgba": [
+        0.09,
+        0.1,
+        0.12,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        4.5,
+        0.0,
+        134.5
+      ],
+      "volume_cm3": 1.765,
+      "est_mass_g_each": 0.78,
+      "watertight": true,
+      "bbox_mm": [
+        36.9,
+        36.9,
+        6.4
+      ]
+    },
+    {
+      "name": "v6_neck_pitch_clevis",
+      "parent_body": "neck_yaw_link",
+      "material": "PETG_MATTE_BLACK",
+      "rgba": [
+        0.1,
+        0.11,
+        0.13,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        0.8,
+        0.0,
+        189.2
+      ],
+      "volume_cm3": 1.938,
+      "est_mass_g_each": 1.11,
+      "watertight": true,
+      "bbox_mm": [
+        36.25,
+        28.8,
+        17.75
+      ]
+    },
+    {
+      "name": "v6_neck_roll_bridge",
+      "parent_body": "neck_pitch_link",
+      "material": "PETG_MATTE_BLACK",
+      "rgba": [
+        0.11,
+        0.12,
+        0.14,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        0.8,
+        0.0,
+        189.2
+      ],
+      "volume_cm3": 2.241,
+      "est_mass_g_each": 1.28,
+      "watertight": true,
+      "bbox_mm": [
+        40.35,
+        40.2,
+        27.4
+      ]
+    },
+    {
+      "name": "v6_wing_left_hub",
+      "parent_body": "wing_left_link",
+      "material": "PETG_MATTE_BLACK",
+      "rgba": [
+        0.09,
+        0.1,
+        0.12,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -6.0,
+        44.25,
+        143.0
+      ],
+      "volume_cm3": 3.061,
+      "est_mass_g_each": 1.36,
+      "watertight": true,
+      "bbox_mm": [
+        37.6,
+        3.55,
+        37.6
+      ]
+    },
+    {
+      "name": "v6_wing_left_paddle_black",
+      "parent_body": "wing_left_link",
+      "material": "PETG_MATTE_BLACK",
+      "rgba": [
+        0.09,
+        0.1,
+        0.12,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -6.0,
+        44.25,
+        143.0
+      ],
+      "volume_cm3": 31.485,
+      "est_mass_g_each": 9.6,
+      "watertight": true,
+      "bbox_mm": [
+        87.6,
+        19.25,
+        47.2
+      ]
+    },
+    {
+      "name": "v6_wing_left_sapphire_band",
+      "parent_body": "wing_left_link",
+      "material": "PETG_DEEP_SAPPHIRE",
+      "rgba": [
+        0.14,
+        0.27,
+        0.58,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -6.0,
+        44.25,
+        143.0
+      ],
+      "volume_cm3": 2.236,
+      "est_mass_g_each": 0.85,
+      "watertight": true,
+      "bbox_mm": [
+        15.36,
+        12.22,
+        39.86
+      ]
+    },
+    {
+      "name": "v6_wing_left_grip_tpu",
+      "parent_body": "wing_left_link",
+      "material": "TPU_85A_CHARCOAL",
+      "rgba": [
+        0.16,
+        0.17,
+        0.2,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -6.0,
+        44.25,
+        143.0
+      ],
+      "volume_cm3": 0.224,
+      "est_mass_g_each": 0.15,
+      "watertight": true,
+      "bbox_mm": [
+        10.96,
+        4.07,
+        11.5
+      ]
+    },
+    {
+      "name": "v6_wing_right_hub",
+      "parent_body": "wing_right_link",
+      "material": "PETG_MATTE_BLACK",
+      "rgba": [
+        0.09,
+        0.1,
+        0.12,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -6.0,
+        -44.25,
+        143.0
+      ],
+      "volume_cm3": 3.061,
+      "est_mass_g_each": 1.36,
+      "watertight": true,
+      "bbox_mm": [
+        37.6,
+        3.55,
+        37.6
+      ]
+    },
+    {
+      "name": "v6_wing_right_paddle_black",
+      "parent_body": "wing_right_link",
+      "material": "PETG_MATTE_BLACK",
+      "rgba": [
+        0.09,
+        0.1,
+        0.12,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -6.0,
+        -44.25,
+        143.0
+      ],
+      "volume_cm3": 31.485,
+      "est_mass_g_each": 9.6,
+      "watertight": true,
+      "bbox_mm": [
+        87.6,
+        19.25,
+        47.2
+      ]
+    },
+    {
+      "name": "v6_wing_right_sapphire_band",
+      "parent_body": "wing_right_link",
+      "material": "PETG_DEEP_SAPPHIRE",
+      "rgba": [
+        0.14,
+        0.27,
+        0.58,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -6.0,
+        -44.25,
+        143.0
+      ],
+      "volume_cm3": 2.236,
+      "est_mass_g_each": 0.85,
+      "watertight": true,
+      "bbox_mm": [
+        15.36,
+        12.22,
+        39.86
+      ]
+    },
+    {
+      "name": "v6_wing_right_grip_tpu",
+      "parent_body": "wing_right_link",
+      "material": "TPU_85A_CHARCOAL",
+      "rgba": [
+        0.16,
+        0.17,
+        0.2,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -6.0,
+        -44.25,
+        143.0
+      ],
+      "volume_cm3": 0.224,
+      "est_mass_g_each": 0.15,
+      "watertight": true,
+      "bbox_mm": [
+        10.96,
+        4.07,
+        11.5
+      ]
+    },
+    {
+      "name": "v6_tail_black_bar",
+      "parent_body": "tail_link",
+      "material": "PETG_MATTE_BLACK",
+      "rgba": [
+        0.1,
+        0.11,
+        0.13,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -41.5,
+        0.0,
+        127.0
+      ],
+      "volume_cm3": 12.372,
+      "est_mass_g_each": 4.09,
+      "watertight": true,
+      "bbox_mm": [
+        73.65,
+        32.65,
+        71.48
+      ]
+    },
+    {
+      "name": "v6_tail_sapphire_tip",
+      "parent_body": "tail_link",
+      "material": "PETG_ROYAL_SAPPHIRE",
+      "rgba": [
+        0.15,
+        0.28,
+        0.6,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -41.5,
+        0.0,
+        127.0
+      ],
+      "volume_cm3": 4.281,
+      "est_mass_g_each": 1.52,
+      "watertight": true,
+      "bbox_mm": [
+        24.91,
+        22.0,
+        24.51
+      ]
+    },
+    {
+      "name": "v6_left_hip_roll_clevis",
+      "parent_body": "left_hip_roll_link",
+      "material": "PETG_MATTE_BLACK",
+      "rgba": [
+        0.09,
+        0.1,
+        0.12,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        5.0,
+        29.8,
+        76.8
+      ],
+      "volume_cm3": 5.991,
+      "est_mass_g_each": 2.89,
+      "watertight": true,
+      "bbox_mm": [
+        54.55,
+        24.0,
+        46.0
+      ]
+    },
+    {
+      "name": "v6_left_thigh_mech",
+      "parent_body": "left_thigh",
+      "material": "PETG_MATTE_BLACK",
+      "rgba": [
+        0.09,
+        0.1,
+        0.12,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -6.5,
+        29.8,
+        62.725
+      ],
+      "volume_cm3": 5.947,
+      "est_mass_g_each": 2.49,
+      "watertight": true,
+      "bbox_mm": [
+        42.01,
+        42.1,
+        47.79
+      ]
+    },
+    {
+      "name": "v6_left_thigh_pivot_trim",
+      "parent_body": "left_thigh",
+      "material": "SATIN_SILVER_M2",
+      "rgba": [
+        0.46,
+        0.48,
+        0.52,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -6.5,
+        29.8,
+        62.725
+      ],
+      "volume_cm3": 0.018,
+      "est_mass_g_each": 0.15,
+      "watertight": true,
+      "bbox_mm": [
+        7.02,
+        31.8,
+        22.26
+      ]
+    },
+    {
+      "name": "v6_left_knee_brass_bushing",
+      "parent_body": "left_thigh",
+      "material": "BRASS_GOLD_BUSHING",
+      "rgba": [
+        0.72,
+        0.56,
+        0.3,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -6.5,
+        29.8,
+        62.725
+      ],
+      "volume_cm3": 0.402,
+      "est_mass_g_each": 0.18,
+      "watertight": true,
+      "bbox_mm": [
+        5.6,
+        18.0,
+        4.77
+      ]
+    },
+    {
+      "name": "v6_left_shin_mech",
+      "parent_body": "left_shin",
+      "material": "PETG_MATTE_BLACK",
+      "rgba": [
+        0.09,
+        0.1,
+        0.12,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -6.5,
+        29.8,
+        34.575
+      ],
+      "volume_cm3": 5.653,
+      "est_mass_g_each": 2.37,
+      "watertight": true,
+      "bbox_mm": [
+        44.06,
+        42.1,
+        49.02
+      ]
+    },
+    {
+      "name": "v6_left_shin_screws_trim",
+      "parent_body": "left_shin",
+      "material": "SATIN_SILVER_M2",
+      "rgba": [
+        0.46,
+        0.48,
+        0.52,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -6.5,
+        29.8,
+        34.575
+      ],
+      "volume_cm3": 0.018,
+      "est_mass_g_each": 0.15,
+      "watertight": true,
+      "bbox_mm": [
+        26.4,
+        31.8,
+        17.53
+      ]
+    },
+    {
+      "name": "v6_left_ankle_clevis",
+      "parent_body": "left_foot",
+      "material": "PETG_MATTE_BLACK",
+      "rgba": [
+        0.09,
+        0.1,
+        0.12,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        0.0,
+        29.8,
+        0.0
+      ],
+      "volume_cm3": 3.344,
+      "est_mass_g_each": 1.7,
+      "watertight": true,
+      "bbox_mm": [
+        24.0,
+        42.1,
+        20.95
+      ]
+    },
+    {
+      "name": "v6_left_foot_screw_trim",
+      "parent_body": "left_foot",
+      "material": "SATIN_SILVER_M2",
+      "rgba": [
+        0.46,
+        0.48,
+        0.52,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        0.0,
+        29.8,
+        0.0
+      ],
+      "volume_cm3": 0.013,
+      "est_mass_g_each": 0.15,
+      "watertight": true,
+      "bbox_mm": [
+        21.6,
+        23.3,
+        17.25
+      ]
+    },
+    {
+      "name": "v6_left_foot_oval_tpu",
+      "parent_body": "left_foot",
+      "material": "TPU_85A_CHARCOAL",
+      "rgba": [
+        0.17,
+        0.19,
+        0.22,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        0.0,
+        29.8,
+        0.0
+      ],
+      "volume_cm3": 11.255,
+      "est_mass_g_each": 4.32,
+      "watertight": true,
+      "bbox_mm": [
+        70.0,
+        42.0,
+        5.5
+      ]
+    },
+    {
+      "name": "v6_right_hip_roll_clevis",
+      "parent_body": "right_hip_roll_link",
+      "material": "PETG_MATTE_BLACK",
+      "rgba": [
+        0.09,
+        0.1,
+        0.12,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        5.0,
+        -29.8,
+        76.8
+      ],
+      "volume_cm3": 5.991,
+      "est_mass_g_each": 2.89,
+      "watertight": true,
+      "bbox_mm": [
+        54.55,
+        24.0,
+        46.0
+      ]
+    },
+    {
+      "name": "v6_right_thigh_mech",
+      "parent_body": "right_thigh",
+      "material": "PETG_MATTE_BLACK",
+      "rgba": [
+        0.09,
+        0.1,
+        0.12,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -6.5,
+        -29.8,
+        62.725
+      ],
+      "volume_cm3": 5.947,
+      "est_mass_g_each": 2.49,
+      "watertight": true,
+      "bbox_mm": [
+        42.01,
+        42.1,
+        47.79
+      ]
+    },
+    {
+      "name": "v6_right_thigh_pivot_trim",
+      "parent_body": "right_thigh",
+      "material": "SATIN_SILVER_M2",
+      "rgba": [
+        0.46,
+        0.48,
+        0.52,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -6.5,
+        -29.8,
+        62.725
+      ],
+      "volume_cm3": 0.018,
+      "est_mass_g_each": 0.15,
+      "watertight": true,
+      "bbox_mm": [
+        7.02,
+        31.8,
+        22.26
+      ]
+    },
+    {
+      "name": "v6_right_knee_brass_bushing",
+      "parent_body": "right_thigh",
+      "material": "BRASS_GOLD_BUSHING",
+      "rgba": [
+        0.72,
+        0.56,
+        0.3,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -6.5,
+        -29.8,
+        62.725
+      ],
+      "volume_cm3": 0.402,
+      "est_mass_g_each": 0.18,
+      "watertight": true,
+      "bbox_mm": [
+        5.6,
+        18.0,
+        4.77
+      ]
+    },
+    {
+      "name": "v6_right_shin_mech",
+      "parent_body": "right_shin",
+      "material": "PETG_MATTE_BLACK",
+      "rgba": [
+        0.09,
+        0.1,
+        0.12,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -6.5,
+        -29.8,
+        34.575
+      ],
+      "volume_cm3": 5.653,
+      "est_mass_g_each": 2.37,
+      "watertight": true,
+      "bbox_mm": [
+        44.06,
+        42.1,
+        49.02
+      ]
+    },
+    {
+      "name": "v6_right_shin_screws_trim",
+      "parent_body": "right_shin",
+      "material": "SATIN_SILVER_M2",
+      "rgba": [
+        0.46,
+        0.48,
+        0.52,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -6.5,
+        -29.8,
+        34.575
+      ],
+      "volume_cm3": 0.018,
+      "est_mass_g_each": 0.15,
+      "watertight": true,
+      "bbox_mm": [
+        26.4,
+        31.8,
+        17.53
+      ]
+    },
+    {
+      "name": "v6_right_ankle_clevis",
+      "parent_body": "right_foot",
+      "material": "PETG_MATTE_BLACK",
+      "rgba": [
+        0.09,
+        0.1,
+        0.12,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        0.0,
+        -29.8,
+        0.0
+      ],
+      "volume_cm3": 3.344,
+      "est_mass_g_each": 1.7,
+      "watertight": true,
+      "bbox_mm": [
+        24.0,
+        42.1,
+        20.95
+      ]
+    },
+    {
+      "name": "v6_right_foot_screw_trim",
+      "parent_body": "right_foot",
+      "material": "SATIN_SILVER_M2",
+      "rgba": [
+        0.46,
+        0.48,
+        0.52,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        0.0,
+        -29.8,
+        0.0
+      ],
+      "volume_cm3": 0.013,
+      "est_mass_g_each": 0.15,
+      "watertight": true,
+      "bbox_mm": [
+        21.6,
+        23.3,
+        17.25
+      ]
+    },
+    {
+      "name": "v6_right_foot_oval_tpu",
+      "parent_body": "right_foot",
+      "material": "TPU_85A_CHARCOAL",
+      "rgba": [
+        0.17,
+        0.19,
+        0.22,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        0.0,
+        -29.8,
+        0.0
+      ],
+      "volume_cm3": 11.255,
+      "est_mass_g_each": 4.32,
+      "watertight": true,
+      "bbox_mm": [
+        70.0,
+        42.0,
+        5.5
+      ]
+    },
+    {
+      "name": "v6_prop_gat_black",
+      "parent_body": "prop_gat",
+      "material": "PETG_MATTE_BLACK",
+      "rgba": [
+        0.09,
+        0.1,
+        0.12,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        0.5,
+        0.0,
+        245.5
+      ],
+      "volume_cm3": 17.387,
+      "est_mass_g_each": 7.73,
+      "watertight": true,
+      "bbox_mm": [
+        84.0,
+        83.99,
+        26.8
+      ]
+    },
+    {
+      "name": "v6_prop_gat_cord",
+      "parent_body": "prop_gat",
+      "material": "PETG_DEEP_SAPPHIRE",
+      "rgba": [
+        0.14,
+        0.28,
+        0.66,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        0.5,
+        0.0,
+        245.5
+      ],
+      "volume_cm3": 0.29,
+      "est_mass_g_each": 0.15,
+      "watertight": true,
+      "bbox_mm": [
+        36.3,
+        36.3,
+        2.0
+      ]
+    },
+    {
+      "name": "v6_prop_nest_dock",
+      "parent_body": "world",
+      "material": "PETG_WARM_OAT_STONE",
+      "rgba": [
+        0.81,
+        0.78,
+        0.72,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -145.0,
+        -105.0,
+        0.0
+      ],
+      "volume_cm3": 233.596,
+      "est_mass_g_each": 103.83,
+      "watertight": true,
+      "bbox_mm": [
+        131.18,
+        131.17,
+        36.0
+      ]
+    },
+    {
+      "name": "v6_prop_scroll_ivory",
+      "parent_body": "prop_scroll",
+      "material": "PETG_WARM_IVORY",
+      "rgba": [
+        0.91,
+        0.88,
+        0.81,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        78.0,
+        0.0,
+        8.25
+      ],
+      "volume_cm3": 9.479,
+      "est_mass_g_each": 4.21,
+      "watertight": true,
+      "bbox_mm": [
+        16.5,
+        98.0,
+        16.5
+      ]
+    },
+    {
+      "name": "v6_prop_scroll_band",
+      "parent_body": "prop_scroll",
+      "material": "PETG_DEEP_SAPPHIRE",
+      "rgba": [
+        0.14,
+        0.28,
+        0.66,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        78.0,
+        0.0,
+        8.25
+      ],
+      "volume_cm3": 0.228,
+      "est_mass_g_each": 0.15,
+      "watertight": true,
+      "bbox_mm": [
+        18.48,
+        5.5,
+        18.48
+      ]
+    },
+    {
+      "name": "v6_prop_skate_left_frame",
+      "parent_body": "skate_left",
+      "material": "PETG_DEEP_SAPPHIRE",
+      "rgba": [
+        0.15,
+        0.3,
+        0.68,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -130.0,
+        38.0,
+        26.0
+      ],
+      "volume_cm3": 20.078,
+      "est_mass_g_each": 11.47,
+      "watertight": true,
+      "bbox_mm": [
+        80.0,
+        46.0,
+        22.6
+      ]
+    },
+    {
+      "name": "v6_prop_skate_left_wheel",
+      "parent_body": "skate_left_wheel",
+      "material": "TPU_85A_CHARCOAL",
+      "rgba": [
+        0.16,
+        0.17,
+        0.2,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -130.0,
+        38.0,
+        26.0
+      ],
+      "volume_cm3": 3.587,
+      "est_mass_g_each": 1.59,
+      "watertight": true,
+      "bbox_mm": [
+        24.0,
+        8.0,
+        24.0
+      ]
+    },
+    {
+      "name": "v6_prop_skate_right_frame",
+      "parent_body": "skate_right",
+      "material": "PETG_DEEP_SAPPHIRE",
+      "rgba": [
+        0.15,
+        0.3,
+        0.68,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -130.0,
+        -38.0,
+        26.0
+      ],
+      "volume_cm3": 20.078,
+      "est_mass_g_each": 11.47,
+      "watertight": true,
+      "bbox_mm": [
+        80.0,
+        46.0,
+        22.6
+      ]
+    },
+    {
+      "name": "v6_prop_skate_right_wheel",
+      "parent_body": "skate_right_wheel",
+      "material": "TPU_85A_CHARCOAL",
+      "rgba": [
+        0.16,
+        0.17,
+        0.2,
+        1.0
+      ],
+      "local_origin_world_mm": [
+        -130.0,
+        -38.0,
+        26.0
+      ],
+      "volume_cm3": 3.587,
+      "est_mass_g_each": 1.59,
+      "watertight": true,
+      "bbox_mm": [
+        24.0,
+        8.0,
+        24.0
+      ]
+    }
+  ]
+}

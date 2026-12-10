@@ -1,0 +1,192 @@
+{
+  "version": "6.0.0",
+  "voltage_v": 5.0,
+  "obs_mode": "imu_only_open_loop_pwm_144d",
+  "leg_plateau_torque_nm": 0.3,
+  "upper_plateau_torque_nm": 0.19,
+  "max_configured_cutoff_rpm": 100.0,
+  "parity": {
+    "max_obs_diff": 0.0,
+    "max_target_diff": 0.0,
+    "skills": [
+      "locomotion",
+      "standup",
+      "soccer_kick",
+      "wing_hug_deliver",
+      "roller_skate_glide",
+      "curious_greet",
+      "scholar_bow",
+      "kkachi_dance"
+    ],
+    "control_hz": 50,
+    "obs_dim": 144,
+    "act_dim": 14,
+    "joints": [
+      "left_hip_roll",
+      "left_hip_pitch",
+      "left_knee",
+      "left_ankle",
+      "right_hip_roll",
+      "right_hip_pitch",
+      "right_knee",
+      "right_ankle",
+      "neck_yaw",
+      "neck_pitch",
+      "head_roll",
+      "wing_left_pitch",
+      "wing_right_pitch",
+      "tail_pitch"
+    ],
+    "home_pose_rad": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.04,
+      0.0,
+      2.25,
+      2.25,
+      0.0
+    ],
+    "action_scale_rad": [
+      0.45,
+      0.85,
+      1.05,
+      0.85,
+      0.45,
+      0.85,
+      1.05,
+      0.85,
+      0.95,
+      0.65,
+      0.5,
+      2.35,
+      2.35,
+      0.85
+    ],
+    "servo_neutral_rad": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.1,
+      1.1,
+      0.0
+    ],
+    "servo_sign": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "config_source": "kkachi_v6.controller.toml"
+  },
+  "benchmarks": {
+    "stand_push_1N": {
+      "dx_mm": 0.9,
+      "dy_mm": -0.4,
+      "final_z_mm": 133.1,
+      "final_tilt_deg": 0.77,
+      "max_tilt_deg": 2.16,
+      "peak_torque_nm": 0.1024,
+      "max_thermal_pct": 0.3,
+      "scroll_held_ticks": 0,
+      "ok": true
+    },
+    "onnx_chibi_walk": {
+      "dx_mm": 203.2,
+      "dy_mm": 20.6,
+      "final_z_mm": 139.4,
+      "final_tilt_deg": 3.38,
+      "max_tilt_deg": 8.14,
+      "peak_torque_nm": 0.2497,
+      "max_thermal_pct": 2.9,
+      "scroll_held_ticks": 0,
+      "ok": true
+    },
+    "onnx_soccer_kick": {
+      "dx_mm": 67.6,
+      "dy_mm": 7.2,
+      "final_z_mm": 133.3,
+      "final_tilt_deg": 0.29,
+      "max_tilt_deg": 5.4,
+      "peak_torque_nm": 0.2078,
+      "max_thermal_pct": 1.0,
+      "scroll_held_ticks": 0,
+      "ball_travel_mm": 256.9,
+      "ok": true
+    },
+    "onnx_wing_hug_carry": {
+      "dx_mm": 18.7,
+      "dy_mm": 5.5,
+      "final_z_mm": 133.3,
+      "final_tilt_deg": 0.51,
+      "max_tilt_deg": 5.16,
+      "peak_torque_nm": 0.1885,
+      "max_thermal_pct": 1.2,
+      "scroll_held_ticks": 96,
+      "dropped_z_mm": 8.1,
+      "ok": true
+    },
+    "onnx_roller_skate_glide": {
+      "dx_mm": 162.5,
+      "dy_mm": 9.6,
+      "final_z_mm": 163.8,
+      "final_tilt_deg": 0.83,
+      "max_tilt_deg": 3.06,
+      "peak_torque_nm": 0.3,
+      "max_thermal_pct": 17.8,
+      "scroll_held_ticks": 0,
+      "ok": true
+    },
+    "onnx_4way_self_righting": {
+      "front": {
+        "ok": true,
+        "final_z_mm": 136.6,
+        "final_tilt_deg": 0.53,
+        "peak_torque_nm": 0.3
+      },
+      "back": {
+        "ok": true,
+        "final_z_mm": 133.3,
+        "final_tilt_deg": 1.46,
+        "peak_torque_nm": 0.3
+      },
+      "right": {
+        "ok": true,
+        "final_z_mm": 135.6,
+        "final_tilt_deg": 2.8,
+        "peak_torque_nm": 0.3
+      },
+      "left": {
+        "ok": true,
+        "final_z_mm": 133.2,
+        "final_tilt_deg": 0.53,
+        "peak_torque_nm": 0.3
+      }
+    }
+  },
+  "all_9_benchmarks_pass": true
+}
