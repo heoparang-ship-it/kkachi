@@ -75,8 +75,12 @@ VISUAL_ONLY_DIR = V6_DIR / "assets_visual_only"  # v6.1: render-only meshes that
 
 def is_visual_only(name: str) -> bool:
     """Screw-head trims stand in for real metal M2 screws and the glint is a render highlight: never print them."""
-    return name.endswith("_trim") or name == "v6_head_lens_glint"
+    # v6.1b: the brass "knee bushing" ring is cosmetic and sits 8 mm under the hip-pitch axis, right below the hip-pitch
+    # servo body: with the servo body included in the sweep it hits at hip_pitch > +0.05 rad (every walking step). Not printed.
+    return name.endswith("_trim") or name == "v6_head_lens_glint" or name.endswith("_knee_brass_bushing")
 
+TAIL_RELIEF_LO = float(os.environ.get("KKACHI_TAIL_RELIEF_LO", "-0.45"))  # v6.1b tail swing relief range (rad)
+TAIL_RELIEF_HI = float(os.environ.get("KKACHI_TAIL_RELIEF_HI", "0.20"))
 TOL = 0.28             # v6.1: slip-fit clearance (mm) around bought bodies (0.25 -> 0.28 for typical FDM over-extrusion)
 PRINT_SKIN_CM = 0.12   # v6.1 mass model: 1.2 mm solid skin (3 x 0.4 mm perimeters / layers)
 PRINT_INFILL = 0.40    # v6.1 mass model: 40 % infill (recommended print setting in ASSEMBLY_GUIDE_KO.md)
@@ -814,6 +818,13 @@ def build_torso_and_neck_parts() -> None:
     # Guarantee `0.00 mm^3` overlap with `v6_torso_battery_door`
     lower_bowl = lower_bowl - bay_open_cut - tab_recesses
 
+    # v6.1b: UBEC 5A Air relief. The flat UBEC's outer-top edge sits only ~0.9 mm (real 50x17x10 mm body) from the
+    # 2.0 mm dome wall. Cut a shallow pocket so the real body has >= 1.2 mm clearance on every side; this removes at
+    # most ~0.3 mm from the inside of the dome wall (wall stays >= 1.7 mm), outside surface unchanged.
+    _ub = next(b for b in BOUGHT_LIST if b.name == "ubec_5v0_5a_air")
+    ubec_relief = Pos(_ub.cx - tx, _ub.cy, _ub.cz - tz) * Box(50.0 + 2.4, 17.0 + 2.4, 10.0 + 2.4)
+    upper_dome = upper_dome - ubec_relief
+
     save_part("v6_torso_upper_dome", upper_dome, origin, "torso", "PETG_WARM_OAT_CREAM", oat_cream_rgba, infill_factor=0.25)
     save_part("v6_torso_lower_bowl", lower_bowl, origin, "torso", "PETG_WARM_OAT_CREAM", oat_cream_rgba, infill_factor=0.25)
     save_part("v6_torso_battery_door", battery_door, origin, "torso", "PETG_WARM_OAT_CREAM", oat_cream_rgba, infill_factor=0.32)
@@ -836,7 +847,7 @@ def build_torso_and_neck_parts() -> None:
     front_bulkhead = Pos(44.85 - tx, 0.0, 128.0 - tz) * Box(0.8, 22.4, 40.0)
 
     # v6.1 UBEC shelf: the real Hobbywing UBEC 5A Air (50x17x10 mm) lies flat on the right upper shelf, fused to the
-    # right `wp_rack_tie` plate. Held with 3M foam tape; the upper dome caps it from above (0.4 mm, measure before print).
+    # right `wp_rack_tie` plate. Held with 3M foam tape; the upper dome caps it from above (dome has a shallow relief pocket: >= 1.2 mm to the real body).
     ub = next(b for b in BOUGHT_LIST if b.name == "ubec_5v0_5a_air")
     ubec_shelf = Pos(ub.cx - tx, ub.cy, ub.cz - ub.sz * 0.5 - 0.85 - tz) * Box(ub.sx, ub.sy + 2.0, 1.6)
     # v6.1 IMU plate: MPU6050 sits at the torso centre on a bridge between the two wing ties (foam tape, axes = torso axes).
@@ -986,6 +997,52 @@ def build_torso_and_neck_parts() -> None:
         - (Pos(0.0, 12.5, z_beam) * Box(WIRE_W, WIRE_H, 5.0))  # 9.0 x 4.2 mm JR plug wire pass-through!
         - (Pos(0.0, 0.0, dz_hr) * make_servo_horn_ear_cut_x(hr_horn_x))
         - (Pos(0.0, 0.0, dz_hr) * make_mr52zz_idler_cut_x(hr_idler_x, +1.0))
+    )
+    # v6.1b neck-pitch fix: the cross beams/rails above sat 0.35 mm over the neck-pitch servo body, and the servo's
+    # shaft is 5.25 mm off its body centre, so ANY pitch beyond about -0.03 / +0.07 rad drove the bridge into the servo
+    # body (up to 260 mm^3; the old printed-only sweep never included the servo body). New layout: drop the beams over
+    # the servo, tie the two pitch arms to the front roll ear with side rails + a front plate that stay outside the
+    # servo's swept path, then carve the swept path of servo body + flange + yaw-clevis (+0.6 mm) over -0.60..+0.52 rad.
+    _npb = np_spec.body
+    _npf = np_spec.flange
+    _ob = (ny_orig[0], ny_orig[1], ny_orig[2])
+    np_obst = (
+        Pos(_npb.cx - _ob[0], _npb.cy - _ob[1], _npb.cz - _ob[2]) * Box(_npb.sx + 1.2, _npb.sy + 1.2, _npb.sz + 1.2)
+        + Pos(_npf.cx - _ob[0], _npf.cy - _ob[1], _npf.cz - _ob[2]) * Box(_npf.sx + 1.2, _npf.sy + 1.2, _npf.sz + 1.2)
+        + neck_clevis
+    )
+    np_relief = None
+    for k in range(0, 45):
+        th = -0.60 + (0.52 + 0.60) * k / 44.0
+        r_k = Rot(0, -math.degrees(th), 0) * np_obst
+        np_relief = r_k if np_relief is None else (np_relief + r_k)
+    rail_z = 3.0
+    side_rail_l = Pos(11.0, np_horn_y, rail_z) * Box(22.0, HORN_EAR_T, 8.0)
+    side_rail_r = Pos(11.0, np_idler_y - 0.6, rail_z) * Box(22.0, IDLER_EAR_T - 1.2, 8.0)
+    front_plate = Pos(hr_horn_x, 0.5 * (np_horn_y + np_idler_y), 4.0) * Box(HORN_EAR_T, np_horn_y - np_idler_y + HORN_EAR_T, 10.0)
+    # Top rails tie the rear roll ear to the front one above the servo's swept path (z_local >= 15.6) and outside the
+    # head-roll servo even at +-0.5 rad roll (|y| >= 10.7, also clear of the head shell's inner well).
+    top_z = 17.1    # rear half: above the servo's swept path (z_local >= 15.6)
+    low_z = 11.0    # front half: under the camera module even at +-0.5 rad head roll (z_local <= 13.5)
+    x_step = 3.0
+    top_rails = None
+    for ys in (+11.9, -11.9):
+        seg_b = Pos(0.5 * (hr_idler_x - 1.0 + x_step + 1.5), ys, top_z) * Box(x_step + 1.5 - hr_idler_x + 1.0, 2.4, 3.0)
+        seg_v = Pos(x_step, ys, 0.5 * (low_z - 1.5 + top_z + 1.5)) * Box(3.0, 2.4, top_z - low_z + 3.0)
+        seg_f = Pos(0.5 * (x_step - 1.5 + hr_horn_x + 1.0), ys, low_z) * Box(hr_horn_x + 1.0 - x_step + 1.5, 2.4, 3.0)
+        rr = seg_b + seg_v + seg_f
+        top_rails = rr if top_rails is None else (top_rails + rr)
+    top_rail_l = top_rails
+    ear_wing_f = Pos(hr_horn_x, 0.0, low_z) * Box(HORN_EAR_T, 26.2, 3.0)
+    ear_wing_b = Pos(hr_idler_x, 0.0, top_z) * Box(IDLER_EAR_T, 26.2, 3.0)
+    pitch_bridge = (
+        bridge_arm_l + bridge_arm_r + roll_ear_f + roll_ear_b + side_rail_l + side_rail_r + front_plate
+        + top_rail_l + ear_wing_f + ear_wing_b
+        - make_servo_horn_ear_cut_y(np_horn_y)
+        - make_mr52zz_idler_cut_y(np_idler_y, +1.0)
+        - (Pos(0.0, 0.0, dz_hr) * make_servo_horn_ear_cut_x(hr_horn_x))
+        - (Pos(0.0, 0.0, dz_hr) * make_mr52zz_idler_cut_x(hr_idler_x, +1.0))
+        - np_relief
     )
     save_part("v6_neck_roll_bridge", pitch_bridge, ny_orig, "neck_pitch_link", "PETG_MATTE_BLACK", (0.11, 0.12, 0.14, 1.0), infill_factor=0.45)
 
@@ -1142,6 +1199,19 @@ def build_wings_and_tail() -> None:
         - peb_sweep
         - make_servo_horn_ear_cut_y(tp_horn_y)
     )
+    # v6.1b tail swing relief: the root arm passed 0.3 mm behind the tail servo body and hit it from +0.03 rad (servo body
+    # was not in the old printed-only sweep). Carve the servo body's swept path (+0.6 mm) over -0.45 .. +0.20 rad
+    # (beyond about +0.24 the carve cuts the root arm in two, so the tail is limited to +0.16 rad in safety_v61.py).
+    tp_spec = SERVO_BY_NAME["tail_pitch_mg90s"]
+    tp_box = Pos(tp_spec.body.cx - t_orig[0], tp_spec.body.cy - t_orig[1], tp_spec.body.cz - t_orig[2]) * Box(
+        tp_spec.body.sx + 1.2, tp_spec.body.sy + 1.2, tp_spec.body.sz + 1.2)
+    tail_relief = None
+    for k in range(0, 43):
+        th = TAIL_RELIEF_LO + (TAIL_RELIEF_HI - TAIL_RELIEF_LO) * k / 42.0
+        r_k = Rot(0, -math.degrees(th), 0) * tp_box
+        tail_relief = r_k if tail_relief is None else (tail_relief + r_k)
+    black_bar = black_bar - tail_relief
+
     save_part("v6_tail_black_bar", black_bar, t_orig, "tail_link", "PETG_MATTE_BLACK", (0.10, 0.11, 0.13, 1.0), infill_factor=0.26)
 
     # Sapphire tail tip (`0.25 mm` clean mating gap from `black_bar` ending at `-90.0` -> `0.00 mm^3` overlap!)

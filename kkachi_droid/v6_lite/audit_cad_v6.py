@@ -385,6 +385,9 @@ def audit_gate4_datasheet_sizes(items: list[BoughtBox]) -> dict:
 
 def audit_gate5_dynamic_mujoco_sweep(printed_meshes: dict, manifest: dict) -> dict:
     p = P6
+    # v6.1b: decorative knee brass rings are no longer printed or installed (they hit the hip-pitch servo);
+    # keep them out of the motion sweep. Real screw stand-ins (`*_trim`) stay in.
+    printed_meshes = {k: v for k, v in printed_meshes.items() if not k.endswith("_knee_brass_bushing")}
     body_origins_mm: dict[str, tuple[float, float, float]] = {
         "torso": (p.torso_center_x, 0.0, p.torso_center_z),
         "neck_yaw_link": (p.neck_yaw_x, 0.0, p.neck_yaw_z),
@@ -570,6 +573,9 @@ def audit_gate5_dynamic_mujoco_sweep(printed_meshes: dict, manifest: dict) -> di
             for k in idx[:: max(1, len(idx) // n_keep)]:
                 poses[f"rec_{sk}_{int(k)}"] = rq[k].astype(np.float64)
 
+    sys.path.insert(0, str(V6_DIR / "tools_v61"))
+    from pose_overlap import check as _po_check  # noqa: E402
+
     collisions: list[dict] = []
     pose_summary: dict[str, int] = {}
     head_vs_torso_25deg = 0
@@ -619,6 +625,14 @@ def audit_gate5_dynamic_mujoco_sweep(printed_meshes: dict, manifest: dict) -> di
                         "penetrating_pts": tot_cnt,
                         "exact_overlap_mm3": round(exact_v, 3),
                     })
+        # v6.1b: the printed-only sweep above missed servo bodies riding on moving links (neck-pitch servo vs roll
+        # bridge, tail servo vs tail bar, hip-pitch servo vs brass ring). Also check every bought part in this pose.
+        for na, nb, vb in _po_check(qvec, bought_only=True):
+            pose_hits += 1
+            collisions.append({
+                "pose": pose_name, "part_a": na, "body_a": "", "part_b": nb, "body_b": "",
+                "penetrating_pts": 0, "exact_overlap_mm3": vb,
+            })
         pose_summary[pose_name] = pose_hits
 
     # v6.1: self-righting is disabled by default (its motion folds the legs into each other); report it separately.
@@ -755,7 +769,9 @@ def audit_gate6_real_assembly_manifold3d(all_meshes: dict, bought_items: list[Bo
     wire_tests = [
         ("v6_torso_neck_collar", box_mf(p.neck_yaw_x - 16.5, 0.0, tz + p.torso_rz - 6.6, 10.0, 8.2, 3.2)),
         ("v6_neck_pitch_clevis", box_mf(p.neck_pitch_x - 6.8, -7.8, 178.45, 3.2, 8.2, 8.0)),
-        ("v6_neck_roll_bridge", box_mf(p.neck_pitch_x, 12.5, p.neck_pitch_z + 7.1, 8.2, 3.2, 8.0)),
+        # v6.1b: the rebuilt bridge routes the head-roll servo lead through the open gap between the top rail
+        # (|y| <= 13.1) and the horn-side rail; the old Y=12.5 hole in the removed cross beam no longer exists.
+        ("v6_neck_roll_bridge", box_mf(p.neck_pitch_x, 16.0, p.neck_pitch_z + 7.1, 8.2, 3.2, 8.0)),
     ]
     for side, sgn in (("left", 1.0), ("right", -1.0)):
         yp = sgn * p.leg_y_plane

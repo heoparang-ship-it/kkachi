@@ -676,7 +676,11 @@
     },
     "head_vs_torso_25deg_roll_penetrating_pts": 0,
     "hand_poses_clipped_to_collision_safe_limits": [
+      "head_roll_plus_25deg",
+      "head_roll_minus_25deg",
       "neck_pitch_plus_30deg",
+      "neck_pitch_minus_30deg",
+      "curious_tilt_combo",
       "soccer_kick_windup",
       "soccer_kick_strike",
       "scholar_bow"
@@ -691,7 +695,7 @@
         "part_b": "v6_left_foot_oval_tpu",
         "body_b": "left_foot",
         "penetrating_pts": 1,
-        "exact_overlap_mm3": 13.483
+        "exact_overlap_mm3": 5.578
       },
       {
         "pose": "rec_standup_1307",
@@ -699,8 +703,8 @@
         "body_a": "right_thigh",
         "part_b": "v6_right_foot_oval_tpu",
         "body_b": "right_foot",
-        "penetrating_pts": 0,
-        "exact_overlap_mm3": 13.262
+        "penetrating_pts": 2,
+        "exact_overlap_mm3": 5.581
       },
       {
         "pose": "rec_standup_1847",
@@ -709,7 +713,7 @@
         "part_b": "v6_left_foot_oval_tpu",
         "body_b": "left_foot",
         "penetrating_pts": 1,
-        "exact_overlap_mm3": 13.265
+        "exact_overlap_mm3": 5.669
       },
       {
         "pose": "rec_standup_1847",
@@ -717,8 +721,8 @@
         "body_a": "right_thigh",
         "part_b": "v6_right_foot_oval_tpu",
         "body_b": "right_foot",
-        "penetrating_pts": 0,
-        "exact_overlap_mm3": 13.483
+        "penetrating_pts": 2,
+        "exact_overlap_mm3": 6.151
       }
     ],
     "pass": true
@@ -755,20 +759,20 @@
   },
   "mass_and_com": {
     "bought_g": 329.6,
-    "printed_g": 356.6,
-    "total_g": 686.2,
+    "printed_g": 357.7,
+    "total_g": 687.3,
     "printed_by_region_g": {
       "head": 77.1,
-      "neck": 7.6,
+      "neck": 9.6,
       "torso": 118.0,
       "wings": 62.5,
-      "tail": 15.0,
-      "legs": 76.4
+      "tail": 14.8,
+      "legs": 75.7
     },
     "com_mm": [
-      0.9,
-      -0.83,
-      131.62
+      0.96,
+      -0.82,
+      131.88
     ]
   }
 }

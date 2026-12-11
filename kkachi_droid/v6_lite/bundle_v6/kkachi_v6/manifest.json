@@ -99,7 +99,7 @@
       "samples": 7300,
       "mse": 4e-06,
       "size_kb": 360.1,
-      "sha256": "fb3cc2cf5ffca3cf52c5cf5b912816089646ae91a62a6019f3c5fcc0e39bc282"
+      "sha256": "6d8ab386c407fbce79163b38ca19d6ef8eaad8b7057dc051dc44f8bcfba7b6b3"
     },
     "standup": {
       "samples": 17280,
@@ -108,40 +108,40 @@
       "sha256": "87028a2f913bca1f126ab05b1cab1d13d062b5fb37e2ccdd473b4995fad1518c"
     },
     "soccer_kick": {
-      "samples": 3600,
-      "mse": 6e-06,
+      "samples": 3544,
+      "mse": 7e-06,
       "size_kb": 360.1,
-      "sha256": "b40c6e7e895b64410cf25692a2439437a803da836a258eb84a41c835548d88bc"
+      "sha256": "704bcfb7202a231b71f4083492474addc898ab6847cdcfe29d3bf88ea0062fe2"
     },
     "wing_hug_deliver": {
       "samples": 3360,
       "mse": 5e-06,
       "size_kb": 360.1,
-      "sha256": "836573373437060e923ff6643e931c042ee1e7edf1b31d0d5e08d278f89fbb91"
+      "sha256": "293f9d1adb726aeee4720c218b066b4dc204824fdced8a220afe422b6d324883"
     },
     "roller_skate_glide": {
-      "samples": 5529,
-      "mse": 4e-06,
+      "samples": 7882,
+      "mse": 7e-06,
       "size_kb": 360.1,
-      "sha256": "5e7cdf387e8c6c00b9dfd6897461be791979e6ea01a6a361415e26d83353c292"
+      "sha256": "79e14d1cd389d02f95e105a246ee86c3db1636ab9b89a289169872bd17a367a3"
     },
     "curious_greet": {
       "samples": 1710,
       "mse": 3e-06,
       "size_kb": 360.1,
-      "sha256": "73f622dbeec8e0537277171823f196c9d5baba3bb6d124c2166a47b1e0189f3d"
+      "sha256": "6d0736eb450e9c7184cffd1e31ea2395af874b961770d41948585adb83b515c1"
     },
     "scholar_bow": {
       "samples": 1710,
       "mse": 5e-06,
       "size_kb": 360.1,
-      "sha256": "a7d84dcf47472940e5e8b947e7549d1a969eeaa32fa90f4dda07f7296c7ad513"
+      "sha256": "45814d773948b7af3ba07d21e3d7a2c0baa007d7625157fe02ec6a4c41253c74"
     },
     "kkachi_dance": {
       "samples": 1710,
-      "mse": 2.6e-05,
+      "mse": 2.3e-05,
       "size_kb": 360.1,
-      "sha256": "b36d0813f5dd294925c2ce19c18b1484d6c1b0f5bd87b39d1d38ebe9c3f69bdf"
+      "sha256": "2f393fef1b3c0d89594d905947b2dc312b4b253a650521a2c6e4604febf2698d"
     }
   }
 }

@@ -188,7 +188,7 @@ def main() -> None:
     mujoco.mj_forward(sim.model, sim.data)
     v1 = render_cam(
         rend, sim.data, (-0.01, -0.02, 0.120), 0.56, 142, -16,
-        "1. v6.0 SCROLL-HUG HERO (245mm | 444g | ~155k KRW | Head 105.6mm > Pebble 99.6mm)",
+        "1. v6.1 SCROLL-HUG HERO (245mm | ~692g | ~202k KRW | Head 105.6mm > Pebble 99.6mm)",
     )
 
     # View 2 & 3: Swept-Back Wing Hero & Front 2.5-Head Chibi Proportion

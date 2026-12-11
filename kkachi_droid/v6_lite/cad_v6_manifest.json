@@ -513,14 +513,14 @@
         0.0,
         189.2
       ],
-      "volume_cm3": 2.241,
-      "est_mass_g_each": 2.85,
-      "legacy_est_mass_g": 1.28,
+      "volume_cm3": 3.822,
+      "est_mass_g_each": 4.85,
+      "legacy_est_mass_g": 2.18,
       "visual_only": false,
       "watertight": true,
       "bbox_mm": [
-        40.35,
-        40.2,
+        40.45,
+        40.1,
         27.4
       ]
     },
@@ -747,9 +747,9 @@
         0.0,
         127.0
       ],
-      "volume_cm3": 12.37,
-      "est_mass_g_each": 11.18,
-      "legacy_est_mass_g": 4.08,
+      "volume_cm3": 12.131,
+      "est_mass_g_each": 10.98,
+      "legacy_est_mass_g": 4.01,
       "visual_only": false,
       "watertight": true,
       "bbox_mm": [
@@ -878,9 +878,9 @@
         62.725
       ],
       "volume_cm3": 0.4,
-      "est_mass_g_each": 0.51,
+      "est_mass_g_each": 0.15,
       "legacy_est_mass_g": 0.18,
-      "visual_only": false,
+      "visual_only": true,
       "watertight": true,
       "bbox_mm": [
         5.6,
@@ -1112,9 +1112,9 @@
         62.725
       ],
       "volume_cm3": 0.4,
-      "est_mass_g_each": 0.51,
+      "est_mass_g_each": 0.15,
       "legacy_est_mass_g": 0.18,
-      "visual_only": false,
+      "visual_only": true,
       "watertight": true,
       "bbox_mm": [
         5.6,

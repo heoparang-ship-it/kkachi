@@ -375,10 +375,13 @@ class VL53L0XFullDriver:
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# v6.1 collision-free joint limits (rad), measured with exact mesh booleans: each joint swept alone across its old
-# range against every other printed part (2.5 deg steps), then ~2 deg margin. Order = the 14 policy joints.
-# Outside these the printed parts physically hit each other (e.g. knee < -0.50 rad drives the shin 100-800 mm^3
-# into the thigh). The simulator uses them as joint ranges and the daemon clips every command to them.
+# v6.1b collision-free joint limits (rad). Measured with tools_v61/joint_range_sweep.py: each joint turned alone from the
+# standing pose in 1 deg steps against EVERY other part -- printed parts AND bought parts riding on the links (servo
+# bodies + flanges, boards, battery) -- with exact mesh booleans (> 1 mm^3 = hit), then ~2 deg margin.
+# (v6.1 first edition swept printed parts only and missed the neck-pitch servo vs roll bridge, tail servo vs tail bar and
+# hip-pitch servo vs thigh hits.) Neck pitch and head roll are additionally narrowed so that every corner combination
+# (pitch x roll x yaw +-1.2) is also clear: head-down + roll < -0.25 drives the head into the torso dome.
+# The simulator uses these as joint ranges and the daemon clips every command to them.
 # Note: the trained self-righting (standup) motion needs far more than this, so it is disabled by default.
 # ---------------------------------------------------------------------------------------------------------------
 JOINT_NAMES_V61 = [
@@ -387,20 +390,20 @@ JOINT_NAMES_V61 = [
     "neck_yaw", "neck_pitch", "head_roll", "wing_left_pitch", "wing_right_pitch", "tail_pitch",
 ]
 COLLISION_SAFE_LIMITS_V61: dict[str, tuple[float, float]] = {
-    "left_hip_roll": (-0.15, 0.25),    # inward: feet meet ~-0.18; outward: clevis hits lower bowl ~+0.29
-    "right_hip_roll": (-0.25, 0.15),   # mirror of the left side (same +X joint axis on both legs)
-    "left_hip_pitch": (-1.43, 0.25),   # knee brass bushing hits the hip clevis above +0.28 (thigh itself relieved)
-    "right_hip_pitch": (-1.43, 0.25),
-    "left_knee": (-0.47, 1.12),        # shin hits thigh below -0.50
-    "right_knee": (-0.47, 1.12),
-    "left_ankle": (-1.12, 1.04),       # foot hits thigh above +1.07
-    "right_ankle": (-1.12, 1.04),
+    "left_hip_roll": (-0.12, 0.23),    # inward: ankles/feet meet at -0.16; outward: clevis hits lower bowl at +0.27
+    "right_hip_roll": (-0.23, 0.12),   # mirror of the left side (same +X joint axis on both legs)
+    "left_hip_pitch": (-0.78, 1.01),   # forward: thigh hits the hip-pitch servo body at -0.84; back: thigh hits clevis at +1.06
+    "right_hip_pitch": (-0.78, 1.01),
+    "left_knee": (-0.45, 1.12),        # shin hits thigh below -0.50
+    "right_knee": (-0.45, 1.12),
+    "left_ankle": (-1.12, 1.01),       # foot hits shin/thigh above +1.06
+    "right_ankle": (-1.12, 1.01),
     "neck_yaw": (-2.20, 2.20),         # no contact found
-    "neck_pitch": (-0.56, 0.48),       # head hits dome above +0.52 / rear lid below -0.59
-    "head_roll": (-0.50, 0.47),        # after the v6.1 camera-cradle notch
+    "neck_pitch": (-0.40, 0.28),       # v6.1b bridge: front plate meets dome at +0.32; combined with head roll, see above
+    "head_roll": (-0.30, 0.25),        # bridge rails meet the head shell / camera at +0.28; head-down + roll < -0.25 hits dome
     "wing_left_pitch": (-0.52, 2.40),  # paddle hits lower bowl below -0.57
     "wing_right_pitch": (-0.52, 2.40),
-    "tail_pitch": (-0.39, 0.25),       # tail bar hits lower bowl below -0.42 and rack above +0.28
+    "tail_pitch": (-0.35, 0.19),       # bar hits lower bowl below -0.39; root arm meets the tail servo above +0.23
 }
 
 
