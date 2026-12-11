@@ -100,13 +100,13 @@
       "location": "v6_torso_electronics_rack",
       "unit_krw": 3500
     },
-    "ubec_5v0_8a": {
-      "name": "Hobbywing Fixed-Jumper 5.0V 8A Continuous / 15A Peak Switch-Mode UBEC w/ Built-In Power Switch",
-      "size_mm": [42.0, 22.0, 11.5],
-      "mass_g": 20.0,
+    "ubec_5v0_5a_air": {
+      "name": "Hobbywing UBEC 5A (2-8S) V2 Air, HW30607000 (5.0V selected, 5A continuous / 15A peak). v6.1: replaces the 8A UBEC, whose real 42x39x9 mm body fits nowhere in the pebble",
+      "size_mm": [50.5, 17.5, 10.5],
+      "mass_g": 21.0,
       "output_v": 5.0,
-      "location": "v6_torso_electronics_rack",
-      "unit_krw": 10800
+      "location": "v6_torso_electronics_rack (right upper shelf, foam tape)",
+      "unit_krw": 25000
     },
     "wago_221_412_bay": {
       "name": "2x WAGO 221-412 2-Port Lever-Nut Connectors + Pre-Stripped XT30 Male 18AWG Lead (Zero-Solder Power Splice)",
@@ -145,7 +145,7 @@
       "size_mm": [21.0, 16.0, 3.5],
       "mass_g": 1.8,
       "i2c_addr": "0x68",
-      "location": "v6_head_front_shell",
+      "location": "v6_torso_electronics_rack (torso-centre plate, foam tape, axes = torso axes; v6.1)",
       "unit_krw": 2200
     },
     "vl53l0x_tof": {
@@ -153,7 +153,7 @@
       "size_mm": [13.3, 10.5, 3.0],
       "mass_g": 0.8,
       "i2c_addr": "0x29",
-      "location": "v6_head_front_shell",
+      "location": "v6_torso_lower_bowl (lower-front pocket, 45 deg down, behind an 8x6 mm window; v6.1)",
       "unit_krw": 2500
     },
     "usb_speaker_mic": {

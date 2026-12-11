@@ -219,7 +219,12 @@ class V6OpenLoopSim:
         return proj_g, gyro_b, quat
 
     def read_tof_vl53l0x_m(self) -> float:
-        """Simulates single-zone `VL53L0X @0x29` forward-downward desk-cliff ToF range (meters)."""
+        """Simulates single-zone `VL53L0X @0x29` forward-downward desk-cliff ToF range (meters).
+
+        v6.1: `tof_site` now sits on the torso lower-front pocket with a torso-aligned frame, and the beam below is
+        cast 45 deg under torso forward -- the same direction as the physically 45-deg-down mounted sensor. (In v6.0
+        the site was on the head while the real sensor looked straight ahead, so sim and hardware disagreed.)
+        """
         p0 = self.data.site_xpos[self.tof_sid].copy()
         rmat = self.data.site_xmat[self.tof_sid].reshape(3, 3)
         fwd, left, up = rmat[:, 0], rmat[:, 1], rmat[:, 2]

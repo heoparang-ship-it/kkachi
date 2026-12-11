@@ -70,8 +70,16 @@ PRINT_DIR = V6_DIR / "stl_print_mm"
 ASSETS_DIR = V6_DIR / "assets"
 STEP_DIR = V6_DIR / "step"
 BOUGHT_DIR = V6_DIR / "bought_solids"
+VISUAL_ONLY_DIR = V6_DIR / "assets_visual_only"  # v6.1: render-only meshes that must NOT be printed
 
-TOL = 0.25             # Slip-fit clearance (mm) around bought bodies
+
+def is_visual_only(name: str) -> bool:
+    """Screw-head trims stand in for real metal M2 screws and the glint is a render highlight: never print them."""
+    return name.endswith("_trim") or name == "v6_head_lens_glint"
+
+TOL = 0.28             # v6.1: slip-fit clearance (mm) around bought bodies (0.25 -> 0.28 for typical FDM over-extrusion)
+PRINT_SKIN_CM = 0.12   # v6.1 mass model: 1.2 mm solid skin (3 x 0.4 mm perimeters / layers)
+PRINT_INFILL = 0.40    # v6.1 mass model: 40 % infill (recommended print setting in ASSEMBLY_GUIDE_KO.md)
 M2_HOLE_R = 1.12       # Ø2.24 mm M2 clearance through-hole
 M25_HOLE_R = 1.35      # Ø2.70 mm M2.5 Pi Zero standoff through-hole
 M2_HEX_AF = 4.20       # 4.20 mm across-flats captive M2 hex-nut pocket (ZERO heat-set inserts!)
@@ -97,7 +105,7 @@ MANIFEST: list[dict] = []
 
 
 def reset_dirs() -> None:
-    for d in (PRINT_DIR, ASSETS_DIR, STEP_DIR, BOUGHT_DIR):
+    for d in (PRINT_DIR, ASSETS_DIR, STEP_DIR, BOUGHT_DIR, VISUAL_ONLY_DIR):
         d.mkdir(parents=True, exist_ok=True)
 
 
@@ -307,7 +315,16 @@ def save_part(
     if not name.endswith("_trim"):
         assert n_comps == 1, f"Structural part {name} has {n_comps} disconnected bodies (must be 1)!"
     vol_cm3 = abs(float(mesh_mm.volume)) / 1000.0
-    est_mass_g = max(0.15, round(vol_cm3 * density_g_cm3 * infill_factor, 2))
+    legacy_mass_g = max(0.15, round(vol_cm3 * density_g_cm3 * infill_factor, 2))
+    # v6.1 slicer-like mass: 3 perimeters + 3 top/bottom layers (~1.2 mm solid skin) and 40 % gyroid infill inside.
+    # The old `volume * 0.35` rule ignored that thin printed parts are almost entirely solid skin and under-counted
+    # the real printed mass by ~2.5x (115.6 g -> 278-356 g measured with a slicer-equivalent shell model).
+    area_cm2 = float(mesh_mm.area) / 100.0
+    skin_cm3 = min(vol_cm3, area_cm2 * PRINT_SKIN_CM)
+    infill = max(PRINT_INFILL, infill_factor if infill_factor >= 0.6 else 0.0)
+    est_mass_g = max(0.15, round((skin_cm3 + infill * (vol_cm3 - skin_cm3)) * density_g_cm3, 2))
+    if is_visual_only(name):
+        est_mass_g = 0.15  # stand-in for real screws already counted in the bought hardware
 
     mesh_m = mesh_mm.copy()
     mesh_m.apply_scale(0.001)
@@ -322,6 +339,8 @@ def save_part(
         "local_origin_world_mm": [round(float(v), 3) for v in origin_world],
         "volume_cm3": round(vol_cm3, 3),
         "est_mass_g_each": est_mass_g,
+        "legacy_est_mass_g": legacy_mass_g,
+        "visual_only": is_visual_only(name),
         "watertight": bool(mesh_mm.is_watertight),
         "bbox_mm": [round(float(x), 2) for x in (mesh_mm.bounds[1] - mesh_mm.bounds[0])],
     })
@@ -425,6 +444,9 @@ def build_head_parts() -> None:
         + Pos(28.0 - hx, -22.0, p.main_lens_z - 13.5 - hz) * Box(3.8, 26.0, 2.6)
         + Pos(24.6 - hx, -8.2, p.main_lens_z - hz) * Box(10.6, 2.2, 29.0)
     )
+    # v6.1: notch the lower rear corner of the -Y cradle rail. At head_roll > +0.28 rad (curious_greet uses 0.41) it hit
+    # `v6_neck_roll_bridge` (9 mm^3 at 0.45 rad, exact boolean sweep). The camera is still held by the other 3 sides.
+    cam_cradle = cam_cradle - (Pos(21.0 - hx, -8.2, 207.0 - hz) * Box(6.0, 3.0, 8.0))
     head_shell = head_shell + (cam_cradle & outer)
 
     # D. `vl53l0x_tof` shelf fused to front wall (strictly behind `recess` `X_world<=30.0`!)
@@ -434,9 +456,8 @@ def build_head_parts() -> None:
     )
     head_shell = head_shell + (tof_shelf & outer)
 
-    # E. `mpu6050_imu` (X in [3.5, 24.5], Y in [21.0, 37.0], Z in [226.75, 230.25]) tray fused to +Y inner wall!
-    imu_tray = Pos(14.0 - hx, 36.5, 225.4 - hz) * Box(21.0, 30.0, 2.2)
-    head_shell = head_shell + (imu_tray & outer)
+    # E. v6.1: the MPU6050 moved to the torso centre (the policies were trained on a torso-frame IMU), so the
+    #    old head IMU tray is gone. The VL53L0X also moved to the torso; the shelf above now only backs the aux bezel.
 
     # F. `usb_speaker_mic` (X in [-5.0, 23.0], Y in [27.0, 47.0], Z in [207.0, 218.0]) tray fused to +Y inner wall!
     #    Inner edge at Y=28.0mm, Z=205.6mm -> clears `v6_neck_roll_bridge` cleanly at -25° head_roll!
@@ -498,8 +519,11 @@ def build_head_parts() -> None:
         lid = lid - shole - cbore
     for sy_p in (-29.0, 29.0):
         for sz_p in (pi_z_loc - 11.5, pi_z_loc + 11.5):
-            pi_hole = Pos(-lx * 0.5 + 1.6, sy_p, sz_p) * Rot(0, 90, 0) * Cylinder(M25_HOLE_R, 4.0)
-            lid = lid - pi_hole
+            # v6.1: M2x8 bolt from the outside (head sits in a Ø4.2 counterbore) through standoff + Pi hole
+            # (Pi Zero holes are Ø2.75), M2 nut on the Pi side. Uses the M2 kit already in the BOM.
+            pi_hole = Pos(-lx * 0.5 + 1.6, sy_p, sz_p) * Rot(0, 90, 0) * Cylinder(M2_HOLE_R, 6.0)
+            pi_cbore = Pos(-lx * 0.5 + 0.6, sy_p, sz_p) * Rot(0, 90, 0) * Cylinder(2.1, 1.2)
+            lid = lid - pi_hole - pi_cbore
 
     save_part(
         "v6_head_rear_lid",
@@ -768,6 +792,25 @@ def build_torso_and_neck_parts() -> None:
         anch_nut = Pos(rx_l, ry_w, rack_anchor_z_w - 3.0 - tz) * make_hex_prism(M2_HEX_AF, 2.8)
         anch_entry = Pos(rx_l - 3.0, ry_w, rack_anchor_z_w - 3.0 - tz) * Box(6.0, M2_HEX_AF, 2.8)
         lower_bowl = (lower_bowl + anch_boss) - anch_hole - anch_nut - anch_entry
+    # v6.1 VL53L0X: lower-front pocket, sensor tilted 45 deg down, looking out through a small window in the pebble.
+    #  - The policies' desk-edge logic was trained with a 45-deg-down beam from the torso; the old head sensor looked
+    #    straight ahead, so it never saw the desk edge. The pocket frame is fused to the inner wall; the board drops in
+    #    from inside and is fixed with one dot of hot glue (no solder). Window 8 x 6 mm clears the 25-deg cone.
+    tof = next(b for b in BOUGHT_LIST if b.name == "vl53l0x_tof")
+    tof_c = (tof.cx - tx, tof.cy, tof.cz - tz)
+    tof_rot = Rot(0, tof.tilt_y_deg, 0)
+    tof_frame = Pos(*tof_c) * tof_rot * (
+        Box(tof.sx + 2.0, tof.sy + 0.56 + 2.4, tof.sz + 0.56 + 2.4)
+        - Box(tof.sx + 6.0, tof.sy + 0.56, tof.sz + 0.56)
+    )
+    # Extend the frame forward until it meets the wall, then clip to the pebble skin.
+    tof_frame_fwd = Pos(*tof_c) * tof_rot * Pos(2.4, 0, 0) * (
+        Box(3.0, tof.sy + 0.56 + 2.4, tof.sz + 0.56 + 2.4) - Box(6.0, tof.sy + 0.56, tof.sz + 0.56)
+    )
+    lower_bowl = lower_bowl + ((tof_frame + tof_frame_fwd) & sub_skin & lower_box)
+    tof_window = Pos(*tof_c) * tof_rot * Pos(6.0, 0, 0) * Box(10.0, 6.0, 8.0)
+    lower_bowl = lower_bowl - tof_window
+
     # Guarantee `0.00 mm^3` overlap with `v6_torso_battery_door`
     lower_bowl = lower_bowl - bay_open_cut - tab_recesses
 
@@ -792,10 +835,13 @@ def build_torso_and_neck_parts() -> None:
     pca_side_r = Pos(38.0 - tx, -32.4, 134.0 - tz) * Box(11.0, 1.8, 22.0)
     front_bulkhead = Pos(44.85 - tx, 0.0, 128.0 - tz) * Box(0.8, 22.4, 40.0)
 
-    # Open-top `UBEC` front cradle (`ubec_side_l/r` starts at `X>=50.8` -> clears `Ø5.2mm` Step 17 rack-anchor driver at `X=48.0`!)
-    ubec_bottom = Pos(51.3 - tx, 0.0, 111.7 - tz) * Box(12.6, 25.0, 1.8)
-    ubec_side_l = Pos(54.0 - tx, 12.4, 130.5 - tz) * Box(6.4, 1.6, 37.0)
-    ubec_side_r = Pos(54.0 - tx, -12.4, 130.5 - tz) * Box(6.4, 1.6, 37.0)
+    # v6.1 UBEC shelf: the real Hobbywing UBEC 5A Air (50x17x10 mm) lies flat on the right upper shelf, fused to the
+    # right `wp_rack_tie` plate. Held with 3M foam tape; the upper dome caps it from above (0.4 mm, measure before print).
+    ub = next(b for b in BOUGHT_LIST if b.name == "ubec_5v0_5a_air")
+    ubec_shelf = Pos(ub.cx - tx, ub.cy, ub.cz - ub.sz * 0.5 - 0.85 - tz) * Box(ub.sx, ub.sy + 2.0, 1.6)
+    # v6.1 IMU plate: MPU6050 sits at the torso centre on a bridge between the two wing ties (foam tape, axes = torso axes).
+    imu = next(b for b in BOUGHT_LIST if b.name == "mpu6050_imu")
+    imu_plate = Pos(imu.cx - tx, imu.cy, imu.cz - imu.sz * 0.5 - 0.8 - tz) * Box(imu.sx, 23.0, 1.6)
 
     # Open-top `WAGO 221-412` elevated bay (`X_world in [12.3, 30.7]`, strictly clear of PCA9685 `X>=31.2`!)
     wago_tray = Pos(21.5 - tx, 0.0, 151.1 - tz) * Box(18.4, 26.8, 1.8)
@@ -849,7 +895,7 @@ def build_torso_and_neck_parts() -> None:
     rack_raw = (
         bat_rail_l + bat_rail_r + bat_rear_stop + deck_mid
         + pca_shelf + pca_side_l + pca_side_r + front_bulkhead
-        + ubec_bottom + ubec_side_l + ubec_side_r
+        + ubec_shelf + imu_plate
         + wago_tray + wago_arm_l + wago_arm_r
         + rack_anchors + rack_servo_pads + hr_rack_tie + wp_rack_tie + tp_rack_tie
     ) & rack_bound
@@ -1213,6 +1259,18 @@ def build_legs_and_oval_feet() -> None:
         th_wire = Pos(2.8, ym + sgn * 8.5, z_hp_loc - 12.4) * Box(WIRE_H, WIRE_W, 12.0)  # 9.0 x 4.2 mm JR plug slot clear of pad rail!
         thigh_local = (th_up_ears + th_front_up + th_front_lo + th_bridge + th_back_strap + th_pad_rail) - th_wire
         thigh_link = (Rot(0, th_tilt, 0) * thigh_local) + kn_pads - kn_holes
+        # v6.1 swing relief: the thigh's upper back edge hit the hip-pitch servo's rear flange pad on the clevis for
+        # every hip_pitch between 0 and +1.0 rad (up to 13.8 mm^3, i.e. on each walking back-swing). The original
+        # point-probe sweep missed it; an exact boolean sweep finds it. Carve the pad's swept path (+0.4 mm) out of
+        # the thigh over 0 .. +1.05 rad.
+        hp_pads_big, _ = make_servo_flange_pads_and_holes(hp_spec, hp_orig, pad_t=3.8, pad_w=12.4, pad_l=6.4)
+        ax_loc = (hp_orig[0] - th_mid[0], hp_orig[1] - th_mid[1], hp_orig[2] - th_mid[2])
+        relief = None
+        for k in range(0, 31):
+            ang = -math.degrees(1.05 * k / 30.0)
+            r_k = Pos(*ax_loc) * Rot(0, ang, 0) * hp_pads_big
+            relief = r_k if relief is None else (relief + r_k)
+        thigh_link = thigh_link - relief
         save_part(f"v6_{side}_thigh_mech", thigh_link, th_mid, f"{side}_thigh", "PETG_MATTE_BLACK", blk, infill_factor=0.33)
 
         screws_th_local = (
@@ -1410,7 +1468,7 @@ def main() -> None:
             "mr52zz_backing_lip_mm": round(IDLER_EAR_T - MR52_SEAT_DEPTH, 2),
             "horn_stackup_clearance_mm": 4.75,
             "wire_channel_mm": [WIRE_W, WIRE_H],
-            "pi_zero_m25_standoffs": 4,
+            "pi_zero_m2_through_bolts": 4,
             "torso_clamshell_underside_tunnels": 4,
             "rack_coaxial_m2_anchors": 2,
         },
@@ -1419,6 +1477,12 @@ def main() -> None:
         "parts": MANIFEST,
     }
     (V6_DIR / "cad_v6_manifest.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+    # v6.1: keep render-only meshes out of the print folder so nobody prints fake screws.
+    for m in MANIFEST:
+        if m.get("visual_only"):
+            src = PRINT_DIR / f"{m['name']}.stl"
+            if src.exists():
+                os.replace(src, VISUAL_ONLY_DIR / src.name)
     print(
         f"[v6.0 CAD] Exported {len(MANIFEST)} B-Rep parts | all_watertight={out['all_watertight']} | "
         f"Height={out['standing_height_mm']}mm | Head={P6.head_width_y}mm > Torso={P6.torso_ry*2:.1f}mm "

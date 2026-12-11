@@ -78,14 +78,14 @@
     1.0,
     1.0,
     1.0,
+    -1.0,
+    -1.0,
+    -1.0,
     1.0,
     1.0,
     1.0,
     1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
+    -1.0,
     1.0
   ],
   "parity_verified": {
@@ -99,49 +99,49 @@
       "samples": 7300,
       "mse": 4e-06,
       "size_kb": 360.1,
-      "sha256": "6e65e480da2ce06d9b38171f8b594095f4ead6346204114c4c41527bb4d37065"
+      "sha256": "fb3cc2cf5ffca3cf52c5cf5b912816089646ae91a62a6019f3c5fcc0e39bc282"
     },
     "standup": {
       "samples": 17280,
-      "mse": 2.5e-05,
+      "mse": 4e-06,
       "size_kb": 360.1,
-      "sha256": "c432baf1d728bad479661fc3550aede15bf278f6584f938f19d9923fcff97ece"
+      "sha256": "87028a2f913bca1f126ab05b1cab1d13d062b5fb37e2ccdd473b4995fad1518c"
     },
     "soccer_kick": {
-      "samples": 3542,
-      "mse": 7e-06,
+      "samples": 3600,
+      "mse": 6e-06,
       "size_kb": 360.1,
-      "sha256": "8e6cb244c5d9046b1fe542fedab51f7f4d5cf546adde6a465e57630529ded31c"
+      "sha256": "b40c6e7e895b64410cf25692a2439437a803da836a258eb84a41c835548d88bc"
     },
     "wing_hug_deliver": {
       "samples": 3360,
       "mse": 5e-06,
       "size_kb": 360.1,
-      "sha256": "e0d81dac10ec5382ad5f76c3e0a3b59a54e9897bd0a3ea55ddad3304db6ad9e6"
+      "sha256": "836573373437060e923ff6643e931c042ee1e7edf1b31d0d5e08d278f89fbb91"
     },
     "roller_skate_glide": {
-      "samples": 5496,
-      "mse": 5e-06,
+      "samples": 5529,
+      "mse": 4e-06,
       "size_kb": 360.1,
-      "sha256": "08009f4a1b245f2c0b9aed42d41a6beeeedb7c74c561d9eaef440ec3a6a497ac"
+      "sha256": "5e7cdf387e8c6c00b9dfd6897461be791979e6ea01a6a361415e26d83353c292"
     },
     "curious_greet": {
       "samples": 1710,
-      "mse": 4e-06,
+      "mse": 3e-06,
       "size_kb": 360.1,
-      "sha256": "25fb39b42fb49af148577b2c6da2315fe279ed5d458aa573f9098d8330c0a2f6"
+      "sha256": "73f622dbeec8e0537277171823f196c9d5baba3bb6d124c2166a47b1e0189f3d"
     },
     "scholar_bow": {
       "samples": 1710,
       "mse": 5e-06,
       "size_kb": 360.1,
-      "sha256": "a50199774cc26fa8223360e82f52d3114ce4d1ab064e4f4da0fbf6cea8d034e3"
+      "sha256": "a7d84dcf47472940e5e8b947e7549d1a969eeaa32fa90f4dda07f7296c7ad513"
     },
     "kkachi_dance": {
       "samples": 1710,
-      "mse": 2.5e-05,
+      "mse": 2.6e-05,
       "size_kb": 360.1,
-      "sha256": "56f316f623b97d8a89717641dbdf431219af506d246272f5cfbe140677077594"
+      "sha256": "b36d0813f5dd294925c2ce19c18b1484d6c1b0f5bd87b39d1d38ebe9c3f69bdf"
     }
   }
 }

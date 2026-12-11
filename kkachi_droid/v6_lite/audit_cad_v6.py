@@ -30,6 +30,7 @@ Enforces ALL 6 Hard Engineering Gates (`sys.exit(1)` if ANY gate fails):
 from __future__ import annotations
 
 import json
+import os
 import math
 import pathlib
 import sys
@@ -86,7 +87,10 @@ def box_mf(cx: float, cy: float, cz: float, sx: float, sy: float, sz: float, til
 
 
 def cyl_mf(cx: float, cy: float, cz: float, r: float, h: float, axis: str = "z", tilt_y: float = 0.0) -> manifold3d.Manifold:
-    m = manifold3d.Manifold.cylinder(h, r, r, circular_segments=24, center=True)
+    try:
+        m = manifold3d.Manifold.cylinder(h, r, r, circular_segments=24, center=True)
+    except TypeError:  # manifold3d >= 4.0 renamed the keyword arguments; positional order is unchanged
+        m = manifold3d.Manifold.cylinder(h, r, r, 24, True)
     if axis == "x":
         m = m.rotate([0.0, 90.0, 0.0])
     elif axis == "y":
@@ -176,6 +180,8 @@ def load_world_printed_meshes(include_props: bool = False) -> tuple[dict, dict, 
     for p in manifest["parts"]:
         name = p["name"]
         stl_p = PRINT_DIR / f"{name}.stl"
+        if not stl_p.exists():  # v6.1: render-only meshes (fake screw heads) live in assets_visual_only/
+            stl_p = V6_DIR / "assets_visual_only" / f"{name}.stl"
         step_p = STEP_DIR / f"{name}.step"
         if not step_p.exists() or step_p.stat().st_size < 200:
             step_errors.append(f"Missing/empty STEP: {name}.step")
@@ -535,12 +541,34 @@ def audit_gate5_dynamic_mujoco_sweep(printed_meshes: dict, manifest: dict) -> di
             wing_left_pitch=0.16, wing_right_pitch=0.16,
             tail_pitch=0.35,
         ),
+        # v6.1: the daemon's safe-stop (park) pose
+        "park_safe_stop": make_pose(
+            left_hip_pitch=-0.2, right_hip_pitch=-0.2, left_knee=-0.42, right_knee=-0.42,
+            left_ankle=0.6, right_ankle=0.6,
+        ),
         "wing_hug": make_pose(
             neck_pitch=0.12,
             wing_left_pitch=0.10, wing_right_pitch=0.10,
             tail_pitch=-0.24,
         ),
     }
+
+    # v6.1: also test joint angles the trained policies really reach (recorded by tools_v61/record_skill_poses.py).
+    # Hand-picked poses alone missed real hits (e.g. curious_greet head roll 0.41 rad, scholar_bow tail 0.32 rad).
+    # v6.1: the daemon clips every command to the measured collision-free limits, so test what can be commanded.
+    from safety_v61 import collision_safe_lo_hi
+    _lo, _hi = collision_safe_lo_hi()
+    clipped_hand_poses = [k for k, v in poses.items() if np.any(v < _lo - 1e-9) or np.any(v > _hi + 1e-9)]
+    poses = {k: np.clip(v, _lo, _hi) for k, v in poses.items()}
+    rec_path = V6_DIR / "bundle_v6" / "recorded_skill_poses.npz"
+    if rec_path.exists() and os.environ.get("KKACHI_SKIP_RECORDED_POSES") != "1":
+        rec = np.load(rec_path, allow_pickle=False)
+        rq, rtag = rec["q"], rec["skill"]
+        for sk in sorted(set(rtag.tolist())):
+            idx = np.where(rtag == sk)[0]
+            n_keep = 10 if sk == "standup" else 40
+            for k in idx[:: max(1, len(idx) // n_keep)]:
+                poses[f"rec_{sk}_{int(k)}"] = rq[k].astype(np.float64)
 
     collisions: list[dict] = []
     pose_summary: dict[str, int] = {}
@@ -576,7 +604,9 @@ def audit_gate5_dynamic_mujoco_sweep(printed_meshes: dict, manifest: dict) -> di
                 cnt_ab = int(points_inside_mesh(mb, pts_a).sum())
                 cnt_ba = int(points_inside_mesh(ma, pts_b).sum())
                 tot_cnt = cnt_ab + cnt_ba
-                if tot_cnt > 0:
+                # v6.1: point probes alone missed a real 13.8 mm^3 thigh-vs-clevis hit; also use an exact boolean.
+                exact_v = intersect_vol(tm_to_mf(ma), tm_to_mf(mb))
+                if tot_cnt > 0 or exact_v > 1.0:  # 1 mm^3 ~ mesh tessellation noise
                     pose_hits += 1
                     if "25deg" in pose_name and ({ba, bb} == {"head", "torso"}):
                         head_vs_torso_25deg += tot_cnt
@@ -587,16 +617,22 @@ def audit_gate5_dynamic_mujoco_sweep(printed_meshes: dict, manifest: dict) -> di
                         "part_b": nb,
                         "body_b": bb,
                         "penetrating_pts": tot_cnt,
+                        "exact_overlap_mm3": round(exact_v, 3),
                     })
         pose_summary[pose_name] = pose_hits
 
+    # v6.1: self-righting is disabled by default (its motion folds the legs into each other); report it separately.
+    gating = [c for c in collisions if not c["pose"].startswith("rec_standup_")]
+    info_standup = [c for c in collisions if c["pose"].startswith("rec_standup_")]
     return {
         "poses_tested": len(poses),
         "pose_collision_counts": pose_summary,
         "head_vs_torso_25deg_roll_penetrating_pts": head_vs_torso_25deg,
-        "total_collisions": len(collisions),
-        "collisions": collisions,
-        "pass": len(collisions) == 0,
+        "hand_poses_clipped_to_collision_safe_limits": clipped_hand_poses,
+        "total_collisions": len(gating),
+        "collisions": gating,
+        "standup_disabled_collisions_info": info_standup,
+        "pass": len(gating) == 0,
     }
 
 
@@ -869,7 +905,7 @@ def audit_gate6_real_assembly_manifold3d(all_meshes: dict, bought_items: list[Bo
     # --- 6.6 3D Linear Insertion-Path Sweeps (`t = 0..45 mm`) ---
     c66_failures: list[str] = []
     # Step 17: PCA9685, UBEC, WAGO each drop straight down (+Z) into `rack` + `lower_bowl` (non-overlapping!)
-    for mname in ("pca9685_16ch_pwm", "ubec_5v0_8a", "wago_221_412_bay"):
+    for mname in ("pca9685_16ch_pwm", "ubec_5v0_5a_air", "wago_221_412_bay"):
         bm = bought_mf[mname]
         for t in (0, 5, 10, 18, 28, 40):
             shifted = bm.translate([0.0, 0.0, float(t)])
@@ -930,7 +966,7 @@ def audit_gate6_real_assembly_manifold3d(all_meshes: dict, bought_items: list[Bo
         "check_6_3_jr_plug_wire_slots": {"pass": c63_ok, "failures": c63_failures},
         "check_6_4_mating_anchoring_linkages": {
             "pass": c64_ok,
-            "pi_zero_m25_standoffs": f"{pi_standoffs_ok}/4",
+            "pi_zero_m2_through_bolts": f"{pi_standoffs_ok}/4",
             "failures": c64_failures,
         },
         "check_6_5_screwdriver_access": {"pass": c65_ok, "failures": c65_failures},
@@ -1080,7 +1116,7 @@ def main() -> None:
     missing_dfm = sorted(REQUIRED_DFM_PARTS - all_stl_names)
     all_print_stls = sorted(PRINT_DIR.glob("*.stl"))
     disconnected_structural_parts: list[dict] = []
-    all_wt = (len(all_print_stls) == len(manifest["parts"]))
+    all_wt = (len(all_print_stls) == len([p for p in manifest["parts"] if not p.get("visual_only")]))  # v6.1: render-only meshes live elsewhere
     battery_door_bbox = [0.0, 0.0, 0.0]
     for stl_p in all_print_stls:
         m_chk = trimesh.load(str(stl_p), force="mesh")

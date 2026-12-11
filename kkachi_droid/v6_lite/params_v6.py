@@ -448,15 +448,20 @@ def build_v6_bought_components(p: KkachiV6Params = P6) -> list[BoughtBox]:
     # ---- Central Torso Zero-Solder Vault (4 Full-Size Modules, Non-Overlapping Vertical Drop-In!) ----
     b.append(BoughtBox("battery_2s_850mah", "torso", 1.0, 0.0, 110.5, 55.0, 15.5, 30.0, 48.0, "power"))
     b.append(BoughtBox("pca9685_16ch_pwm", "torso", 37.7, 0.0, 137.0, 13.0, 62.0, 25.4, 12.0, "electronics"))
-    b.append(BoughtBox("ubec_5v0_8a", "torso", 51.3, 0.0, 134.0, 11.5, 22.0, 42.0, 20.0, "power"))
+    # v6.1: real Hobbywing UBEC 5A Air (50x17x10 mm + 0.5 mm heat-shrink allowance, 21 g) lies flat on the
+    # right upper rack shelf. The old 42x22x11.5 front slot could not hold the real 8A UBEC (42x39x9) anywhere.
+    b.append(BoughtBox("ubec_5v0_5a_air", "torso", 4.5, -23.0, 157.6, 50.5, 17.5, 10.5, 21.0, "power"))
     b.append(BoughtBox("wago_221_412_bay", "torso", 21.6, 0.0, 156.5, 18.8, 26.0, 8.5, 4.0, "power"))
 
     # ---- Head Rear-Lid Compute Tray, SK16 Metal Iris & Zero-Solder I2C Sensors (100% Full-Size!) ----
     b.append(BoughtBox("sk16_metal_iris", "head", 30.5, p.main_lens_y, p.main_lens_z, 4.8, 26.0, 26.0, 7.5, "optics"))
     b.append(BoughtBox("ov5647_mini_cam", "head", 22.0, p.main_lens_y, p.main_lens_z, 9.0, 25.0, 24.0, 3.0, "optics"))
-    b.append(BoughtBox("vl53l0x_tof", "head", 26.5, p.aux_lens_y, p.aux_lens_z, 3.0, 10.5, 13.3, 0.8, "sensor"))
+    # v6.1: VL53L0X in the torso lower-front pocket, tilted 45 deg down (the trained desk-edge beam), board 0.9 mm
+    # behind the inner wall at the point where the pebble normal itself points 45 deg down.
+    b.append(BoughtBox("vl53l0x_tof", "torso", 52.28, 0.0, 108.02, 3.0, 10.5, 13.3, 0.8, "sensor", tilt_y_deg=45.0))
     b.append(BoughtBox("usb_speaker_mic", "head", 9.0, 37.0, 212.5, 28.0, 20.0, 11.0, 7.0, "audio"))
-    b.append(BoughtBox("mpu6050_imu", "head", 14.0, 29.0, 228.5, 21.0, 16.0, 3.5, 1.8, "sensor"))
+    # v6.1: MPU6050 at the torso centre (all 8 policies were trained on a torso-frame IMU; a head IMU tips the robot).
+    b.append(BoughtBox("mpu6050_imu", "torso", -0.5, 0.0, 129.75, 21.0, 16.0, 3.5, 1.8, "sensor"))
     b.append(BoughtBox("pi_zero_2wh_sbc", "head", -23.75, 0.0, 227.7, 11.5, 65.0, 30.0, 12.0, "electronics"))
 
     return b

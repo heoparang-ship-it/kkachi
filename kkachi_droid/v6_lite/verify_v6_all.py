@@ -133,6 +133,32 @@ def run_onnx_rollout(
     return metrics, snap_img
 
 
+class _BlankRenderer:
+    """v6.1 headless fallback: physics benchmarks still run when no OpenGL (EGL/OSMesa/GLFW) is available.
+    Pictures come out blank; set MUJOCO_GL=egl (GPU) or MUJOCO_GL=osmesa (CPU) to get real images."""
+
+    def __init__(self, height: int = 540, width: int = 720) -> None:
+        self.h, self.w = height, width
+
+    def update_scene(self, *a, **k) -> None:
+        pass
+
+    def render(self) -> np.ndarray:
+        return np.zeros((self.h, self.w, 3), dtype=np.uint8)
+
+    def close(self) -> None:
+        pass
+
+
+def _make_renderer(model, height: int = 540, width: int = 720):
+    try:
+        return mujoco.Renderer(model, height=height, width=width)
+    except Exception as e:  # no display / no GL context
+        print(f"[verify] OpenGL renderer unavailable ({type(e).__name__}: {e}); images will be blank. "
+              "Try MUJOCO_GL=egl or MUJOCO_GL=osmesa.")
+        return _BlankRenderer(height, width)
+
+
 def main() -> None:
     app_path = V6_DIR / "bundle_v6" / "kkachi_v6.app"
     sessions, parity = verify_and_load_app(app_path)
@@ -140,8 +166,8 @@ def main() -> None:
 
     sim = V6OpenLoopSim(skates=False)
     sim_sk = V6OpenLoopSim(skates=True)
-    rend = mujoco.Renderer(sim.model, height=540, width=720)
-    rend_sk = mujoco.Renderer(sim_sk.model, height=540, width=720)
+    rend = _make_renderer(sim.model)
+    rend_sk = _make_renderer(sim_sk.model)
 
     # Hard honesty gate on motor_config_v6.yaml curves!
     assert float(np.max(sim.profile.plateau[:8])) <= 0.30 + 1e-6, "MG92B leg torque exceeded 0.30 N*m!"
