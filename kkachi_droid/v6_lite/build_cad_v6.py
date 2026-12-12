@@ -82,8 +82,8 @@ def is_visual_only(name: str) -> bool:
 TAIL_RELIEF_LO = float(os.environ.get("KKACHI_TAIL_RELIEF_LO", "-0.45"))  # v6.1b tail swing relief range (rad)
 TAIL_RELIEF_HI = float(os.environ.get("KKACHI_TAIL_RELIEF_HI", "0.20"))
 TOL = 0.28             # v6.1: slip-fit clearance (mm) around bought bodies (0.25 -> 0.28 for typical FDM over-extrusion)
-PRINT_SKIN_CM = 0.12   # v6.1 mass model: 1.2 mm solid skin (3 x 0.4 mm perimeters / layers)
-PRINT_INFILL = 0.40    # v6.1 mass model: 40 % infill (recommended print setting in ASSEMBLY_GUIDE_KO.md)
+PRINT_SKIN_CM = 0.08   # v6.2 lightweight print recipe: 0.8 mm skin (2 x 0.4 mm perimeters / 4 x 0.2 mm layers)
+PRINT_INFILL = 0.15    # v6.2 lightweight print recipe: 15 % gyroid infill (ASSEMBLY_GUIDE_KO.md)
 M2_HOLE_R = 1.12       # Ø2.24 mm M2 clearance through-hole
 M25_HOLE_R = 1.35      # Ø2.70 mm M2.5 Pi Zero standoff through-hole
 M2_HEX_AF = 4.20       # 4.20 mm across-flats captive M2 hex-nut pocket (ZERO heat-set inserts!)
@@ -410,7 +410,8 @@ def build_head_parts() -> None:
     # Wide underside gimbal well clearing `v6_neck_roll_bridge` & `np_pads` (`X in [-21.0, +22.5]`) at ±25° head_roll!
     neck_slot = Pos(p.head_roll_x - hx, 0.0, -lz * 0.5 + 6.0) * Box(48.5, 60.0, 17.5)
 
-    head_shell = outer - cavity - recess - main_bore - iris_pin_slot - aux_bore - neck_slot
+    # v6.2: no iris servo/lever any more, so the iris pin slot is not cut.
+    head_shell = outer - cavity - recess - main_bore - aux_bore - neck_slot
 
     # Add 4 internal corner bosses FUSED directly into side & top/bottom walls (1 single body, clears CSI FFC ribbon!)
     tab_coords = HEAD_LID_TABS_YZ
@@ -433,14 +434,7 @@ def build_head_parts() -> None:
     hr_top_bridge = Pos(1.4 - hx, 3.8, 229.2 - hz) * Box(3.0, 9.6, 5.4)
     head_shell = head_shell + ((hr_pads + hr_roof_stem + hr_top_hook + hr_side_rib + hr_bot_bridge + hr_top_bridge) & outer)
 
-    # B. `iris_micro_servo` (GH-S37D at (18.0, -42.5, main_lens_z-4.5)) fused directly to -Y inner wall!
-    ir_spec = SERVO_BY_NAME["iris_micro_servo"]
-    ir_pads, ir_holes = make_servo_flange_pads_and_holes(ir_spec, origin, pad_t=3.0, pad_w=8.5, pad_l=5.4)
-    ir_wall_bridge = (
-        Pos(17.95 - hx, -47.0, ir_spec.hole_a_world[2] - hz) * Box(3.0, 10.0, 5.4)
-        + Pos(17.95 - hx, -47.0, ir_spec.hole_b_world[2] - hz) * Box(3.0, 10.0, 5.4)
-    )
-    head_shell = head_shell + ((ir_pads + ir_wall_bridge) & outer)
+    # B. v6.2: GH-S37D iris servo removed (self-righting weight budget) -> no iris servo pads.
 
     # C. `ov5647_mini_cam` 4-corner frame fused to front wall (strictly behind `recess` `X_world<=30.0`!)
     cam_cradle = (
@@ -463,11 +457,11 @@ def build_head_parts() -> None:
     # E. v6.1: the MPU6050 moved to the torso centre (the policies were trained on a torso-frame IMU), so the
     #    old head IMU tray is gone. The VL53L0X also moved to the torso; the shelf above now only backs the aux bezel.
 
-    # F. `usb_speaker_mic` (X in [-5.0, 23.0], Y in [27.0, 47.0], Z in [207.0, 218.0]) tray fused to +Y inner wall!
+    # F. v6.2: old `usb_speaker_mic` tray (speaker removed); now carries the Pi-only 5V regulator (D24V10F5) on foam tape.
     #    Inner edge at Y=28.0mm, Z=205.6mm -> clears `v6_neck_roll_bridge` cleanly at -25° head_roll!
     usb_tray = (
         Pos(9.0 - hx, 39.5, 205.6 - hz) * Box(26.0, 23.0, 2.2)
-        + Pos(9.0 - hx, 48.4, 212.5 - hz) * Box(26.0, 2.4, 14.0)
+        + Pos(9.0 - hx, 49.9, 212.5 - hz) * Box(26.0, 5.4, 14.0)  # v6.2: reaches the thinner (1.0 mm) wall
     )
     head_shell = head_shell + (usb_tray & outer)
 
@@ -478,7 +472,7 @@ def build_head_parts() -> None:
         inward_s = -1.0 if ty > 0 else 1.0
         nut_entry = Pos(split_x + 5.8, ty + inward_s * 3.0, tz_off) * Box(2.8, 6.0, M2_HEX_AF)
         head_shell = head_shell - hole - nut_slot - nut_entry
-    head_shell = head_shell - hr_holes - ir_holes - main_bore - iris_pin_slot - aux_bore - recess
+    head_shell = head_shell - hr_holes - main_bore - aux_bore - recess
 
     save_part(
         "v6_head_front_shell",
@@ -498,9 +492,10 @@ def build_head_parts() -> None:
         extrude(amount=5.8)
     lid = safe_fillet(bp_lid.part, bp_lid.part.edges(), 2.2)
     with BuildPart() as bp_lid_in:
-        with BuildSketch(Plane.YZ.offset(-lx * 0.5 + 1.8)):
-            RectangleRounded(ly - 6.0, lz - 6.0, 4.8)
-        extrude(amount=4.5)
+        # v6.2 lightweight: 1.0 mm back wall and 2.0 mm rim (was 1.8 mm / 3.0 mm)
+        with BuildSketch(Plane.YZ.offset(-lx * 0.5 + 1.0)):
+            RectangleRounded(ly - 4.0, lz - 4.0, 5.2)
+        extrude(amount=5.3)
     hatch_seam = (Pos(-lx * 0.5 + 0.3, 0.0, lz * 0.5 - 3.2) * Box(0.8, 36.0, 4.2)) - (
         Pos(-lx * 0.5 + 0.3, 0.0, lz * 0.5 - 2.8) * Box(1.2, 34.0, 4.2)
     )
@@ -572,7 +567,7 @@ def build_head_parts() -> None:
     bore_cut = Rot(0, 90, 0) * Cylinder(r_in, p.main_barrel_protrude + 2.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
     # Real actuation slot on -Y rear of barrel (`X_local in [-1.2, +2.4]`, `Y < -14`) so SK16 outer pin reaches `v6_head_iris_lever`!
     barrel_pin_slot = Pos(0.6, -17.5, 0.0) * Box(3.6, 8.0, 10.0)
-    barrel = barrel_outer - bore_cut - barrel_pin_slot
+    barrel = barrel_outer - bore_cut  # v6.2: no SK16 pin slot (metal iris removed; printed blades are a fixed decoration)
     save_part(
         "v6_head_lens_barrel",
         barrel,
@@ -611,16 +606,8 @@ def build_head_parts() -> None:
     glint = Pos(p.main_barrel_protrude - 1.85, -4.0, 4.3) * Rot(0, 90, 0) * Cylinder(1.25, 0.35)
     save_part("v6_head_lens_glint", glint, barrel_orig, "head", "SPECULAR_GLINT", (0.72, 0.80, 0.92, 0.85), carve_bought=False)
 
-    # 6. REAL Forked Linkage Lever (`v6_head_iris_lever`) Coupling `GH-S37D` (`+3.5mm` horn at X=30.0, Y=-42.5, Z=217.5)
-    #    DIRECTLY to `SK16` outer actuation pin (`X=30.5..32.5, Y=-36.5, Z=217.5`, R=14.5mm from lens center)!
-    #    Sits at `X in [30.25, 32.05]` -> 0.25 mm axial play to GH-S37D horn AND 0.00 mm X/Z alignment to SK16 pin!
-    lever_orig = (31.15, -39.5, p.main_lens_z)
-    lever_arm = safe_fillet(Box(1.8, 11.4, 5.6), Box(1.8, 11.4, 5.6).edges(), 0.5)
-    servo_hub = Pos(0.0, -3.0, 0.0) * Rot(0, 90, 0) * Cylinder(3.2, 1.8)
-    horn_hole = Pos(0.0, -3.0, 0.0) * Rot(0, 90, 0) * Cylinder(M2_HOLE_R, 4.0)
-    pin_fork_slot = Pos(0.0, 4.4, 0.0) * Box(3.0, 3.6, 2.2)  # Fork straddling SK16 actuation pin at Y=-36.5mm!
-    iris_lever = (lever_arm + servo_hub) - horn_hole - pin_fork_slot
-    save_part("v6_head_iris_lever", iris_lever, lever_orig, "head", "PETG_MATTE_BLACK", (0.12, 0.13, 0.15, 1.0), infill_factor=0.70, skip_bought={"sk16_metal_iris"})
+    # 6. v6.2: iris lever removed together with the GH-S37D servo and the SK16 metal iris.
+
 
     # 7. Right Recessed VL53L0X ToF Aux Bezel (`X_world >= 31.40` -> `0.15 mm` clear of faceplate `31.25`!) & Coated Window + LED
     aux_orig = (hx + front_x - 1.1, p.aux_lens_y, p.aux_lens_z)
@@ -651,8 +638,9 @@ def build_torso_and_neck_parts() -> None:
     shell = outer - inner
 
     eq_z = -2.5  # Z_world = 131.5 mm
-    eq_groove = (Pos(0, 0, eq_z) * Cylinder(max(rx, ry) + 2.0, 0.55)) - make_ellipsoid(rx - 0.55, ry - 0.55, rz - 0.55)
-    lower_front_seam = (Pos(rx * 0.55, 0.0, -rz * 0.52) * Box(rx, 0.65, rz * 0.92)) - make_ellipsoid(rx - 0.55, ry - 0.55, rz - 0.55)
+    gd = 0.55 if w >= 1.6 else 0.35  # v6.2: shallower decorative grooves on the 1.0 mm wall (keeps >= 0.65 mm)
+    eq_groove = (Pos(0, 0, eq_z) * Cylinder(max(rx, ry) + 2.0, 0.55)) - make_ellipsoid(rx - gd, ry - gd, rz - gd)
+    lower_front_seam = (Pos(rx * 0.55, 0.0, -rz * 0.52) * Box(rx, 0.65, rz * 0.92)) - make_ellipsoid(rx - gd, ry - gd, rz - gd)
 
     # Sunken neck bore (`r=18.65` > collar outer `18.45`, extends down to `rz-11.1` -> 0.00mm^3 overlap with `neck_collar`!)
     sunken_neck_cut = Pos(p.neck_yaw_x - tx, 0.0, rz - 4.6) * Cylinder(18.65, 13.0)
@@ -818,12 +806,7 @@ def build_torso_and_neck_parts() -> None:
     # Guarantee `0.00 mm^3` overlap with `v6_torso_battery_door`
     lower_bowl = lower_bowl - bay_open_cut - tab_recesses
 
-    # v6.1b: UBEC 5A Air relief. The flat UBEC's outer-top edge sits only ~0.9 mm (real 50x17x10 mm body) from the
-    # 2.0 mm dome wall. Cut a shallow pocket so the real body has >= 1.2 mm clearance on every side; this removes at
-    # most ~0.3 mm from the inside of the dome wall (wall stays >= 1.7 mm), outside surface unchanged.
-    _ub = next(b for b in BOUGHT_LIST if b.name == "ubec_5v0_5a_air")
-    ubec_relief = Pos(_ub.cx - tx, _ub.cy, _ub.cz - tz) * Box(50.0 + 2.4, 17.0 + 2.4, 10.0 + 2.4)
-    upper_dome = upper_dome - ubec_relief
+    # v6.2: the UBEC (and its dome relief pocket) is gone; the 6V regulator sits lower/inboard with >= 1 mm air.
 
     save_part("v6_torso_upper_dome", upper_dome, origin, "torso", "PETG_WARM_OAT_CREAM", oat_cream_rgba, infill_factor=0.25)
     save_part("v6_torso_lower_bowl", lower_bowl, origin, "torso", "PETG_WARM_OAT_CREAM", oat_cream_rgba, infill_factor=0.25)
@@ -846,9 +829,9 @@ def build_torso_and_neck_parts() -> None:
     pca_side_r = Pos(38.0 - tx, -32.4, 134.0 - tz) * Box(11.0, 1.8, 22.0)
     front_bulkhead = Pos(44.85 - tx, 0.0, 128.0 - tz) * Box(0.8, 22.4, 40.0)
 
-    # v6.1 UBEC shelf: the real Hobbywing UBEC 5A Air (50x17x10 mm) lies flat on the right upper shelf, fused to the
-    # right `wp_rack_tie` plate. Held with 3M foam tape; the upper dome caps it from above (dome has a shallow relief pocket: >= 1.2 mm to the real body).
-    ub = next(b for b in BOUGHT_LIST if b.name == "ubec_5v0_5a_air")
+    # v6.2 regulator shelf: Pololu D36V50F6 (25.4x25.4x9.5 mm) lies flat on the right upper shelf, fused to the
+    # right `wp_rack_tie` plate, held with 3M foam tape.
+    ub = next(b for b in BOUGHT_LIST if b.name == "reg_6v_d36v50f6")
     ubec_shelf = Pos(ub.cx - tx, ub.cy, ub.cz - ub.sz * 0.5 - 0.85 - tz) * Box(ub.sx, ub.sy + 2.0, 1.6)
     # v6.1 IMU plate: MPU6050 sits at the torso centre on a bridge between the two wing ties (foam tape, axes = torso axes).
     imu = next(b for b in BOUGHT_LIST if b.name == "mpu6050_imu")
@@ -1086,25 +1069,26 @@ def build_wings_and_tail() -> None:
         # Root starts cleanly at `y_local = sgn * 3.75` (`|Y_world| = 48.00 mm`, 0.20mm clear of hub boss at `47.80`!)
         with BuildPart() as bp_root_xy:
             with BuildSketch(Plane.XY):
-                with Locations((4.0, sgn * 11.75)):
-                    RectangleRounded(32.0, 16.0, 4.0)
+                # v6.2 lightweight: paddle 16 -> 11 mm thick at the root (body-side face unchanged, outer face 5 mm in)
+                with Locations((4.0, sgn * 9.25)):
+                    RectangleRounded(32.0, 11.0, 4.0)
             extrude(amount=30.0, both=True)
 
         with BuildPart() as bp_a1:
             with BuildSketch(Plane.XY):
-                with Locations((18.0, sgn * 14.5)):
-                    Circle(5.0)
-                with Locations((43.0, sgn * 18.2)):
-                    Circle(4.8)
+                with Locations((18.0, sgn * 12.0)):
+                    Circle(4.0)
+                with Locations((43.0, sgn * 14.5)):
+                    Circle(3.8)
                 make_hull()
             extrude(amount=30.0, both=True)
 
         with BuildPart() as bp_a2:
             with BuildSketch(Plane.XY):
-                with Locations((43.0, sgn * 18.2)):
-                    Circle(4.8)
-                with Locations((72.0, sgn * 11.2)):
+                with Locations((43.0, sgn * 14.5)):
                     Circle(3.8)
+                with Locations((72.0, sgn * 9.8)):
+                    Circle(3.0)
                 make_hull()
             extrude(amount=30.0, both=True)
 
@@ -1141,8 +1125,8 @@ def build_wings_and_tail() -> None:
         # Crisp Muted Royal-Sapphire Blue Band w/ `0.20 mm` slip clearance to `paddle_black` (`0.00 mm^3` overlap!)
         stripe_cut_outer = Pos(28.5, 0.0, 0.0) * Rot(0, -12, 0) * Box(7.4, 56.0, 58.0)
         stripe_keep_inner = Pos(28.5, 0.0, 0.0) * Rot(0, -12, 0) * Box(7.0, 56.0, 58.0)
-        wing_spine = Pos(28.5, sgn * 15.6, 0.0) * Rot(0, -12, 0) * Box(10.0, 3.0, 18.0)
-        wing_spine_slot = Pos(28.5, sgn * 15.4, 0.0) * Rot(0, -12, 0) * Box(10.0, 3.8, 18.6)
+        wing_spine = Pos(28.5, sgn * 13.0, 0.0) * Rot(0, -12, 0) * Box(10.0, 3.0, 18.0)
+        wing_spine_slot = Pos(28.5, sgn * 12.8, 0.0) * Rot(0, -12, 0) * Box(10.0, 3.8, 18.6)
 
         paddle_black = (sculpted_wing - stripe_cut_outer) + (sculpted_wing & wing_spine)
         sapphire_band = (sculpted_wing & stripe_keep_inner) - wing_spine_slot

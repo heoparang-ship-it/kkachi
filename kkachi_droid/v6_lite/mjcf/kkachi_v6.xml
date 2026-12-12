@@ -21,7 +21,6 @@
     <mesh name="v6_head_iris_blades" file="v6_head_iris_blades.stl"/>
     <mesh name="v6_head_lens_glass" file="v6_head_lens_glass.stl"/>
     <mesh name="v6_head_lens_glint" file="v6_head_lens_glint.stl"/>
-    <mesh name="v6_head_iris_lever" file="v6_head_iris_lever.stl"/>
     <mesh name="v6_head_aux_bezel" file="v6_head_aux_bezel.stl"/>
     <mesh name="v6_head_aux_glass" file="v6_head_aux_glass.stl"/>
     <mesh name="v6_head_power_led" file="v6_head_power_led.stl"/>
@@ -110,8 +109,8 @@
     <!-- KKACHI-Droid v6.0 (243.0 mm · True 1.060x 2.5-Head Chibi · Zero-Solder 8x MG92B + 6x MG90S on PCA9685 @ 5.0V) -->
     <body name="torso" pos="0.00450 0 0.13450">
       <freejoint name="root"/>
-      <inertial pos="0.0075 0 -0.004" mass="0.30107"
-                diaginertia="4.2072024e-04 4.7089857e-04 5.0303779e-04"/>
+      <inertial pos="0.0075 0 -0.004" mass="0.22870"
+                diaginertia="3.1958919e-04 3.5770586e-04 3.8211958e-04"/>
       <geom type="mesh" mesh="v6_torso_upper_dome" pos="0.00000 0.00000 0.00000" rgba="0.760 0.720 0.650 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_torso_lower_bowl" pos="0.00000 0.00000 0.00000" rgba="0.760 0.720 0.650 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_torso_battery_door" pos="0.00000 0.00000 0.00000" rgba="0.760 0.720 0.650 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_torso_electronics_rack" pos="0.00000 0.00000 0.00000" rgba="0.160 0.170 0.190 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_torso_neck_collar" pos="0.00000 0.00000 0.00000" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/>
       <geom name="torso_chest_cradle_col" type="ellipsoid" pos="0 0 0"
             size="0.06400 0.04980 0.04880"
@@ -134,8 +133,8 @@
                    damping="0.0007" stiffness="0" frictionloss="0.0002"
                    solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001"/>
             
-          <inertial pos="0 0 0.012" mass="0.01586"
-                    diaginertia="2.1146667e-06 1.5225600e-06 2.1146667e-06"/>
+          <inertial pos="0 0 0.012" mass="0.01400"
+                    diaginertia="1.8666667e-06 1.3440000e-06 1.8666667e-06"/>
           <geom type="mesh" mesh="v6_neck_pitch_clevis" pos="0.00000 0.00000 0.03120" rgba="0.100 0.110 0.130 1.000" contype="0" conaffinity="0" group="2"/> <geom type="box" pos="-0.00300 0 0.03120" size="0.0108 0.0142 0.0058" rgba="0.08 0.09 0.11 1" contype="0" conaffinity="0" group="2"/> <geom type="cylinder" pos="0.00000 0 0.03120" euler="1.5707963 0 0" size="0.0020 0.0172" rgba="0.46 0.48 0.52 1" contype="0" conaffinity="0" group="2"/>
           
         <body name="neck_pitch_link_rotor" pos="0.00000 0.00000 0.03120">
@@ -148,7 +147,7 @@
                    damping="0.0007" stiffness="0" frictionloss="0.0002"
                    solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001"/>
             
-          <inertial pos="0 0 0.010" mass="0.00485"
+          <inertial pos="0 0 0.010" mass="0.00463"
                     diaginertia="1.0000000e-06 1.0000000e-06 1.0000000e-06"/>
           <geom type="mesh" mesh="v6_neck_roll_bridge" pos="0.00000 0.00000 0.00000" rgba="0.110 0.120 0.140 1.000" contype="0" conaffinity="0" group="2"/>
           
@@ -162,9 +161,9 @@
                    damping="0.0007" stiffness="0" frictionloss="0.0002"
                    solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001"/>
             
-          <inertial pos="-0.00030 0 0.00950" mass="0.12574"
-                    diaginertia="1.4367597e-04 6.9747559e-05 1.5976692e-04"/>
-          <geom type="mesh" mesh="v6_head_front_shell" pos="-0.00030 0.00000 0.00950" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_head_rear_lid" pos="-0.00030 0.00000 0.00950" rgba="0.100 0.110 0.130 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_head_faceplate" pos="-0.00030 0.00000 0.00950" rgba="0.190 0.195 0.210 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_head_lens_barrel" pos="0.03060 -0.02200 0.00950" rgba="0.760 0.750 0.730 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_head_lens_inner_hood" pos="0.03060 -0.02200 0.00950" rgba="0.055 0.060 0.070 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_head_iris_blades" pos="0.03060 -0.02200 0.00950" rgba="0.085 0.090 0.105 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_head_lens_glass" pos="0.03060 -0.02200 0.00950" rgba="0.015 0.018 0.028 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_head_lens_glint" pos="0.03060 -0.02200 0.00950" rgba="0.720 0.800 0.920 0.850" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_head_iris_lever" pos="0.03035 -0.03950 0.00950" rgba="0.120 0.130 0.150 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_head_aux_bezel" pos="0.03060 0.02350 0.01000" rgba="0.220 0.225 0.240 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_head_aux_glass" pos="0.03060 0.02350 0.01000" rgba="0.030 0.035 0.050 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_head_power_led" pos="0.03080 0.00220 -0.00400" rgba="0.240 0.950 0.440 1.000" contype="0" conaffinity="0" group="2"/>
+          <inertial pos="-0.00030 0 0.00950" mass="0.07971"
+                    diaginertia="9.1080100e-05 4.4214871e-05 1.0128059e-04"/>
+          <geom type="mesh" mesh="v6_head_front_shell" pos="-0.00030 0.00000 0.00950" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_head_rear_lid" pos="-0.00030 0.00000 0.00950" rgba="0.100 0.110 0.130 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_head_faceplate" pos="-0.00030 0.00000 0.00950" rgba="0.190 0.195 0.210 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_head_lens_barrel" pos="0.03060 -0.02200 0.00950" rgba="0.760 0.750 0.730 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_head_lens_inner_hood" pos="0.03060 -0.02200 0.00950" rgba="0.055 0.060 0.070 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_head_iris_blades" pos="0.03060 -0.02200 0.00950" rgba="0.085 0.090 0.105 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_head_lens_glass" pos="0.03060 -0.02200 0.00950" rgba="0.015 0.018 0.028 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_head_lens_glint" pos="0.03060 -0.02200 0.00950" rgba="0.720 0.800 0.920 0.850" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_head_aux_bezel" pos="0.03060 0.02350 0.01000" rgba="0.220 0.225 0.240 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_head_aux_glass" pos="0.03060 0.02350 0.01000" rgba="0.030 0.035 0.050 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_head_power_led" pos="0.03080 0.00220 -0.00400" rgba="0.240 0.950 0.440 1.000" contype="0" conaffinity="0" group="2"/>
           <geom name="head_iris_pupil_vis" type="cylinder"
                 pos="0.03595 -0.02200 0.00950" euler="0 1.5707963 0"
                 size="0.0095 0.0008" rgba="0.015 0.018 0.028 1" contype="0" conaffinity="0" group="2"/>
@@ -198,8 +197,8 @@
                    damping="0.0007" stiffness="0" frictionloss="0.0002"
                    solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001"/>
             
-          <inertial pos="-0.038 0 0.036" mass="0.01479"
-                    diaginertia="5.8038425e-06 1.2140125e-05 7.5293425e-06"/>
+          <inertial pos="-0.038 0 0.036" mass="0.00923"
+                    diaginertia="3.6220058e-06 7.5762917e-06 4.6988392e-06"/>
           <geom type="mesh" mesh="v6_tail_black_bar" pos="0.00000 0.00000 0.00000" rgba="0.100 0.110 0.130 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_tail_sapphire_tip" pos="0.00000 0.00000 0.00000" rgba="0.150 0.280 0.600 1.000" contype="0" conaffinity="0" group="2"/>
           <geom name="tail_col" type="capsule" fromto="-0.014 0 0.013 -0.074 0 0.071" size="0.0085"
                 rgba="0 0 0 0" contype="9" conaffinity="2048" group="1"/>
@@ -217,8 +216,8 @@
                    damping="0.0007" stiffness="0" frictionloss="0.0002"
                    solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001"/>
             
-          <inertial pos="0.032 0.01000 0.0" mass="0.03123"
-                    diaginertia="4.4242500e-06 1.6510260e-05 1.3418490e-05"/>
+          <inertial pos="0.032 0.01000 0.0" mass="0.01623"
+                    diaginertia="2.2992500e-06 8.5802600e-06 6.9734900e-06"/>
           <geom type="mesh" mesh="v6_wing_left_hub" pos="0.00000 0.00000 0.00000" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_wing_left_paddle_black" pos="0.00000 0.00000 0.00000" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_wing_left_sapphire_band" pos="0.00000 0.00000 0.00000" rgba="0.140 0.270 0.580 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_wing_left_grip_tpu" pos="0.00000 0.00000 0.00000" rgba="0.160 0.170 0.200 1.000" contype="0" conaffinity="0" group="2"/>
           <geom name="wing_left_mid_d_col" type="capsule"
                 fromto="0.022 0.01200 -0.012 0.052 0.01000 -0.010" size="0.0048"
@@ -254,8 +253,8 @@
                    damping="0.0007" stiffness="0" frictionloss="0.0002"
                    solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001"/>
             
-          <inertial pos="0.032 -0.01000 0.0" mass="0.03123"
-                    diaginertia="4.4242500e-06 1.6510260e-05 1.3418490e-05"/>
+          <inertial pos="0.032 -0.01000 0.0" mass="0.01623"
+                    diaginertia="2.2992500e-06 8.5802600e-06 6.9734900e-06"/>
           <geom type="mesh" mesh="v6_wing_right_hub" pos="0.00000 0.00000 0.00000" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_wing_right_paddle_black" pos="0.00000 0.00000 0.00000" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_wing_right_sapphire_band" pos="0.00000 0.00000 0.00000" rgba="0.140 0.270 0.580 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_wing_right_grip_tpu" pos="0.00000 0.00000 0.00000" rgba="0.160 0.170 0.200 1.000" contype="0" conaffinity="0" group="2"/>
           <geom name="wing_right_mid_d_col" type="capsule"
                 fromto="0.022 -0.01200 -0.012 0.052 -0.01000 -0.010" size="0.0048"
@@ -291,8 +290,8 @@
                    damping="0.0007" stiffness="0" frictionloss="0.0002"
                    solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001"/>
             
-          <inertial pos="0.004 0.00530 -0.024" mass="0.02139"
-                    diaginertia="3.2227600e-06 2.6024500e-06 3.0302500e-06"/>
+          <inertial pos="0.004 0.00530 -0.024" mass="0.01938"
+                    diaginertia="2.9199200e-06 2.3579000e-06 2.7455000e-06"/>
           <geom type="mesh" mesh="v6_left_hip_roll_clevis" pos="0.01300 0.00530 -0.03620" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="box" pos="0.01840 0.00375 -0.03620" size="0.0112 0.0152 0.0058" rgba="0.08 0.09 0.11 1" contype="0" conaffinity="0" group="2"/>
           
         <body name="left_thigh_rotor" pos="0.01300 0.00530 -0.03620">
@@ -305,8 +304,8 @@
                    damping="0.0007" stiffness="0" frictionloss="0.0002"
                    solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001"/>
             
-          <inertial pos="-0.00880 0 -0.01077" mass="0.02253"
-                    diaginertia="4.3558000e-06 3.3419500e-06 2.8312700e-06"/>
+          <inertial pos="-0.00880 0 -0.01077" mass="0.02143"
+                    diaginertia="4.1431333e-06 3.1787833e-06 2.6930367e-06"/>
           <geom type="mesh" mesh="v6_left_thigh_mech" pos="-0.01150 0.00000 -0.01407" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_left_thigh_pivot_trim" pos="-0.01150 0.00000 -0.01407" rgba="0.460 0.480 0.520 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_left_knee_brass_bushing" pos="-0.01150 0.00000 -0.01407" rgba="0.720 0.560 0.300 1.000" contype="0" conaffinity="0" group="2"/> <geom type="box" pos="-0.01958 -0.00155 -0.02397" euler="0 0.68505 0" size="0.0058 0.0152 0.0112" rgba="0.08 0.09 0.11 1" contype="0" conaffinity="0" group="2"/>
           <geom name="left_thigh_col" type="capsule" fromto="0 0 0 -0.01955 0 -0.02393" size="0.0085"
                 rgba="0 0 0 0" contype="3" conaffinity="2052" group="1"/>
@@ -321,8 +320,8 @@
                    damping="0.0007" stiffness="0" frictionloss="0.0002"
                    solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001"/>
             
-          <inertial pos="0.00880 0 -0.01077" mass="0.02213"
-                    diaginertia="4.2784667e-06 3.2826167e-06 2.7810033e-06"/>
+          <inertial pos="0.00880 0 -0.01077" mass="0.02096"
+                    diaginertia="4.0522667e-06 3.1090667e-06 2.6339733e-06"/>
           <geom type="mesh" mesh="v6_left_shin_mech" pos="0.01150 0.00000 -0.01407" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_left_shin_screws_trim" pos="0.01150 0.00000 -0.01407" rgba="0.460 0.480 0.520 1.000" contype="0" conaffinity="0" group="2"/> <geom type="box" pos="0.01958 -0.00155 -0.02397" euler="0 -0.68505 0" size="0.0058 0.0152 0.0112" rgba="0.08 0.09 0.11 1" contype="0" conaffinity="0" group="2"/>
           <geom name="left_shin_col" type="capsule" fromto="0 0 0 0.01955 0 -0.02393" size="0.0085"
                 rgba="0 0 0 0" contype="3" conaffinity="2052" group="1"/>
@@ -338,7 +337,7 @@
                    solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001"/>
             
           <inertial pos="0.00500 0 -0.01650"
-                    mass="0.01520" diaginertia="2.1533333e-06 6.5309333e-06 8.0357333e-06"/>
+                    mass="0.01087" diaginertia="1.5399167e-06 4.6704767e-06 5.7466067e-06"/>
           <geom type="mesh" mesh="v6_left_ankle_clevis" pos="-0.00500 0.00000 -0.02050" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_left_foot_screw_trim" pos="-0.00500 0.00000 -0.02050" rgba="0.460 0.480 0.520 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_left_foot_oval_tpu" pos="-0.00500 0.00000 -0.02050" rgba="0.170 0.190 0.220 1.000" contype="0" conaffinity="0" group="2"/>
           
             <geom name="left_foot_col" type="box"
@@ -372,8 +371,8 @@
                    damping="0.0007" stiffness="0" frictionloss="0.0002"
                    solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001"/>
             
-          <inertial pos="0.004 -0.00530 -0.024" mass="0.02139"
-                    diaginertia="3.2227600e-06 2.6024500e-06 3.0302500e-06"/>
+          <inertial pos="0.004 -0.00530 -0.024" mass="0.01938"
+                    diaginertia="2.9199200e-06 2.3579000e-06 2.7455000e-06"/>
           <geom type="mesh" mesh="v6_right_hip_roll_clevis" pos="0.01300 -0.00530 -0.03620" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="box" pos="0.01840 -0.00375 -0.03620" size="0.0112 0.0152 0.0058" rgba="0.08 0.09 0.11 1" contype="0" conaffinity="0" group="2"/>
           
         <body name="right_thigh_rotor" pos="0.01300 -0.00530 -0.03620">
@@ -386,8 +385,8 @@
                    damping="0.0007" stiffness="0" frictionloss="0.0002"
                    solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001"/>
             
-          <inertial pos="-0.00880 0 -0.01077" mass="0.02253"
-                    diaginertia="4.3558000e-06 3.3419500e-06 2.8312700e-06"/>
+          <inertial pos="-0.00880 0 -0.01077" mass="0.02143"
+                    diaginertia="4.1431333e-06 3.1787833e-06 2.6930367e-06"/>
           <geom type="mesh" mesh="v6_right_thigh_mech" pos="-0.01150 0.00000 -0.01407" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_right_thigh_pivot_trim" pos="-0.01150 0.00000 -0.01407" rgba="0.460 0.480 0.520 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_right_knee_brass_bushing" pos="-0.01150 0.00000 -0.01407" rgba="0.720 0.560 0.300 1.000" contype="0" conaffinity="0" group="2"/> <geom type="box" pos="-0.01958 0.00155 -0.02397" euler="0 0.68505 0" size="0.0058 0.0152 0.0112" rgba="0.08 0.09 0.11 1" contype="0" conaffinity="0" group="2"/>
           <geom name="right_thigh_col" type="capsule" fromto="0 0 0 -0.01955 0 -0.02393" size="0.0085"
                 rgba="0 0 0 0" contype="5" conaffinity="2050" group="1"/>
@@ -402,8 +401,8 @@
                    damping="0.0007" stiffness="0" frictionloss="0.0002"
                    solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001"/>
             
-          <inertial pos="0.00880 0 -0.01077" mass="0.02213"
-                    diaginertia="4.2784667e-06 3.2826167e-06 2.7810033e-06"/>
+          <inertial pos="0.00880 0 -0.01077" mass="0.02096"
+                    diaginertia="4.0522667e-06 3.1090667e-06 2.6339733e-06"/>
           <geom type="mesh" mesh="v6_right_shin_mech" pos="0.01150 0.00000 -0.01407" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_right_shin_screws_trim" pos="0.01150 0.00000 -0.01407" rgba="0.460 0.480 0.520 1.000" contype="0" conaffinity="0" group="2"/> <geom type="box" pos="0.01958 0.00155 -0.02397" euler="0 -0.68505 0" size="0.0058 0.0152 0.0112" rgba="0.08 0.09 0.11 1" contype="0" conaffinity="0" group="2"/>
           <geom name="right_shin_col" type="capsule" fromto="0 0 0 0.01955 0 -0.02393" size="0.0085"
                 rgba="0 0 0 0" contype="5" conaffinity="2050" group="1"/>
@@ -419,7 +418,7 @@
                    solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001"/>
             
           <inertial pos="0.00500 0 -0.01650"
-                    mass="0.01520" diaginertia="2.1533333e-06 6.5309333e-06 8.0357333e-06"/>
+                    mass="0.01087" diaginertia="1.5399167e-06 4.6704767e-06 5.7466067e-06"/>
           <geom type="mesh" mesh="v6_right_ankle_clevis" pos="-0.00500 0.00000 -0.02050" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_right_foot_screw_trim" pos="-0.00500 0.00000 -0.02050" rgba="0.460 0.480 0.520 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_right_foot_oval_tpu" pos="-0.00500 0.00000 -0.02050" rgba="0.170 0.190 0.220 1.000" contype="0" conaffinity="0" group="2"/>
           
             <geom name="right_foot_col" type="box"
