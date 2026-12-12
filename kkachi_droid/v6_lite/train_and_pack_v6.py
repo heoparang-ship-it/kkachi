@@ -53,6 +53,8 @@ from deploy_v6_pca9685 import (
     tilt_deg_from_quat,
 )
 from hardware.servo_model import ServoCurveActuator, load_servo_profile
+from safety_v61 import PosePairLimiterV62
+from standup_v62 import side_fall_direction, side_roll_targets
 
 OBS_DIM = OBS_DIM_DEFAULT  # 144 (4 * 34 + 8)
 ACT_DIM = ACT_DIM_DEFAULT  # 14 (CH 0..13)
@@ -156,10 +158,13 @@ class V6OpenLoopSim:
             [self.model.jnt_range[mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_JOINT, j), 1] for j in ACTUATED_JOINTS],
             dtype=np.float64,
         )
+        # v6.2: the same pose-pair rules the robot's daemon applies (wing vs head, wing vs splayed thigh)
+        self.pose_limiter = PosePairLimiterV62()
 
     def reset_standing(self, q_init: np.ndarray | None = None) -> None:
         mujoco.mj_resetData(self.model, self.data)
         self.servo.reset()
+        self.pose_limiter.reset()
         q0 = HOME_V6 if q_init is None else q_init
         self.data.qpos[self.qadr] = q0
         self.data.qpos[self.bl_qadr] = 0.0
@@ -255,6 +260,7 @@ class V6OpenLoopSim:
         mujoco.mj_step(self.model, self.data)
 
     def step_control_50hz(self, q_target: np.ndarray, current_scale: float | np.ndarray = 1.0) -> None:
+        q_target = self.pose_limiter(q_target)
         for _ in range(20):
             self.step_1khz(q_target, current_scale=current_scale)
 
@@ -640,6 +646,14 @@ def collect_skill_dataset(
             mujoco.mj_forward(sim.model, sim.data)
             for _ in range(120):
                 mujoco.mj_step(sim.model, sim.data)
+            sim.pose_limiter.reset()
+            # v6.2: lying on a side -> first roll onto the belly with the fixed key poses (standup_v62.py)
+            pg_f, _, _ = sim.read_imu_mpu6050(rng=None)
+            side = side_fall_direction(pg_f)
+            if side is not None:
+                for q_r in side_roll_targets(side, HOME_V6, sim.lo, sim.hi):
+                    sim.step_control_50hz(q_r)
+                init_q_cmd = q_r.copy()
 
         builder = StridedObsBuilder144(home_pose=HOME_V6, act_dim=ACT_DIM)
         pg0, _, _ = sim.read_imu_mpu6050(rng=None)
@@ -775,7 +789,8 @@ def train_and_export_onnx(
 
     # On-Policy DAgger rounds eliminate autoregressive drift on IMU-only prev_q_cmd/prev_act history!
     # v6.1b: skate gets 5 rounds -- with 3 the 692 g skate policy drifted and fell at the end of the glide.
-    dagger_rounds = 4 if skill == "standup" else (5 if skill == "roller_skate_glide" else (3 if skill in ("locomotion", "soccer_kick", "wing_hug_deliver") else 2))
+    # v6.2: standup gets 6 rounds -- with 4 the folding-leg policy failed the back fall (the teacher passes all 4)
+    dagger_rounds = 6 if skill == "standup" else (5 if skill == "roller_skate_glide" else (3 if skill in ("locomotion", "soccer_kick", "wing_hug_deliver") else 2))
     dagger_eps = 12 if skill == "standup" else (6 if skill in ("locomotion", "soccer_kick", "wing_hug_deliver", "roller_skate_glide") else 4)
     dag_epochs = 480 if skill == "standup" else (260 if skill in ("soccer_kick", "roller_skate_glide") else 220)
     for _ in range(dagger_rounds):

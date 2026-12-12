@@ -382,7 +382,7 @@ class VL53L0XFullDriver:
 # hip-pitch servo vs thigh hits.) Neck pitch and head roll are additionally narrowed so that every corner combination
 # (pitch x roll x yaw +-1.2) is also clear: head-down + roll < -0.25 drives the head into the torso dome.
 # The simulator uses these as joint ranges and the daemon clips every command to them.
-# Note: the trained self-righting (standup) motion needs far more than this, so it is disabled by default.
+# v6.2 (2026-12-12): legs redesigned so self-righting fits inside these limits (plus the two pose rules below).
 # ---------------------------------------------------------------------------------------------------------------
 JOINT_NAMES_V61 = [
     "left_hip_roll", "left_hip_pitch", "left_knee", "left_ankle",
@@ -392,17 +392,17 @@ JOINT_NAMES_V61 = [
 COLLISION_SAFE_LIMITS_V61: dict[str, tuple[float, float]] = {
     "left_hip_roll": (-0.12, 0.23),    # inward: ankles/feet meet at -0.16; outward: clevis hits lower bowl at +0.27
     "right_hip_roll": (-0.23, 0.12),   # mirror of the left side (same +X joint axis on both legs)
-    "left_hip_pitch": (-0.78, 1.01),   # forward: thigh hits the hip-pitch servo body at -0.84; back: thigh hits clevis at +1.06
-    "right_hip_pitch": (-0.78, 1.01),
-    "left_knee": (-0.45, 1.12),        # shin hits thigh below -0.50
-    "right_knee": (-0.45, 1.12),
-    "left_ankle": (-1.12, 1.01),       # foot hits shin/thigh above +1.06
+    "left_hip_pitch": (-1.68, 0.53),   # v6.2 folding leg: thigh swings ~96 deg forward (servo path carved); back limit for the fold
+    "right_hip_pitch": (-1.68, 0.53),
+    "left_knee": (-1.11, 1.12),        # v6.2: shin double clevis, both servo paths carved over +-1.15
+    "right_knee": (-1.11, 1.12),
+    "left_ankle": (-1.12, 1.01),       # v6.2: ankle servo rides on the foot
     "right_ankle": (-1.12, 1.01),
     "neck_yaw": (-2.20, 2.20),         # no contact found
     "neck_pitch": (-0.40, 0.28),       # v6.1b bridge: front plate meets dome at +0.32; combined with head roll, see above
     "head_roll": (-0.30, 0.25),        # bridge rails meet the head shell / camera at +0.28; head-down + roll < -0.25 hits dome
-    "wing_left_pitch": (-0.52, 2.40),  # paddle hits lower bowl below -0.57
-    "wing_right_pitch": (-0.52, 2.40),
+    "wing_left_pitch": (-0.92, 2.40),  # v6.2: bowl relief reaches -1.05; below -0.55 only with the head clear (see limit_pose_pairs_v62)
+    "wing_right_pitch": (-0.92, 2.40),
     "tail_pitch": (-0.35, 0.19),       # bar hits lower bowl below -0.39; root arm meets the tail servo above +0.23
 }
 
@@ -415,3 +415,74 @@ def collision_safe_lo_hi():
     hi = _np.array([COLLISION_SAFE_LIMITS_V61[n][1] for n in JOINT_NAMES_V61], dtype=_np.float64)
     return lo, hi
 
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# v6.2 (folding legs, 2026-12-12): two pose rules found with the exact part-overlap check (tools_v61/pose_overlap.py).
+# PWM servos give no position feedback, so the rules act on the commanded targets.
+#  1) A wing raised forward below -0.55 rad reaches the side of the head unless the head is bowed (neck pitch
+#     <= -0.30) AND looks straight ahead (|yaw| <= 0.15) or far to the side (|yaw| >= 1.55). Otherwise the wing
+#     is held at -0.55. Random check of 400 head/wing poses: no contact with the -0.92 floor.
+#  2) With a wing lowered between about 0.3 and 2.25 rad its paddle lies against the outside of the thigh
+#     (0.1 mm gap), so the hip roll may not splay that leg outward.
+# Self-righting in the simulator still succeeds in all 4 fall directions at 6 V with both rules on.
+# ---------------------------------------------------------------------------------------------------------------
+WING_FREE_V62 = -0.55
+WING_FLOOR_V62 = -0.92
+HIP_ROLL_OUT_MAX_V62 = 0.23
+
+
+def _smoothstep01(x: float) -> float:
+    x = min(1.0, max(0.0, x))
+    return x * x * (3.0 - 2.0 * x)
+
+
+def wing_floor_v62(q) -> float:
+    """Lowest allowed wing target for the current neck targets (policy joint order)."""
+    yaw = abs(float(q[8]))
+    pitch = float(q[9])
+    s_p = _smoothstep01((-0.20 - pitch) / 0.10)
+    s_y = max(1.0 - _smoothstep01((yaw - 0.15) / 0.10), _smoothstep01((yaw - 1.45) / 0.10))
+    return WING_FREE_V62 + (WING_FLOOR_V62 - WING_FREE_V62) * s_p * s_y
+
+
+class PosePairLimiterV62:
+    """Both v6.2 pose rules for a 14-joint target (policy order), with a short memory.
+
+    The hip-roll splay stays blocked for `hold_ticks` (50 Hz) after a wing target leaves the 0.3..2.25 band, because the
+    real wing needs that long to swing past the thigh (in the simulator a splayed thigh otherwise pinned the wing).
+    Call `reset()` when a skill starts.
+    """
+
+    def __init__(self, hold_ticks: int = 30) -> None:
+        import collections as _c
+
+        self.hold_ticks = int(hold_ticks)
+        self._hist = [_c.deque(maxlen=self.hold_ticks), _c.deque(maxlen=self.hold_ticks)]
+
+    def reset(self) -> None:
+        for h in self._hist:
+            h.clear()
+
+    def __call__(self, q):
+        import numpy as _np
+
+        out = _np.array(q, dtype=_np.float64).copy()
+        wf = wing_floor_v62(out)
+        out[11] = max(out[11], wf)
+        out[12] = max(out[12], wf)
+        for k, (wi, hi, sgn) in enumerate(((11, 0, 1.0), (12, 4, -1.0))):
+            w = out[wi]
+            band = _smoothstep01((w - 0.30) / 0.15) * (1.0 - _smoothstep01((w - 2.10) / 0.15))
+            self._hist[k].append(band)
+            lim = HIP_ROLL_OUT_MAX_V62 * (1.0 - max(self._hist[k]))
+            if sgn > 0:
+                out[hi] = min(out[hi], lim)
+            else:
+                out[hi] = max(out[hi], -lim)
+        return out
+
+
+def limit_pose_pairs_v62(q):
+    """Memory-less version (one tick) of PosePairLimiterV62."""
+    return PosePairLimiterV62(hold_ticks=1)(q)

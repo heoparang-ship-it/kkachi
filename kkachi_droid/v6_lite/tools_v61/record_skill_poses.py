@@ -43,9 +43,18 @@ def _rec_roll(sim, sess, steps, cmd_fn, eye=None, skill_name="locomotion", **kw)
         _cur[0] = "setup"
 
 
+_orig_side = V.side_roll_targets
+
+
+def _rec_side(*a, **kw):
+    _cur[0] = "standup"  # v6.2: the side roll before the standup policy is part of self-righting
+    return _orig_side(*a, **kw)
+
+
 def main() -> None:
     T.V6OpenLoopSim.step_1khz = _rec_step
     V.run_onnx_rollout = _rec_roll
+    V.side_roll_targets = _rec_side
     V.mujoco.Renderer = lambda model, height=540, width=720: V._BlankRenderer(height, width)
     try:
         V.main()

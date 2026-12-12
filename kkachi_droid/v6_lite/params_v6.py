@@ -362,20 +362,23 @@ def build_v6_servo_specs(p: KkachiV6Params = P6) -> list[ServoRealEnvelope]:
     for side, sgn in (("left", 1.0), ("right", -1.0)):
         sy_leg = sgn * p.servo_leg_y
         ax_out = "+y" if sgn > 0 else "-y"
+        # v6.2 folding leg: the ankle servo moved from the shin onto the foot (body lies flat, pointing forward), so
+        # the shin is a light double clevis and the knee can fold ~64 deg further for self-righting.
         specs.append(_make_servo_spec(
-            f"{side}_ankle_mg92b", f"{side}_shin", f"v6_{side}_shin_mech", f"v6_{side}_ankle_clevis",
-            round(p.ankle_x + 5.4 * u_sh_x, 4), sy_leg, round(p.ankle_z + 5.4 * u_sh_z, 4),
-            12.0, 31.0, 22.8, mg92b_m, "mg92b", ax_out, "-z", tilt_y_deg=sh_tilt,
+            f"{side}_ankle_mg92b", f"{side}_foot", f"v6_{side}_ankle_clevis", f"v6_{side}_shin_mech",
+            p.ankle_x + 5.4, sy_leg, p.ankle_z,
+            22.8, 31.0, 12.0, mg92b_m, "mg92b", ax_out, "-x",
         ))
         specs.append(_make_servo_spec(
             f"{side}_knee_mg92b", f"{side}_thigh", f"v6_{side}_thigh_mech", f"v6_{side}_shin_mech",
             round(p.knee_x + 5.4 * u_th_x, 4), sy_leg, round(p.knee_z + 5.4 * u_th_z, 4),
             12.0, 31.0, 22.8, mg92b_m, "mg92b", ax_out, "-z", tilt_y_deg=th_tilt,
         ))
+        # v6.2 folding leg: hip-pitch servo body now points BACKWARD from the hip axis so the thigh can swing ~96 deg forward.
         specs.append(_make_servo_spec(
             f"{side}_hip_pitch_mg92b", f"{side}_hip_roll_link", f"v6_{side}_hip_roll_clevis", f"v6_{side}_thigh_mech",
-            p.hip_pitch_x + 5.4, sy_leg, p.hip_pitch_z,
-            22.8, 31.0, 12.0, mg92b_m, "mg92b", ax_out, "-x",
+            p.hip_pitch_x - 5.4, sy_leg, p.hip_pitch_z,
+            22.8, 31.0, 12.0, mg92b_m, "mg92b", ax_out, "+x",
         ))
         specs.append(_make_servo_spec(
             f"{side}_hip_roll_mg92b", "torso", "v6_torso_electronics_rack", f"v6_{side}_hip_roll_clevis",

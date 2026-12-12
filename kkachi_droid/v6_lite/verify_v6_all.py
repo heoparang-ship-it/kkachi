@@ -24,6 +24,7 @@ sys.path.insert(0, str(V6_DIR))
 
 from deploy_v6_pca9685 import StridedObsBuilder144, tilt_deg_from_quat, verify_and_load_app
 from eye_ai_v6 import UnstillOpticalEyeEngineV6
+from standup_v62 import side_fall_direction, side_roll_targets
 from train_and_pack_v6 import (
     ACT_DIM,
     ACTION_SCALE_V6,
@@ -358,11 +359,18 @@ def main() -> None:
         mujoco.mj_forward(sim.model, sim.data)
         for _ in range(120):
             mujoco.mj_step(sim.model, sim.data)
+        sim.pose_limiter.reset()
+        # v6.2: lying on a side -> roll onto the belly first (fixed key poses, standup_v62.py), then the policy
+        q_sr0 = HOME_V6.copy()
+        side = side_fall_direction(sim.read_imu_mpu6050(rng=None)[0])
+        if side is not None:
+            for q_sr0 in side_roll_targets(side, HOME_V6, sim.lo, sim.hi):
+                sim.step_control_50hz(q_sr0)
 
         m_sr, snap = run_onnx_rollout(
             sim, sessions["standup"], 270,
             lambda s, n, ph: make_cmd8(phase=ph, prog=s / float(n - 1)),
-            eye=eye, skill_name="standup",
+            eye=eye, skill_name="standup", init_q_cmd=q_sr0,
             capture_step=(245 if dname == "back" else -1),
             renderer=(rend if dname == "back" else None),
             cam_cfg=((0.0, 0.0, 0.120), 0.54, 140, -15, "8. 4-WAY IMU-ONLY SELF-RIGHTING (0.30 N*m ALL 4!)"),

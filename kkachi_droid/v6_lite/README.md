@@ -1,5 +1,7 @@
 # KKACHI-Droid v6.0 — Ultra-Low-Cost Plug-and-Play Physical AI Chibi Companion (~₩155k)
 
+> **v6.2 update (2026-12-12)** — read [`CHANGELOG_v6.2_KO.md`](./CHANGELOG_v6.2_KO.md) first: lighter build (~530 g), new folding legs (ankle servo on the foot), 6 V servo rail + separate 5 V Pi regulator, iris and speaker removed, self-righting in all 4 directions is back on by default.
+>
 > **v6.1 update (2026-12-11)** — read [`CHANGELOG_v6.1_KO.md`](./CHANGELOG_v6.1_KO.md) first. Real printed mass is ~357 g (robot ~690 g, not 444 g); UBEC is now the Hobbywing UBEC 5A V2 Air; MPU6050 and VL53L0X moved into the torso; exact-boolean collision audit found and fixed/limited part-on-part hits; self-righting is disabled by default; new BOM total in `BOM_v6_LOWCOST.csv`. Numbers below are the original v6.0 claims.
 
 **KKACHI-Droid v6.0 Ultra-Low-Cost Edition** preserves the exact **1:1 Master Photo 2.5-Head Chibi Design** (`105.6 mm` Matte Ink-Black Leica Rangefinder Head > `99.6 mm` Spotless Warm Oat-Cream River-Pebble Torso = `1.060×`, `245.0 mm` standing height, `444.2 g` assembled mass — ~25% lighter!) while cutting **83%** off the `₩953,000` DYNAMIXEL v5.1 edition with **100% plug-and-play tool-free connectors**, **one M2 screwdriver**, **6-Gate sub-1.0mm real-world assembly verification (`0.00 mm³` interference)**, and honest **`5.0V` IMU-only open-loop PWM Physical AI (`0.30 N·m / ±1.0°` backlash)**!

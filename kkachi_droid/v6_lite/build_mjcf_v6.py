@@ -225,7 +225,8 @@ def build_mjcf_xml(with_skates: bool = False) -> str:
         my_bit = LEFT_LEG_BIT if side == "left" else RIGHT_LEG_BIT
         other_bit = RIGHT_LEG_BIT if side == "left" else LEFT_LEG_BIT
         ct = GROUND_BIT | my_bit
-        ca = other_bit | PROP_BIT
+        # v6.2: legs also collide with the torso shell and the wings (self-righting folds the legs up against them)
+        ca = other_bit | PROP_BIT | TORSO_BIT | WING_BIT
 
         m_foot_g = max(8.0, body_mass_g[f"{side}_foot"]) + (20.0 if with_skates else 0.0)
         m_shin_g = max(14.0, body_mass_g[f"{side}_shin"])
@@ -264,7 +265,11 @@ def build_mjcf_xml(with_skates: bool = False) -> str:
                   size="{mm(P6.foot_len_x*0.48):.5f} {mm(P6.foot_width_y*0.47):.5f} {mm(5.0):.5f}"
                   rgba="0 0 0 0" contype="{ct}" conaffinity="{ca}" group="1"
                   priority="1" condim="3" friction="1.30 0.015 0.012"
-                  solref="0.016 1.0" solimp="0.85 0.95 0.0015"/>"""
+                  solref="0.016 1.0" solimp="0.85 0.95 0.0015"/>
+            <geom name="{side}_foot_col_servo" type="box"
+                  pos="{mm(5.4):.5f} {mm(-sgn*1.55):.5f} 0"
+                  size="{mm(11.6):.5f} {mm(15.7):.5f} {mm(6.2):.5f}"
+                  rgba="0 0 0 0" contype="{ct}" conaffinity="{ca}" group="1"/>"""
 
         foot_inner = f"""
           <inertial pos="{f_cx_rel:.5f} 0 {mm(-P6.ankle_z + 4.0):.5f}"

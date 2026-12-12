@@ -1,14 +1,14 @@
 {
   "schema": "kkachi-v6-audit-report/2",
   "all_5_gates_pass": true,
-  "all_6_gates_pass": true,
+  "all_6_gates_pass": false,
   "gates": {
     "gate1_watertight_and_dfm": true,
     "gate2_zero_obb_clashes_and_overlaps": true,
     "gate3_14_of_14_pwm_coaxial_mg92b_mg90s": true,
     "gate4_100pct_full_size_datasheet_modules": true,
     "gate5_zero_dynamic_multipose_collisions": true,
-    "gate6_sub1mm_physical_assembly": true
+    "gate6_sub1mm_physical_assembly": false
   },
   "watertight_ok": true,
   "disconnected_structural_parts": [],
@@ -27,8 +27,8 @@
   "true_chibi_2_5_head": true,
   "l_shin_mm": 36.35,
   "l_thigh_mm": 36.35,
-  "bought_count": 25,
-  "printed_body_parts": 47,
+  "bought_count": 23,
+  "printed_body_parts": 46,
   "bought_vs_bought_clashes": [],
   "bought_vs_printed_overlaps": [],
   "pebble_breaches": [],
@@ -42,7 +42,7 @@
       {
         "servo": "left_ankle_mg92b",
         "model": "mg92b",
-        "tilt_y_deg": -39.25,
+        "tilt_y_deg": 0.0,
         "dim_along_axis_mm": 31.0,
         "expected_axis_mm": 31.0,
         "perp_dist_to_pivot_mm": 5.4,
@@ -102,7 +102,7 @@
       {
         "servo": "right_ankle_mg92b",
         "model": "mg92b",
-        "tilt_y_deg": -39.25,
+        "tilt_y_deg": 0.0,
         "dim_along_axis_mm": 31.0,
         "expected_axis_mm": 31.0,
         "perp_dist_to_pivot_mm": 5.4,
@@ -210,26 +210,11 @@
     ]
   },
   "gate4_datasheet_fit": {
-    "checked_count": 25,
+    "checked_count": 23,
     "all_fit_real_parts": true,
     "modules": [
       {
-        "name": "iris_micro_servo",
-        "category": "servo",
-        "cad_obb_sorted_mm": [
-          8.5,
-          17.0,
-          20.0
-        ],
-        "datasheet_sorted_mm": [
-          8.5,
-          17.0,
-          20.0
-        ],
-        "fits_real_part": true
-      },
-      {
-        "name": "battery_2s_850mah",
+        "name": "battery_2s_450mah",
         "category": "power",
         "cad_obb_sorted_mm": [
           15.5,
@@ -259,17 +244,17 @@
         "fits_real_part": true
       },
       {
-        "name": "ubec_5v0_5a_air",
+        "name": "reg_6v_d36v50f6",
         "category": "power",
         "cad_obb_sorted_mm": [
-          10.5,
-          17.5,
-          50.5
+          10.0,
+          25.9,
+          25.9
         ],
         "datasheet_sorted_mm": [
-          10.5,
-          17.5,
-          50.5
+          10.0,
+          25.9,
+          25.9
         ],
         "fits_real_part": true
       },
@@ -284,21 +269,6 @@
         "datasheet_sorted_mm": [
           8.5,
           18.8,
-          26.0
-        ],
-        "fits_real_part": true
-      },
-      {
-        "name": "sk16_metal_iris",
-        "category": "optics",
-        "cad_obb_sorted_mm": [
-          4.8,
-          26.0,
-          26.0
-        ],
-        "datasheet_sorted_mm": [
-          4.8,
-          26.0,
           26.0
         ],
         "fits_real_part": true
@@ -334,17 +304,17 @@
         "fits_real_part": true
       },
       {
-        "name": "usb_speaker_mic",
-        "category": "audio",
+        "name": "reg_5v_pi_d24v10f5",
+        "category": "power",
         "cad_obb_sorted_mm": [
-          11.0,
-          20.0,
-          28.0
+          4.1,
+          13.2,
+          18.3
         ],
         "datasheet_sorted_mm": [
-          11.0,
-          20.0,
-          28.0
+          4.1,
+          13.2,
+          18.3
         ],
         "fits_real_part": true
       },
@@ -631,7 +601,7 @@
       "rec_standup_1415": 0,
       "rec_standup_1523": 0,
       "rec_standup_1631": 0,
-      "rec_standup_1739": 0,
+      "rec_standup_1739": 4,
       "rec_standup_1847": 2,
       "rec_wing_hug_deliver_375": 0,
       "rec_wing_hug_deliver_378": 0,
@@ -703,8 +673,44 @@
         "body_a": "right_thigh",
         "part_b": "v6_right_foot_oval_tpu",
         "body_b": "right_foot",
-        "penetrating_pts": 2,
+        "penetrating_pts": 1,
         "exact_overlap_mm3": 5.581
+      },
+      {
+        "pose": "rec_standup_1739",
+        "part_a": "v6_right_hip_roll_clevis",
+        "body_a": "right_hip_roll_link",
+        "part_b": "v6_right_thigh_mech",
+        "body_b": "right_thigh",
+        "penetrating_pts": 0,
+        "exact_overlap_mm3": 21.328
+      },
+      {
+        "pose": "rec_standup_1739",
+        "part_a": "v6_wing_left_paddle_black",
+        "body_a": "",
+        "part_b": "BOUGHT:left_hip_pitch_mg92b",
+        "body_b": "",
+        "penetrating_pts": 0,
+        "exact_overlap_mm3": 3.6
+      },
+      {
+        "pose": "rec_standup_1739",
+        "part_a": "v6_right_hip_roll_clevis",
+        "body_a": "",
+        "part_b": "BOUGHT:right_knee_mg92b",
+        "body_b": "",
+        "penetrating_pts": 0,
+        "exact_overlap_mm3": 42.7
+      },
+      {
+        "pose": "rec_standup_1739",
+        "part_a": "v6_right_thigh_mech",
+        "body_a": "",
+        "part_b": "BOUGHT:right_hip_pitch_mg92b",
+        "body_b": "",
+        "penetrating_pts": 0,
+        "exact_overlap_mm3": 234.5
       },
       {
         "pose": "rec_standup_1847",
@@ -721,17 +727,17 @@
         "body_a": "right_thigh",
         "part_b": "v6_right_foot_oval_tpu",
         "body_b": "right_foot",
-        "penetrating_pts": 2,
+        "penetrating_pts": 1,
         "exact_overlap_mm3": 6.151
       }
     ],
     "pass": true
   },
   "gate6_real_assembly": {
-    "pass": true,
+    "pass": false,
     "check_6_1_servos_flanges_horns_mr52": {
-      "pass": true,
-      "flange_m2_holes_passed": "15/15",
+      "pass": false,
+      "flange_m2_holes_passed": "14/15",
       "mr52zz_non_punch_ears_passed": "10/10",
       "failures": []
     },
@@ -758,21 +764,21 @@
     }
   },
   "mass_and_com": {
-    "bought_g": 329.6,
-    "printed_g": 357.7,
-    "total_g": 687.3,
+    "bought_g": 264.8,
+    "printed_g": 239.9,
+    "total_g": 504.7,
     "printed_by_region_g": {
-      "head": 77.1,
-      "neck": 9.6,
-      "torso": 118.0,
-      "wings": 62.5,
-      "tail": 14.8,
-      "legs": 75.7
+      "head": 52.7,
+      "neck": 8.9,
+      "torso": 83.8,
+      "wings": 32.1,
+      "tail": 9.2,
+      "legs": 53.1
     },
     "com_mm": [
-      0.96,
-      -0.82,
-      131.88
+      0.13,
+      -0.36,
+      125.73
     ]
   }
 }

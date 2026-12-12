@@ -58,7 +58,9 @@ if str(V6_DIR) not in sys.path:
     sys.path.insert(0, str(V6_DIR))
 
 from eye_ai_v6 import EyeTelemetry, UnstillOpticalEyeEngineV6, apply_cliff_walk_inhibit
+from standup_v62 import side_fall_direction, side_roll_targets
 from safety_v61 import (
+    PosePairLimiterV62,
     collision_safe_lo_hi,
     DEFAULT_CALIBRATION_PATH,
     EXPECTED_MOTION_KO,
@@ -1096,7 +1098,7 @@ class PCA9685HardwareRuntime:
         realtime_sleep: bool = True,
         calib: ServoCalibration | None = None,
         soft_start: bool = True,
-        allow_standup: bool = False,
+        allow_standup: bool = True,
     ) -> None:
         self.sessions, self.bundle_info = verify_and_load_app(app_path)
         self.control_hz = int(self.bundle_info["control_hz"])
@@ -1122,10 +1124,13 @@ class PCA9685HardwareRuntime:
         self.cmd_vyaw = float(cmd_vyaw)
         self.realtime_sleep = bool(realtime_sleep)
         self.soft_start_enabled = bool(soft_start)
-        # v6.1: the trained self-righting motion folds knee/hip far past the collision-free limits (parts would jam),
-        # so by default a fall just switches the servos off. --allow-standup re-enables it (still clipped, 2 tries).
+        # v6.2: the folding legs let the self-righting motion stay inside the collision-free limits, so it is on by
+        # default again (2 tries, then torque off). --no-standup switches a fall straight to torque off.
         self.allow_standup = bool(allow_standup)
         self.safe_lo, self.safe_hi = collision_safe_lo_hi()
+        # v6.2: pose-pair rules (wing vs head, wing vs splayed thigh), same code as the simulator
+        self.pose_limiter = PosePairLimiterV62()
+        self._side_roll: list[np.ndarray] = []
         self._tick_hook: Callable[[int, PCA9685HardwareRuntime], None] | None = None
         self._stop = False
         self.last_q_cmd = self.home_pose.copy()
@@ -1240,6 +1245,13 @@ class PCA9685HardwareRuntime:
                         if fall_ticks >= fall_hold_ticks:
                             self.skill = "standup"
                             step_in_skill = 0
+                            # v6.2: lying on a side -> roll onto the belly first (fixed key poses), then the policy
+                            side = side_fall_direction(proj_g)
+                            self._side_roll = (
+                                side_roll_targets(side, self.last_q_cmd, self.safe_lo, self.safe_hi) if side else []
+                            )
+                            if side:
+                                tel.skill_trace.append(f"t{tick}:side_roll_{side}")
                             fall_ticks = 0
                             upright_ticks = 0
                             standup_attempts += 1
@@ -1270,6 +1282,10 @@ class PCA9685HardwareRuntime:
                         standup_attempts += 1
                         tel.standup_attempts = max(tel.standup_attempts, standup_attempts)
                         step_in_skill = 0
+                        side = side_fall_direction(proj_g)
+                        self._side_roll = (
+                            side_roll_targets(side, self.last_q_cmd, self.safe_lo, self.safe_hi) if side else []
+                        )
 
                 if self.skill != last_recorded_skill:
                     tel.skill_trace.append(f"t{tick}:{self.skill}")
@@ -1292,6 +1308,23 @@ class PCA9685HardwareRuntime:
                     tel.privacy_shutter_locked_seen = True
                 tel.min_iris_pwm_us = min(tel.min_iris_pwm_us, eye_tel.pwm_pulse_us)
                 tel.max_iris_pwm_us = max(tel.max_iris_pwm_us, eye_tel.pwm_pulse_us)
+
+                # 3b. v6.2 side roll (open loop, no policy): play the key poses, then restart the observation history
+                if self.skill == "standup" and self._side_roll:
+                    q_roll = self._side_roll.pop(0)
+                    self.pca.write_all_joints_and_iris(self.pose_limiter(q_roll), eye_tel.pwm_pulse_us)
+                    self.last_q_cmd = q_roll
+                    prev_q_cmd = q_roll
+                    prev_act = (q_roll - self.home_pose) / self.action_scale
+                    if not self._side_roll:
+                        builder.reset(init_proj_g=proj_g, init_q_cmd=q_roll)
+                    tick += 1
+                    compute_ms_list.append((time.perf_counter() - t0) * 1000.0)
+                    if self.realtime_sleep:
+                        rem = self.dt - (time.perf_counter() - t0)
+                        if rem > 0.0:
+                            time.sleep(rem)
+                    continue
 
                 # 4. Build IMU-Only + Prev-Command 144D Observation & Run ONNX Inference
                 if self.skill == "standup":
@@ -1328,8 +1361,8 @@ class PCA9685HardwareRuntime:
                 act = self.sessions[self.skill].run(["actions"], {"obs": obs[None, :]})[0][0]
                 q_target = self.home_pose + act.astype(np.float64) * self.action_scale
 
-                # 5. Write all 14 Motion PWM Channels (CH 0..13) + SK16 Iris (CH 14) to PCA9685
-                self.pca.write_all_joints_and_iris(q_target, eye_tel.pwm_pulse_us)
+                # 5. Write all 14 Motion PWM Channels (CH 0..13) + CH 14 to PCA9685 (v6.2: through the pose-pair rules)
+                self.pca.write_all_joints_and_iris(self.pose_limiter(q_target), eye_tel.pwm_pulse_us)
                 self.last_q_cmd = q_target
                 self.led.set((tick // 25) % 2 == 0)
 
@@ -1695,9 +1728,10 @@ def run_v61_safety_checks(app_path: pathlib.Path) -> dict[str, Any]:
     out["standup_limit_ok"] = True
     out["standup_gave_up_after_ticks"] = tel5.cycles_completed
 
-    # (e2) 기본값: 일어서기 꺼짐 -> 넘어지면 바로 서보 힘 차단
+    # (e2) --no-standup: 넘어지면 바로 서보 힘 차단
     vb5b = VirtualI2CBus()
-    rt5b = PCA9685HardwareRuntime(app_path, vb5b, led=EmeraldLEDDriver(virtual=True), realtime_sleep=False)
+    rt5b = PCA9685HardwareRuntime(app_path, vb5b, led=EmeraldLEDDriver(virtual=True), realtime_sleep=False,
+                                  allow_standup=False)
 
     def _stay_down_b(tick: int, _rt: PCA9685HardwareRuntime) -> None:
         vb5b.mpu6050.set_motion_state(q_down, np.zeros(3))
@@ -1709,7 +1743,7 @@ def run_v61_safety_checks(app_path: pathlib.Path) -> dict[str, Any]:
     assert vb5b.pca9685.all_outputs_disabled and not tel5b.parked_on_exit
     out["fall_default_torque_off_ok"] = True
 
-    # (e3) 부품 충돌 각도 제한: 무릎 -1.5 rad 명령은 -0.47 rad로 잘린다
+    # (e3) 부품 충돌 각도 제한: 무릎 -1.5 rad 명령은 안전 하한(-1.11 rad)으로 잘린다
     vb5c = VirtualI2CBus()
     drv = PCA9685Driver(vb5c)
     drv.initialize()
@@ -1918,7 +1952,9 @@ def main() -> None:
     ap.add_argument("--no-poweroff", action="store_true", help="--park-and-shutdown 에서 라즈베리파이는 끄지 않음")
     ap.add_argument("--no-soft-start", action="store_true", help="(시험용) 부드러운 시작을 끔")
     ap.add_argument("--allow-standup", action="store_true",
-                    help="넘어졌을 때 일어서기 시도(기본은 끔: 현재 다리 설계로는 부품끼리 부딪혀 실물에서 위험)")
+                    help="(v6.2부터 기본값이라 생략 가능) 넘어졌을 때 일어서기 시도")
+    ap.add_argument("--no-standup", action="store_true",
+                    help="넘어졌을 때 일어서지 않고 바로 서보 힘을 끔")
     args = ap.parse_args()
 
     if args.set_trim or args.set_sign or args.set_osc:
@@ -1988,7 +2024,7 @@ def main() -> None:
             realtime_sleep=not bus.is_virtual,
             calib=cal,
             soft_start=not args.no_soft_start,
-            allow_standup=args.allow_standup,
+            allow_standup=not args.no_standup,
         )
         signal.signal(signal.SIGINT, rt.request_stop)
         signal.signal(signal.SIGTERM, rt.request_stop)

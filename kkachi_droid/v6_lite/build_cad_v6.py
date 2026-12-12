@@ -366,6 +366,28 @@ def export_bought_solids() -> None:
         os.replace(a_tmp, a_out)
 
 
+def servo_keepout(spec, origin, pad: float = 0.6):
+    """v6.2: servo body + mounting flange (+pad) as a solid, in coordinates local to `origin`."""
+    out = None
+    for bb in (spec.body, spec.flange):
+        k = Pos(bb.cx - origin[0], bb.cy - origin[1], bb.cz - origin[2]) * Rot(0, bb.tilt_y_deg, 0) * Box(
+            bb.sx + 2 * pad, bb.sy + 2 * pad, bb.sz + 2 * pad
+        )
+        out = k if out is None else (out + k)
+    return out
+
+
+def swept_about_y(shape, pivot_local, q_lo: float, q_hi: float, n: int = 33):
+    """v6.2: union of `shape` rotated about the y-axis through `pivot_local` by -q for q in [q_lo, q_hi]
+    (the path an obstacle on the PARENT link traces in the CHILD link's frame)."""
+    out = None
+    for k in range(n):
+        q = q_lo + (q_hi - q_lo) * k / (n - 1)
+        r_k = Pos(*pivot_local) * Rot(0, -math.degrees(q), 0) * Pos(-pivot_local[0], -pivot_local[1], -pivot_local[2]) * shape
+        out = r_k if out is None else (out + r_k)
+    return out
+
+
 def make_ellipsoid(rx: float, ry: float, rz: float):
     return Sphere(1.0).scale((rx, ry, rz))
 
@@ -654,6 +676,11 @@ def build_torso_and_neck_parts() -> None:
     leg_holes = (
         (Pos(0.225 - tx, 22.4, 92.5 - tz) * Box(55.55, 22.8, 33.0))
         + (Pos(0.225 - tx, -22.4, 92.5 - tz) * Box(55.55, 22.8, 33.0))
+        # v6.2 folding leg: in the deep self-righting squat the ankle servo (now lying on the foot, in front of the
+        # ankle) rises into the bowl's front underside (x 28..39, |y| 10.2..31, z <= 103.1 in the torso frame). Nothing
+        # is inside the bowl there, so the leg sockets simply reach further forward (>= 2 mm air).
+        + (Pos(34.0 - tx, 21.75, 90.75 - tz) * Box(14.0, 24.1, 29.5))  # |y| 9.7..33.8 (1.8 mm web to the battery bay)
+        + (Pos(34.0 - tx, -21.75, 90.75 - tz) * Box(14.0, 24.1, 29.5))
     )
     wing_ports = (Pos(p.wing_mount_x - tx, ry - 3.6, p.wing_mount_z - tz) * Rot(90, 0, 0) * Cylinder(21.5, 15.0)) + (
         Pos(p.wing_mount_x - tx, -ry + 3.6, p.wing_mount_z - tz) * Rot(90, 0, 0) * Cylinder(21.5, 15.0)
@@ -1099,7 +1126,7 @@ def build_wings_and_tail() -> None:
         dp_x = tx - p.wing_mount_x
         dp_y = 0.0 - wy
         dp_z = tz - p.wing_mount_z
-        for wp_rad in (0.05, 0.10, 0.25, 0.70, 1.25, 1.85, 2.25, 2.38):
+        for wp_rad in (-1.05, -0.80, -0.55, -0.30, -0.05, 0.05, 0.10, 0.25, 0.70, 1.25, 1.85, 2.25, 2.38):  # v6.2: down to -1.05 (self-righting)
             cp, sp = math.cos(-wp_rad), math.sin(-wp_rad)
             rx_r = dp_x * cp + dp_z * sp
             rz_r = -dp_x * sp + dp_z * cp
@@ -1255,7 +1282,7 @@ def build_legs_and_oval_feet() -> None:
         hr_span_x = (hr_f_loc + HORN_EAR_T * 0.5) - (hr_b_loc - IDLER_EAR_T * 0.5)  # 42.10 mm
 
         # Top clamp bridge over `hip_pitch_mg92b` connecting both `hp_pads` (`Z=[-5.8,+5.8]`) solidly into `hip_hood` (`Z=[6.2,9.0]`)!
-        hip_hood = safe_fillet(Pos(5.4, sgn * (p.servo_leg_y - p.leg_y_plane + 1.2), 7.6) * Box(33.4, 24.0, 2.8), (Pos(5.4, sgn * (p.servo_leg_y - p.leg_y_plane + 1.2), 7.6) * Box(33.4, 24.0, 2.8)).edges(), 1.0)
+        hip_hood = safe_fillet(Pos(-5.4, sgn * (p.servo_leg_y - p.leg_y_plane + 1.2), 7.6) * Box(33.4, 24.0, 2.8), (Pos(-5.4, sgn * (p.servo_leg_y - p.leg_y_plane + 1.2), 7.6) * Box(33.4, 24.0, 2.8)).edges(), 1.0)  # v6.2: servo body now behind the axis
         hp_pad_ties = (
             Pos(hp_spec.hole_a_world[0] - hp_orig[0], sgn * (p.servo_leg_y - p.leg_y_plane + 1.1), 5.0) * Box(5.6, 3.0, 6.0)
             + Pos(hp_spec.hole_b_world[0] - hp_orig[0], sgn * (p.servo_leg_y - p.leg_y_plane + 1.1), 5.0) * Box(5.6, 3.0, 6.0)
@@ -1273,6 +1300,11 @@ def build_legs_and_oval_feet() -> None:
             + (Pos(0.0, dy_hr, dz_hr) * make_mr52zz_idler_cut_x(hr_b_loc, +1.0))
         )
         roll_collar = (hip_hood + hp_pad_ties + hip_stem + hip_roll_bar + hr_ear_f + hr_ear_b + hp_pads) - hip_cuts
+        # v6.2 folding leg: the knee servo rides on the thigh; with the thigh swung back (+0.5 rad) it reached the back
+        # of this clevis. Carve its path (+0.6 mm) over the full hip-pitch range (child obstacle -> rotate by +q).
+        roll_collar = roll_collar - swept_about_y(
+            servo_keepout(SERVO_BY_NAME[f"{side}_knee_mg92b"], hp_orig), (0.0, 0.0, 0.0), -0.57, 1.72
+        )
         save_part(f"v6_{side}_hip_roll_clevis", roll_collar, hp_orig, f"{side}_hip_roll_link", "PETG_MATTE_BLACK", blk, infill_factor=0.38)
 
         # 2. Coaxial Diagonal Thigh Clevis (`P_hip_pitch` -> `P_knee`, `L_thigh = 37.90 mm`, `th_tilt = +36.42°`)
@@ -1300,7 +1332,7 @@ def build_legs_and_oval_feet() -> None:
         )
         # Front armor plate strictly IN FRONT of `knee_mg92b` (`x > +6.3`) + flange-pad tie rails + `9.0 x 4.2 mm` JR wire slot!
         pad_y_loc = sgn * (p.servo_leg_y - p.leg_y_plane + 1.1)  # exact Y center of `kn_pads`
-        th_front_up = Pos(7.8, ym, 4.6) * Box(2.4, span_y, 12.6)
+        th_front_up = Pos(7.8, ym, 4.6) * Box(2.4, 34.0, 12.6)  # v6.2: kept inside the shin plates' planes
         th_front_lo = Pos(7.8, ym, -6.5) * Box(2.4, 34.0, 15.0)
         th_bridge = Pos(2.2, ym, z_hp_loc - 12.4) * Box(13.2, span_y, 3.0)
         th_back_strap = Pos(-7.6, ym, z_kn_loc + 5.4) * Box(2.0, 34.0, 14.0)
@@ -1317,14 +1349,27 @@ def build_legs_and_oval_feet() -> None:
         # every hip_pitch between 0 and +1.0 rad (up to 13.8 mm^3, i.e. on each walking back-swing). The original
         # point-probe sweep missed it; an exact boolean sweep finds it. Carve the pad's swept path (+0.4 mm) out of
         # the thigh over 0 .. +1.05 rad.
+        # v6.2 folding leg: carve the path of the hip-pitch servo (body + flange + clevis pads, +0.6 mm) over the full
+        # hip range -1.72 .. +0.57 rad out of the thigh (thigh frame), so the thigh can swing forward ~96 deg.
         hp_pads_big, _ = make_servo_flange_pads_and_holes(hp_spec, hp_orig, pad_t=3.8, pad_w=12.4, pad_l=6.4)
         ax_loc = (hp_orig[0] - th_mid[0], hp_orig[1] - th_mid[1], hp_orig[2] - th_mid[2])
-        relief = None
-        for k in range(0, 31):
-            ang = -math.degrees(1.05 * k / 30.0)
-            r_k = Pos(*ax_loc) * Rot(0, ang, 0) * hp_pads_big
-            relief = r_k if relief is None else (relief + r_k)
-        thigh_link = thigh_link - relief
+        hp_obst = Pos(*ax_loc) * (servo_keepout(hp_spec, hp_orig) + hp_pads_big)
+        thigh_link = thigh_link - swept_about_y(hp_obst, ax_loc, -1.72, 0.57)
+        # v6.2: the shin side plates (ear planes) fold up to ~38 deg against the thigh; carve their path (+0.6 mm)
+        # over the knee range out of the thigh (thigh frame).
+        _shl = math.hypot(p.ankle_x - p.knee_x, p.ankle_z - p.knee_z)
+        _sht = math.degrees(math.atan2(p.knee_x - p.ankle_x, p.knee_z - p.ankle_z))
+        _shm = (0.5 * (p.knee_x + p.ankle_x), yp, 0.5 * (p.knee_z + p.ankle_z))
+        def _plate(t):
+            return (
+                (Pos(0.0, 0.0, -_shl * 0.5) * Rot(90, 0, 0) * Cylinder(6.6, t + 1.2))
+                + (Pos(0.0, 0.0, -_shl * 0.25) * Box(13.2, t + 1.2, _shl * 0.5))
+            )
+        shin_plate_obst = Pos(_shm[0] - th_mid[0], 0.0, _shm[2] - th_mid[2]) * Rot(0, _sht, 0) * (
+            Pos(0.0, ey_horn, 0.0) * _plate(HORN_EAR_T) + Pos(0.0, ey_idler, 0.0) * _plate(IDLER_EAR_T)
+        )
+        k_loc = (p.knee_x - th_mid[0], 0.0, p.knee_z - th_mid[2])
+        thigh_link = thigh_link - swept_about_y(shin_plate_obst, k_loc, 1.15, -1.15)
         save_part(f"v6_{side}_thigh_mech", thigh_link, th_mid, f"{side}_thigh", "PETG_MATTE_BLACK", blk, infill_factor=0.33)
 
         screws_th_local = (
@@ -1348,66 +1393,74 @@ def build_legs_and_oval_feet() -> None:
         sh_mid = (0.5 * (p.knee_x + p.ankle_x), yp, 0.5 * (p.knee_z + p.ankle_z))
 
         ak_spec = SERVO_BY_NAME[f"{side}_ankle_mg92b"]
-        ak_pads, ak_holes = make_servo_flange_pads_and_holes(ak_spec, sh_mid, pad_t=3.0, pad_w=11.6, pad_l=5.6)
 
         z_kn_s = sh_len * 0.5
         z_ak_s = -sh_len * 0.5
-        sh_ear_h = safe_fillet(Box(12.0, HORN_EAR_T, 22.0), Box(12.0, HORN_EAR_T, 22.0).edges(), 1.5)
-        sh_ear_i = safe_fillet(Box(12.0, IDLER_EAR_T, 22.0), Box(12.0, IDLER_EAR_T, 22.0).edges(), 1.5)
-        sh_up_ears = (
-            Pos(0.0, ey_horn, z_kn_s - 6.8) * sh_ear_h
-            + Pos(0.0, ey_idler, z_kn_s - 6.8) * sh_ear_i
-            - (Pos(0.0, 0.0, z_kn_s) * make_servo_horn_ear_cut_y(ey_horn))
-            - (Pos(0.0, 0.0, z_kn_s) * make_mr52zz_idler_cut_y(ey_idler, sgn))
+        # v6.2 folding leg: the shin is now a light double clevis. Two side plates in the horn/idler ear planes (outside
+        # the servo bodies' y band) run knee -> ankle; the knee end grabs the knee servo (on the thigh), the ankle end
+        # grabs the ankle servo (now on the foot). One cross tie at mid-shin is the only part inside the servo band;
+        # the swept paths of both servos (+0.6 mm) over their full ranges are carved out as a guarantee.
+        def _side_plate(t):
+            return (
+                (Pos(0.0, 0.0, z_kn_s) * Rot(90, 0, 0) * Cylinder(6.0, t))
+                + (Pos(0.0, 0.0, z_ak_s) * Rot(90, 0, 0) * Cylinder(6.0, t))
+                + Box(12.0, t, sh_len)
+            )
+        sh_plates = (
+            Pos(0.0, ey_horn, 0.0) * _side_plate(HORN_EAR_T)
+            + Pos(0.0, ey_idler, 0.0) * _side_plate(IDLER_EAR_T)
         )
-        sh_front_up = Pos(7.8, ym, z_kn_s - 15.6) * Box(2.4, span_y, 7.2)
-        sh_front_lo = Pos(7.8, ym, -6.5) * Box(2.4, 34.0, 15.0)
-        sh_bridge = Pos(2.2, ym, z_kn_s - 15.6) * Box(13.2, span_y, 3.0)
-        sh_back_strap = Pos(-7.6, ym, z_ak_s + 5.4) * Box(2.0, 34.0, 14.0)
-        sh_pad_rail = (
-            Pos(7.8, pad_y_loc, z_ak_s + 5.4) * Box(2.4, 3.0, 33.4)
-            + Pos(-7.6, pad_y_loc, z_ak_s + 5.4) * Box(2.0, 3.0, 33.4)
-            + Pos(0.1, pad_y_loc, z_ak_s + 5.4 + 13.9) * Box(17.4, 3.0, 5.6)
-            + Pos(0.1, pad_y_loc, z_ak_s + 5.4 - 13.9) * Box(17.4, 3.0, 5.6)
+        # Tie sits on the shin's back half (local -x): when the knee folds, the shin's front half lies against the
+        # thigh's front plate, so a centred tie hit it (200 mm^3 at knee -1.07).
+        sh_tie = Pos(-3.7, ym, 0.0) * Box(4.4, span_y, 7.0)
+        sh_cuts = (
+            (Pos(0.0, 0.0, z_kn_s) * make_servo_horn_ear_cut_y(ey_horn))
+            + (Pos(0.0, 0.0, z_kn_s) * make_mr52zz_idler_cut_y(ey_idler, sgn))
+            + (Pos(0.0, 0.0, z_ak_s) * make_servo_horn_ear_cut_y(ey_horn))
+            + (Pos(0.0, 0.0, z_ak_s) * make_mr52zz_idler_cut_y(ey_idler, sgn))
         )
-        sh_wire = Pos(2.8, ym + sgn * 8.5, z_kn_s - 15.6) * Box(WIRE_H, WIRE_W, 12.0)  # 9.0 x 4.2 mm JR plug slot clear of pad rail!
-        shin_local = (sh_up_ears + sh_front_up + sh_front_lo + sh_bridge + sh_back_strap + sh_pad_rail) - sh_wire
-        shin_link = (Rot(0, sh_tilt, 0) * shin_local) + ak_pads - ak_holes
+        # The ankle servo wire runs past the tie through the open front half of the shin (no slot needed).
+        shin_local = sh_plates + sh_tie - sh_cuts
+        shin_link = Rot(0, sh_tilt, 0) * shin_local
+        kn_obst = servo_keepout(kn_spec, sh_mid)
+        k_piv = (p.knee_x - sh_mid[0], 0.0, p.knee_z - sh_mid[2])
+        a_piv = (p.ankle_x - sh_mid[0], 0.0, p.ankle_z - sh_mid[2])
+        ak_obst = servo_keepout(ak_spec, sh_mid)
+        shin_link = shin_link - swept_about_y(kn_obst, k_piv, -1.15, 1.15) - swept_about_y(ak_obst, a_piv, -1.15, 1.15)
         save_part(f"v6_{side}_shin_mech", shin_link, sh_mid, f"{side}_shin", "PETG_MATTE_BLACK", blk, infill_factor=0.33)
 
-        screws_sh_local = (
-            Pos(9.0, ym + 9.0, 0.0) * Rot(0, 90, 0) * (Cylinder(1.15, 0.7) - Cylinder(0.48, 1.0))
-            + Pos(9.0, ym - 9.0, 0.0) * Rot(0, 90, 0) * (Cylinder(1.15, 0.7) - Cylinder(0.48, 1.0))
-            + Pos(9.0, ym + 9.0, -7.8) * Rot(0, 90, 0) * (Cylinder(1.15, 0.7) - Cylinder(0.48, 1.0))
-            + Pos(9.0, ym - 9.0, -7.8) * Rot(0, 90, 0) * (Cylinder(1.15, 0.7) - Cylinder(0.48, 1.0))
-            + Pos(0.0, ey_horn + sgn * 1.4, z_kn_s) * Rot(90, 0, 0) * (Cylinder(2.0, 0.8) - Cylinder(0.85, 1.2))
+        screws_sh_local = (  # v6.2: horn screw heads at the knee and ankle ends
+            Pos(0.0, ey_horn + sgn * 1.4, z_kn_s) * Rot(90, 0, 0) * (Cylinder(2.0, 0.8) - Cylinder(0.85, 1.2))
+            + Pos(0.0, ey_horn + sgn * 1.4, z_ak_s) * Rot(90, 0, 0) * (Cylinder(2.0, 0.8) - Cylinder(0.85, 1.2))
         )
         save_part(f"v6_{side}_shin_screws_trim", Rot(0, sh_tilt, 0) * screws_sh_local, sh_mid, f"{side}_shin", "SATIN_SILVER_M2", silver, carve_bought=False)
 
         # 4. Coaxial Double-Supported Ankle Clevis (`+4.5mm` horn + `3.55mm` MR52ZZ) + Slim Stadium Charcoal Footpad!
         #    `bp_dish` cuts foot top down to `z = 4.50 mm`; `ank_base` sits at `z in [4.70, 6.70 mm]` -> `0.20mm` gap (`0.00mm^3` overlap!)
         f_orig = (0.0, yp, 0.0)
-        ank_ear_h = safe_fillet(Box(13.6, HORN_EAR_T, 20.5), Box(13.6, HORN_EAR_T, 20.5).edges(), 1.5)
-        ank_ear_i = safe_fillet(Box(13.6, IDLER_EAR_T, 20.5), Box(13.6, IDLER_EAR_T, 20.5).edges(), 1.5)
-        ank_base = Pos(p.ankle_x + 3.0, ym, 5.70) * safe_fillet(Box(24.0, span_y, 2.0), Box(24.0, span_y, 2.0).edges(), 1.2)
-        ank_swing_relief = Pos(p.ankle_x, sgn * y_shift, p.ankle_z) * Rot(90, 0, 0) * Cylinder(11.6, 36.2)
+        # v6.2 folding leg: the ankle servo now lies on the foot (body forward of the ankle axis). This part is its
+        # cradle: base plate screwed to the foot + two pillars up to the flange pads (2x M2 through the flange).
+        ak_pads_f, ak_holes_f = make_servo_flange_pads_and_holes(ak_spec, f_orig, pad_t=3.0, pad_w=11.6, pad_l=5.6)
+        ank_base = Pos(p.ankle_x + 6.0, ym, 5.70) * safe_fillet(Box(36.0, 30.0, 2.0), Box(36.0, 30.0, 2.0).edges(), 1.2)
+        shift_f = 2.5 * 0.5 + 0.15 + 3.0 * 0.5
+        pillars = None
+        for hw in (ak_spec.hole_a_world, ak_spec.hole_b_world):
+            pz_top = hw[2] - 5.8
+            pil = Pos(hw[0] - f_orig[0], hw[1] - sgn * shift_f - f_orig[1], 0.5 * (4.7 + pz_top)) * Box(5.6, 3.0, pz_top - 4.7 + 0.4)
+            pillars = pil if pillars is None else (pillars + pil)
+        under_body = Pos(p.ankle_x + 5.4 + 4.0, sgn * (p.servo_leg_y) - f_orig[1], 10.6) * Box(12.0, 20.0, 7.8)  # seat block under the body front
         ank_clevis = (
-            (Pos(p.ankle_x, ey_horn, 15.4) * ank_ear_h)
-            + (Pos(p.ankle_x, ey_idler, 15.4) * ank_ear_i)
-            + (ank_base - ank_swing_relief)
-            - (Pos(p.ankle_x, 0.0, p.ankle_z) * make_servo_horn_ear_cut_y(ey_horn))
-            - (Pos(p.ankle_x, 0.0, p.ankle_z) * make_mr52zz_idler_cut_y(ey_idler, sgn))
+            ank_base + pillars + ak_pads_f + under_body
+            - ak_holes_f
             - (Pos(p.ankle_x + 12.0, 9.0, 5.7) * Cylinder(M2_HOLE_R, 6.0))
             - (Pos(p.ankle_x + 12.0, -9.0, 5.7) * Cylinder(M2_HOLE_R, 6.0))
         )
-        # Ensure ankle clevis sits strictly at `z >= 4.70` so zero fillet dips into footpad!
         ank_clevis = ank_clevis & (Pos(0, 0, 44.70) * Box(120, 120, 80.0))
         save_part(f"v6_{side}_ankle_clevis", ank_clevis, f_orig, f"{side}_foot", "PETG_MATTE_BLACK", blk, infill_factor=0.40)
 
         foot_screw = (
             Pos(p.ankle_x + 18.0, 0.0, p.foot_sole_h + 0.1) * (Cylinder(1.6, 0.7) - Cylinder(0.65, 1.0))
-            + Pos(p.ankle_x, ey_horn + sgn * 1.4, p.ankle_z) * Rot(90, 0, 0) * (Cylinder(2.0, 0.8) - Cylinder(0.85, 1.2))
-        )
+        )  # v6.2: the ankle horn screw now belongs to the shin trim
         save_part(f"v6_{side}_foot_screw_trim", foot_screw, f_orig, f"{side}_foot", "SATIN_SILVER_M2", silver, carve_bought=False)
 
         with BuildPart() as bp_foot:

@@ -1,7 +1,7 @@
 """v6.1 robustness check for the trained ONNX skills (run from v6_lite/: `python tools_v61/robustness_check.py`).
 
 verify_v6_all.py runs every benchmark once with a perfect sensor and perfectly zeroed servos. Real hardware has
-neither, so this script re-runs walk / kick / skate / wing-hug N times with
+neither, so this script re-runs walk / kick / skate / wing-hug / self-righting (v6.2) N times with
   * MPU6050 noise on the tilt sensor (same noise model used in training), and
   * a random fixed zero error per servo (uniform +-ZERO_DEG, i.e. what is left after a rough hand calibration),
 and prints how many runs still pass the same pass lines as verify_v6_all.py. Results go to
@@ -21,6 +21,10 @@ V6 = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(V6))
 from deploy_v6_pca9685 import StridedObsBuilder144, tilt_deg_from_quat, verify_and_load_app  # noqa: E402
 from train_and_pack_v6 import ACT_DIM, ACTION_SCALE_V6, HOME_V6, V6OpenLoopSim, make_cmd8  # noqa: E402
+from standup_v62 import side_fall_direction, side_roll_targets  # noqa: E402
+
+FALL_QUATS = {"front": [0.7071, 0.0, 0.7071, 0.0], "back": [0.7071, 0.0, -0.7071, 0.0],
+              "right": [0.7071, 0.7071, 0.0, 0.0], "left": [0.7071, -0.7071, 0.0, 0.0]}
 
 N_RUNS = int(sys.argv[1]) if len(sys.argv) > 1 else 8
 ZERO_DEG = float(sys.argv[2]) if len(sys.argv) > 2 else 2.0
@@ -52,7 +56,7 @@ def rollout(sim, sess, steps, cmd_fn, rng, zero_err, init_q=None):
 def main() -> None:
     sessions, _ = verify_and_load_app(V6 / "bundle_v6" / "kkachi_v6.app")
     sim, sk = V6OpenLoopSim(False), V6OpenLoopSim(True)
-    res: dict[str, list] = {k: [] for k in ("walk", "kick", "skate", "wing_hug")}
+    res: dict[str, list] = {k: [] for k in ("walk", "kick", "skate", "wing_hug", "standup")}
     for i in range(N_RUNS):
         rng = np.random.default_rng(1000 + i)
         ze = np.radians(rng.uniform(-ZERO_DEG, ZERO_DEG, size=ACT_DIM))
@@ -78,6 +82,25 @@ def main() -> None:
         qh = sim.prepare_wing_hug_scroll()
         m = rollout(sim, sessions["wing_hug_deliver"], 120, lambda s, n, ph: make_cmd8(vx=(0.55 if s < 90 else 0.0), phase=ph, hug=(1.0 if s < 90 else 0.0), prog=s / float(n - 1)), rng, ze, init_q=qh)
         res["wing_hug"].append(dict(m, ok=m["held"] >= 85 and m["tilt"] < 14.0))
+
+        # v6.2 self-righting: fall direction cycles front/back/right/left over the runs
+        d = list(FALL_QUATS)[i % 4]
+        mujoco.mj_resetData(sim.model, sim.data)
+        sim.servo.reset()
+        sim.data.qpos[sim.qadr] = HOME_V6
+        sim.data.qpos[sim.root_qadr : sim.root_qadr + 3] = [0.0, 0.0, 0.058]
+        sim.data.qpos[sim.root_qadr + 3 : sim.root_qadr + 7] = FALL_QUATS[d]
+        mujoco.mj_forward(sim.model, sim.data)
+        for _ in range(120):
+            mujoco.mj_step(sim.model, sim.data)
+        sim.pose_limiter.reset()
+        q0 = HOME_V6.copy()
+        side = side_fall_direction(sim.read_imu_mpu6050(rng=rng)[0])
+        if side is not None:
+            for q0 in side_roll_targets(side, HOME_V6, sim.lo, sim.hi):
+                sim.step_control_50hz(q0 + ze)
+        m = rollout(sim, sessions["standup"], 270, lambda s, n, ph: make_cmd8(phase=ph, prog=s / float(n - 1)), rng, ze, init_q=q0)
+        res["standup"].append(dict(m, fall=d, ok=m["z"] > 115.0 and m["tilt"] < 15.0))
 
     summary = {k: f"{sum(r['ok'] for r in v)}/{len(v)}" for k, v in res.items()}
     out = {"n_runs": N_RUNS, "zero_error_deg": ZERO_DEG, "imu_noise": "MPU6050 model from training", "pass": summary,

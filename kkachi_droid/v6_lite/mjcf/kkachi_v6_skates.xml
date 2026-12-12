@@ -109,8 +109,8 @@
     <!-- KKACHI-Droid v6.0 (243.0 mm · True 1.060x 2.5-Head Chibi · Zero-Solder 8x MG92B + 6x MG90S on PCA9685 @ 5.0V) -->
     <body name="torso" pos="0.00450 0 0.16350">
       <freejoint name="root"/>
-      <inertial pos="0.0075 0 -0.004" mass="0.22870"
-                diaginertia="3.1958919e-04 3.5770586e-04 3.8211958e-04"/>
+      <inertial pos="0.0075 0 -0.004" mass="0.22781"
+                diaginertia="3.1834549e-04 3.5631382e-04 3.8063254e-04"/>
       <geom type="mesh" mesh="v6_torso_upper_dome" pos="0.00000 0.00000 0.00000" rgba="0.760 0.720 0.650 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_torso_lower_bowl" pos="0.00000 0.00000 0.00000" rgba="0.760 0.720 0.650 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_torso_battery_door" pos="0.00000 0.00000 0.00000" rgba="0.760 0.720 0.650 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_torso_electronics_rack" pos="0.00000 0.00000 0.00000" rgba="0.160 0.170 0.190 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_torso_neck_collar" pos="0.00000 0.00000 0.00000" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/>
       <geom name="torso_chest_cradle_col" type="ellipsoid" pos="0 0 0"
             size="0.06400 0.04980 0.04880"
@@ -208,7 +208,7 @@
       
         <body name="wing_left_link_rotor" pos="-0.01050 0.04425 0.00850">
           <inertial pos="0 0 0" mass="0.0004" diaginertia="1e-7 1e-7 1e-7"/>
-          <joint name="wing_left_pitch" type="hinge" axis="0 1 0" range="-0.520 2.400"
+          <joint name="wing_left_pitch" type="hinge" axis="0 1 0" range="-0.920 2.400"
                  limited="true" armature="0.00024" damping="0.00900" frictionloss="0.00220"/>
           <body name="wing_left_link" pos="0 0 0">
             <joint name="wing_left_pitch_backlash" type="hinge" axis="0 1 0"
@@ -216,8 +216,8 @@
                    damping="0.0007" stiffness="0" frictionloss="0.0002"
                    solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001"/>
             
-          <inertial pos="0.032 0.01000 0.0" mass="0.01623"
-                    diaginertia="2.2992500e-06 8.5802600e-06 6.9734900e-06"/>
+          <inertial pos="0.032 0.01000 0.0" mass="0.01605"
+                    diaginertia="2.2737500e-06 8.4851000e-06 6.8961500e-06"/>
           <geom type="mesh" mesh="v6_wing_left_hub" pos="0.00000 0.00000 0.00000" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_wing_left_paddle_black" pos="0.00000 0.00000 0.00000" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_wing_left_sapphire_band" pos="0.00000 0.00000 0.00000" rgba="0.140 0.270 0.580 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_wing_left_grip_tpu" pos="0.00000 0.00000 0.00000" rgba="0.160 0.170 0.200 1.000" contype="0" conaffinity="0" group="2"/>
           <geom name="wing_left_mid_d_col" type="capsule"
                 fromto="0.022 0.01200 -0.012 0.052 0.01000 -0.010" size="0.0048"
@@ -245,7 +245,7 @@
       
         <body name="wing_right_link_rotor" pos="-0.01050 -0.04425 0.00850">
           <inertial pos="0 0 0" mass="0.0004" diaginertia="1e-7 1e-7 1e-7"/>
-          <joint name="wing_right_pitch" type="hinge" axis="0 1 0" range="-0.520 2.400"
+          <joint name="wing_right_pitch" type="hinge" axis="0 1 0" range="-0.920 2.400"
                  limited="true" armature="0.00024" damping="0.00900" frictionloss="0.00220"/>
           <body name="wing_right_link" pos="0 0 0">
             <joint name="wing_right_pitch_backlash" type="hinge" axis="0 1 0"
@@ -253,8 +253,8 @@
                    damping="0.0007" stiffness="0" frictionloss="0.0002"
                    solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001"/>
             
-          <inertial pos="0.032 -0.01000 0.0" mass="0.01623"
-                    diaginertia="2.2992500e-06 8.5802600e-06 6.9734900e-06"/>
+          <inertial pos="0.032 -0.01000 0.0" mass="0.01605"
+                    diaginertia="2.2737500e-06 8.4851000e-06 6.8961500e-06"/>
           <geom type="mesh" mesh="v6_wing_right_hub" pos="0.00000 0.00000 0.00000" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_wing_right_paddle_black" pos="0.00000 0.00000 0.00000" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_wing_right_sapphire_band" pos="0.00000 0.00000 0.00000" rgba="0.140 0.270 0.580 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_wing_right_grip_tpu" pos="0.00000 0.00000 0.00000" rgba="0.160 0.170 0.200 1.000" contype="0" conaffinity="0" group="2"/>
           <geom name="wing_right_mid_d_col" type="capsule"
                 fromto="0.022 -0.01200 -0.012 0.052 -0.01000 -0.010" size="0.0048"
@@ -290,13 +290,13 @@
                    damping="0.0007" stiffness="0" frictionloss="0.0002"
                    solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001"/>
             
-          <inertial pos="0.004 0.00530 -0.024" mass="0.01938"
-                    diaginertia="2.9199200e-06 2.3579000e-06 2.7455000e-06"/>
+          <inertial pos="0.004 0.00530 -0.024" mass="0.01932"
+                    diaginertia="2.9108800e-06 2.3506000e-06 2.7370000e-06"/>
           <geom type="mesh" mesh="v6_left_hip_roll_clevis" pos="0.01300 0.00530 -0.03620" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="box" pos="0.01840 0.00375 -0.03620" size="0.0112 0.0152 0.0058" rgba="0.08 0.09 0.11 1" contype="0" conaffinity="0" group="2"/>
           
         <body name="left_thigh_rotor" pos="0.01300 0.00530 -0.03620">
           <inertial pos="0 0 0" mass="0.0004" diaginertia="1e-7 1e-7 1e-7"/>
-          <joint name="left_hip_pitch" type="hinge" axis="0 1 0" range="-0.780 1.010"
+          <joint name="left_hip_pitch" type="hinge" axis="0 1 0" range="-1.680 0.530"
                  limited="true" armature="0.00034" damping="0.01200" frictionloss="0.00220"/>
           <body name="left_thigh" pos="0 0 0">
             <joint name="left_hip_pitch_backlash" type="hinge" axis="0 1 0"
@@ -304,15 +304,15 @@
                    damping="0.0007" stiffness="0" frictionloss="0.0002"
                    solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001"/>
             
-          <inertial pos="-0.00880 0 -0.01077" mass="0.02143"
-                    diaginertia="4.1431333e-06 3.1787833e-06 2.6930367e-06"/>
+          <inertial pos="-0.00880 0 -0.01077" mass="0.02048"
+                    diaginertia="3.9594667e-06 3.0378667e-06 2.5736533e-06"/>
           <geom type="mesh" mesh="v6_left_thigh_mech" pos="-0.01150 0.00000 -0.01407" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_left_thigh_pivot_trim" pos="-0.01150 0.00000 -0.01407" rgba="0.460 0.480 0.520 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_left_knee_brass_bushing" pos="-0.01150 0.00000 -0.01407" rgba="0.720 0.560 0.300 1.000" contype="0" conaffinity="0" group="2"/> <geom type="box" pos="-0.01958 -0.00155 -0.02397" euler="0 0.68505 0" size="0.0058 0.0152 0.0112" rgba="0.08 0.09 0.11 1" contype="0" conaffinity="0" group="2"/>
           <geom name="left_thigh_col" type="capsule" fromto="0 0 0 -0.01955 0 -0.02393" size="0.0085"
-                rgba="0 0 0 0" contype="3" conaffinity="2052" group="1"/>
+                rgba="0 0 0 0" contype="3" conaffinity="2076" group="1"/>
           
         <body name="left_shin_rotor" pos="-0.02300 0.00000 -0.02815">
           <inertial pos="0 0 0" mass="0.0004" diaginertia="1e-7 1e-7 1e-7"/>
-          <joint name="left_knee" type="hinge" axis="0 1 0" range="-0.450 1.120"
+          <joint name="left_knee" type="hinge" axis="0 1 0" range="-1.110 1.120"
                  limited="true" armature="0.00034" damping="0.01200" frictionloss="0.00220"/>
           <body name="left_shin" pos="0 0 0">
             <joint name="left_knee_backlash" type="hinge" axis="0 1 0"
@@ -320,11 +320,11 @@
                    damping="0.0007" stiffness="0" frictionloss="0.0002"
                    solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001"/>
             
-          <inertial pos="0.00880 0 -0.01077" mass="0.02096"
-                    diaginertia="4.0522667e-06 3.1090667e-06 2.6339733e-06"/>
+          <inertial pos="0.00880 0 -0.01077" mass="0.01400"
+                    diaginertia="2.7066667e-06 2.0766667e-06 1.7593333e-06"/>
           <geom type="mesh" mesh="v6_left_shin_mech" pos="0.01150 0.00000 -0.01407" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_left_shin_screws_trim" pos="0.01150 0.00000 -0.01407" rgba="0.460 0.480 0.520 1.000" contype="0" conaffinity="0" group="2"/> <geom type="box" pos="0.01958 -0.00155 -0.02397" euler="0 -0.68505 0" size="0.0058 0.0152 0.0112" rgba="0.08 0.09 0.11 1" contype="0" conaffinity="0" group="2"/>
           <geom name="left_shin_col" type="capsule" fromto="0 0 0 0.01955 0 -0.02393" size="0.0085"
-                rgba="0 0 0 0" contype="3" conaffinity="2052" group="1"/>
+                rgba="0 0 0 0" contype="3" conaffinity="2076" group="1"/>
           
         <body name="left_foot_rotor" pos="0.02300 0.00000 -0.02815">
           <inertial pos="0 0 0" mass="0.0004" diaginertia="1e-7 1e-7 1e-7"/>
@@ -337,7 +337,7 @@
                    solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001"/>
             
           <inertial pos="0.00500 0 -0.01650"
-                    mass="0.03087" diaginertia="4.3732500e-06 1.3263810e-05 1.6319940e-05"/>
+                    mass="0.04498" diaginertia="6.3721667e-06 1.9326407e-05 2.3779427e-05"/>
           <geom type="mesh" mesh="v6_left_ankle_clevis" pos="-0.00500 0.00000 -0.02050" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_left_foot_screw_trim" pos="-0.00500 0.00000 -0.02050" rgba="0.460 0.480 0.520 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_left_foot_oval_tpu" pos="-0.00500 0.00000 -0.02050" rgba="0.170 0.190 0.220 1.000" contype="0" conaffinity="0" group="2"/>
           
           
@@ -348,14 +348,14 @@
               <inertial pos="0 0 0" mass="0.004" diaginertia="2e-7 3e-7 2e-7"/>
               <joint name="left_wheel_front" type="hinge" axis="0 1 0" damping="0.000012" frictionloss="0.00002"/>
               <geom type="capsule" size="0.01200 0.00300" euler="1.5707963 0 0"
-                    rgba="0.15 0.16 0.19 1" contype="3" conaffinity="2052"
+                    rgba="0.15 0.16 0.19 1" contype="3" conaffinity="2076"
                     condim="3" friction="1.15 0.002 0.001"/>
             </body>
             <body name="left_wheel_rear_body" pos="-0.02800 0 -0.03750">
               <inertial pos="0 0 0" mass="0.004" diaginertia="2e-7 3e-7 2e-7"/>
               <joint name="left_wheel_rear" type="hinge" axis="0 1 0" damping="0.000012" frictionloss="0.00002"/>
               <geom type="capsule" size="0.01200 0.00300" euler="1.5707963 0 0"
-                    rgba="0.15 0.16 0.19 1" contype="3" conaffinity="2052"
+                    rgba="0.15 0.16 0.19 1" contype="3" conaffinity="2076"
                     condim="3" friction="1.15 0.002 0.001"/>
             </body>
           <site name="left_foot_site" pos="0.00500 0 -0.02050" size="0.003" rgba="0 0 0 0"/>
@@ -382,13 +382,13 @@
                    damping="0.0007" stiffness="0" frictionloss="0.0002"
                    solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001"/>
             
-          <inertial pos="0.004 -0.00530 -0.024" mass="0.01938"
-                    diaginertia="2.9199200e-06 2.3579000e-06 2.7455000e-06"/>
+          <inertial pos="0.004 -0.00530 -0.024" mass="0.01932"
+                    diaginertia="2.9108800e-06 2.3506000e-06 2.7370000e-06"/>
           <geom type="mesh" mesh="v6_right_hip_roll_clevis" pos="0.01300 -0.00530 -0.03620" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="box" pos="0.01840 -0.00375 -0.03620" size="0.0112 0.0152 0.0058" rgba="0.08 0.09 0.11 1" contype="0" conaffinity="0" group="2"/>
           
         <body name="right_thigh_rotor" pos="0.01300 -0.00530 -0.03620">
           <inertial pos="0 0 0" mass="0.0004" diaginertia="1e-7 1e-7 1e-7"/>
-          <joint name="right_hip_pitch" type="hinge" axis="0 1 0" range="-0.780 1.010"
+          <joint name="right_hip_pitch" type="hinge" axis="0 1 0" range="-1.680 0.530"
                  limited="true" armature="0.00034" damping="0.01200" frictionloss="0.00220"/>
           <body name="right_thigh" pos="0 0 0">
             <joint name="right_hip_pitch_backlash" type="hinge" axis="0 1 0"
@@ -396,15 +396,15 @@
                    damping="0.0007" stiffness="0" frictionloss="0.0002"
                    solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001"/>
             
-          <inertial pos="-0.00880 0 -0.01077" mass="0.02143"
-                    diaginertia="4.1431333e-06 3.1787833e-06 2.6930367e-06"/>
+          <inertial pos="-0.00880 0 -0.01077" mass="0.02048"
+                    diaginertia="3.9594667e-06 3.0378667e-06 2.5736533e-06"/>
           <geom type="mesh" mesh="v6_right_thigh_mech" pos="-0.01150 0.00000 -0.01407" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_right_thigh_pivot_trim" pos="-0.01150 0.00000 -0.01407" rgba="0.460 0.480 0.520 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_right_knee_brass_bushing" pos="-0.01150 0.00000 -0.01407" rgba="0.720 0.560 0.300 1.000" contype="0" conaffinity="0" group="2"/> <geom type="box" pos="-0.01958 0.00155 -0.02397" euler="0 0.68505 0" size="0.0058 0.0152 0.0112" rgba="0.08 0.09 0.11 1" contype="0" conaffinity="0" group="2"/>
           <geom name="right_thigh_col" type="capsule" fromto="0 0 0 -0.01955 0 -0.02393" size="0.0085"
-                rgba="0 0 0 0" contype="5" conaffinity="2050" group="1"/>
+                rgba="0 0 0 0" contype="5" conaffinity="2074" group="1"/>
           
         <body name="right_shin_rotor" pos="-0.02300 0.00000 -0.02815">
           <inertial pos="0 0 0" mass="0.0004" diaginertia="1e-7 1e-7 1e-7"/>
-          <joint name="right_knee" type="hinge" axis="0 1 0" range="-0.450 1.120"
+          <joint name="right_knee" type="hinge" axis="0 1 0" range="-1.110 1.120"
                  limited="true" armature="0.00034" damping="0.01200" frictionloss="0.00220"/>
           <body name="right_shin" pos="0 0 0">
             <joint name="right_knee_backlash" type="hinge" axis="0 1 0"
@@ -412,11 +412,11 @@
                    damping="0.0007" stiffness="0" frictionloss="0.0002"
                    solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001"/>
             
-          <inertial pos="0.00880 0 -0.01077" mass="0.02096"
-                    diaginertia="4.0522667e-06 3.1090667e-06 2.6339733e-06"/>
+          <inertial pos="0.00880 0 -0.01077" mass="0.01400"
+                    diaginertia="2.7066667e-06 2.0766667e-06 1.7593333e-06"/>
           <geom type="mesh" mesh="v6_right_shin_mech" pos="0.01150 0.00000 -0.01407" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_right_shin_screws_trim" pos="0.01150 0.00000 -0.01407" rgba="0.460 0.480 0.520 1.000" contype="0" conaffinity="0" group="2"/> <geom type="box" pos="0.01958 0.00155 -0.02397" euler="0 -0.68505 0" size="0.0058 0.0152 0.0112" rgba="0.08 0.09 0.11 1" contype="0" conaffinity="0" group="2"/>
           <geom name="right_shin_col" type="capsule" fromto="0 0 0 0.01955 0 -0.02393" size="0.0085"
-                rgba="0 0 0 0" contype="5" conaffinity="2050" group="1"/>
+                rgba="0 0 0 0" contype="5" conaffinity="2074" group="1"/>
           
         <body name="right_foot_rotor" pos="0.02300 0.00000 -0.02815">
           <inertial pos="0 0 0" mass="0.0004" diaginertia="1e-7 1e-7 1e-7"/>
@@ -429,7 +429,7 @@
                    solreflimit="0.004 1.0" solimplimit="0.95 0.99 0.001"/>
             
           <inertial pos="0.00500 0 -0.01650"
-                    mass="0.03087" diaginertia="4.3732500e-06 1.3263810e-05 1.6319940e-05"/>
+                    mass="0.04498" diaginertia="6.3721667e-06 1.9326407e-05 2.3779427e-05"/>
           <geom type="mesh" mesh="v6_right_ankle_clevis" pos="-0.00500 0.00000 -0.02050" rgba="0.090 0.100 0.120 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_right_foot_screw_trim" pos="-0.00500 0.00000 -0.02050" rgba="0.460 0.480 0.520 1.000" contype="0" conaffinity="0" group="2"/> <geom type="mesh" mesh="v6_right_foot_oval_tpu" pos="-0.00500 0.00000 -0.02050" rgba="0.170 0.190 0.220 1.000" contype="0" conaffinity="0" group="2"/>
           
           
@@ -440,14 +440,14 @@
               <inertial pos="0 0 0" mass="0.004" diaginertia="2e-7 3e-7 2e-7"/>
               <joint name="right_wheel_front" type="hinge" axis="0 1 0" damping="0.000012" frictionloss="0.00002"/>
               <geom type="capsule" size="0.01200 0.00300" euler="1.5707963 0 0"
-                    rgba="0.15 0.16 0.19 1" contype="5" conaffinity="2050"
+                    rgba="0.15 0.16 0.19 1" contype="5" conaffinity="2074"
                     condim="3" friction="1.15 0.002 0.001"/>
             </body>
             <body name="right_wheel_rear_body" pos="-0.02800 0 -0.03750">
               <inertial pos="0 0 0" mass="0.004" diaginertia="2e-7 3e-7 2e-7"/>
               <joint name="right_wheel_rear" type="hinge" axis="0 1 0" damping="0.000012" frictionloss="0.00002"/>
               <geom type="capsule" size="0.01200 0.00300" euler="1.5707963 0 0"
-                    rgba="0.15 0.16 0.19 1" contype="5" conaffinity="2050"
+                    rgba="0.15 0.16 0.19 1" contype="5" conaffinity="2074"
                     condim="3" friction="1.15 0.002 0.001"/>
             </body>
           <site name="right_foot_site" pos="0.00500 0 -0.02050" size="0.003" rgba="0 0 0 0"/>
