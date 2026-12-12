@@ -1,0 +1,320 @@
+{
+ "n_runs": 8,
+ "zero_error_deg": 0.0,
+ "imu_noise": "MPU6050 model from training",
+ "pass": {
+  "walk": "7/8",
+  "kick": "8/8",
+  "skate": "8/8",
+  "wing_hug": "8/8",
+  "standup": "8/8"
+ },
+ "runs": {
+  "walk": [
+   {
+    "dx": 169.6,
+    "z": 139.5,
+    "tilt": 2.8,
+    "held": 0,
+    "ok": true
+   },
+   {
+    "dx": 202.7,
+    "z": 139.5,
+    "tilt": 2.7,
+    "held": 0,
+    "ok": true
+   },
+   {
+    "dx": 155.6,
+    "z": 139.8,
+    "tilt": 3.0,
+    "held": 0,
+    "ok": true
+   },
+   {
+    "dx": 153.5,
+    "z": 139.8,
+    "tilt": 3.1,
+    "held": 0,
+    "ok": true
+   },
+   {
+    "dx": 202.8,
+    "z": 140.4,
+    "tilt": 3.6,
+    "held": 0,
+    "ok": true
+   },
+   {
+    "dx": 183.3,
+    "z": 139.5,
+    "tilt": 2.5,
+    "held": 0,
+    "ok": true
+   },
+   {
+    "dx": 175.4,
+    "z": 140.1,
+    "tilt": 3.6,
+    "held": 0,
+    "ok": true
+   },
+   {
+    "dx": 102.8,
+    "z": 137.9,
+    "tilt": 0.4,
+    "held": 0,
+    "ok": false
+   }
+  ],
+  "kick": [
+   {
+    "dx": 38.6,
+    "z": 133.5,
+    "tilt": 0.0,
+    "held": 0,
+    "ball": 270.3,
+    "ok": true
+   },
+   {
+    "dx": 37.2,
+    "z": 133.5,
+    "tilt": 0.4,
+    "held": 0,
+    "ball": 269.0,
+    "ok": true
+   },
+   {
+    "dx": 36.3,
+    "z": 133.5,
+    "tilt": 0.1,
+    "held": 0,
+    "ball": 282.0,
+    "ok": true
+   },
+   {
+    "dx": 45.2,
+    "z": 133.6,
+    "tilt": 0.1,
+    "held": 0,
+    "ball": 283.2,
+    "ok": true
+   },
+   {
+    "dx": 34.4,
+    "z": 133.5,
+    "tilt": 0.5,
+    "held": 0,
+    "ball": 297.7,
+    "ok": true
+   },
+   {
+    "dx": 51.8,
+    "z": 133.5,
+    "tilt": 0.4,
+    "held": 0,
+    "ball": 243.4,
+    "ok": true
+   },
+   {
+    "dx": 47.1,
+    "z": 133.6,
+    "tilt": 0.1,
+    "held": 0,
+    "ball": 305.3,
+    "ok": true
+   },
+   {
+    "dx": 45.3,
+    "z": 133.6,
+    "tilt": 0.1,
+    "held": 0,
+    "ball": 226.8,
+    "ok": true
+   }
+  ],
+  "skate": [
+   {
+    "dx": 190.2,
+    "z": 167.5,
+    "tilt": 1.2,
+    "held": 0,
+    "ok": true
+   },
+   {
+    "dx": 206.3,
+    "z": 167.5,
+    "tilt": 1.0,
+    "held": 0,
+    "ok": true
+   },
+   {
+    "dx": 212.0,
+    "z": 167.5,
+    "tilt": 1.0,
+    "held": 0,
+    "ok": true
+   },
+   {
+    "dx": 206.5,
+    "z": 167.5,
+    "tilt": 3.2,
+    "held": 0,
+    "ok": true
+   },
+   {
+    "dx": 203.5,
+    "z": 167.5,
+    "tilt": 0.9,
+    "held": 0,
+    "ok": true
+   },
+   {
+    "dx": 182.6,
+    "z": 167.9,
+    "tilt": 2.3,
+    "held": 0,
+    "ok": true
+   },
+   {
+    "dx": 208.7,
+    "z": 167.5,
+    "tilt": 1.0,
+    "held": 0,
+    "ok": true
+   },
+   {
+    "dx": 208.6,
+    "z": 167.5,
+    "tilt": 1.0,
+    "held": 0,
+    "ok": true
+   }
+  ],
+  "wing_hug": [
+   {
+    "dx": -2.2,
+    "z": 133.6,
+    "tilt": 0.3,
+    "held": 97,
+    "ok": true
+   },
+   {
+    "dx": -6.0,
+    "z": 133.5,
+    "tilt": 0.4,
+    "held": 96,
+    "ok": true
+   },
+   {
+    "dx": 5.4,
+    "z": 133.5,
+    "tilt": 0.1,
+    "held": 96,
+    "ok": true
+   },
+   {
+    "dx": 8.4,
+    "z": 133.6,
+    "tilt": 0.0,
+    "held": 96,
+    "ok": true
+   },
+   {
+    "dx": 4.7,
+    "z": 133.5,
+    "tilt": 0.1,
+    "held": 97,
+    "ok": true
+   },
+   {
+    "dx": 2.0,
+    "z": 133.6,
+    "tilt": 0.2,
+    "held": 96,
+    "ok": true
+   },
+   {
+    "dx": 4.0,
+    "z": 133.5,
+    "tilt": 0.3,
+    "held": 96,
+    "ok": true
+   },
+   {
+    "dx": 5.5,
+    "z": 133.5,
+    "tilt": 0.0,
+    "held": 97,
+    "ok": true
+   }
+  ],
+  "standup": [
+   {
+    "dx": -185.7,
+    "z": 136.5,
+    "tilt": 4.1,
+    "held": 0,
+    "fall": "front",
+    "ok": true
+   },
+   {
+    "dx": 103.4,
+    "z": 136.3,
+    "tilt": 1.7,
+    "held": 0,
+    "fall": "back",
+    "ok": true
+   },
+   {
+    "dx": -108.7,
+    "z": 134.1,
+    "tilt": 0.8,
+    "held": 0,
+    "fall": "right",
+    "ok": true
+   },
+   {
+    "dx": -112.7,
+    "z": 133.8,
+    "tilt": 0.3,
+    "held": 0,
+    "fall": "left",
+    "ok": true
+   },
+   {
+    "dx": -180.8,
+    "z": 137.4,
+    "tilt": 1.9,
+    "held": 0,
+    "fall": "front",
+    "ok": true
+   },
+   {
+    "dx": 106.8,
+    "z": 134.9,
+    "tilt": 0.9,
+    "held": 0,
+    "fall": "back",
+    "ok": true
+   },
+   {
+    "dx": -107.4,
+    "z": 134.4,
+    "tilt": 1.0,
+    "held": 0,
+    "fall": "right",
+    "ok": true
+   },
+   {
+    "dx": -108.3,
+    "z": 133.4,
+    "tilt": 0.1,
+    "held": 0,
+    "fall": "left",
+    "ok": true
+   }
+  ]
+ }
+}

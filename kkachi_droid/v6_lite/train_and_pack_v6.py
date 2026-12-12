@@ -53,6 +53,8 @@ from deploy_v6_pca9685 import (
     tilt_deg_from_quat,
 )
 from hardware.servo_model import ServoCurveActuator, load_servo_profile
+from safety_v61 import PosePairLimiterV62
+from standup_v62 import side_fall_direction, side_roll_targets
 
 OBS_DIM = OBS_DIM_DEFAULT  # 144 (4 * 34 + 8)
 ACT_DIM = ACT_DIM_DEFAULT  # 14 (CH 0..13)
@@ -156,10 +158,13 @@ class V6OpenLoopSim:
             [self.model.jnt_range[mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_JOINT, j), 1] for j in ACTUATED_JOINTS],
             dtype=np.float64,
         )
+        # v6.2: the same pose-pair rules the robot's daemon applies (wing vs head, wing vs splayed thigh)
+        self.pose_limiter = PosePairLimiterV62()
 
     def reset_standing(self, q_init: np.ndarray | None = None) -> None:
         mujoco.mj_resetData(self.model, self.data)
         self.servo.reset()
+        self.pose_limiter.reset()
         q0 = HOME_V6 if q_init is None else q_init
         self.data.qpos[self.qadr] = q0
         self.data.qpos[self.bl_qadr] = 0.0
@@ -219,7 +224,12 @@ class V6OpenLoopSim:
         return proj_g, gyro_b, quat
 
     def read_tof_vl53l0x_m(self) -> float:
-        """Simulates single-zone `VL53L0X @0x29` forward-downward desk-cliff ToF range (meters)."""
+        """Simulates single-zone `VL53L0X @0x29` forward-downward desk-cliff ToF range (meters).
+
+        v6.1: `tof_site` now sits on the torso lower-front pocket with a torso-aligned frame, and the beam below is
+        cast 45 deg under torso forward -- the same direction as the physically 45-deg-down mounted sensor. (In v6.0
+        the site was on the head while the real sensor looked straight ahead, so sim and hardware disagreed.)
+        """
         p0 = self.data.site_xpos[self.tof_sid].copy()
         rmat = self.data.site_xmat[self.tof_sid].reshape(3, 3)
         fwd, left, up = rmat[:, 0], rmat[:, 1], rmat[:, 2]
@@ -250,6 +260,7 @@ class V6OpenLoopSim:
         mujoco.mj_step(self.model, self.data)
 
     def step_control_50hz(self, q_target: np.ndarray, current_scale: float | np.ndarray = 1.0) -> None:
+        q_target = self.pose_limiter(q_target)
         for _ in range(20):
             self.step_1khz(q_target, current_scale=current_scale)
 
@@ -354,10 +365,10 @@ def expert_imu_only_controller(
         q[3] += pfb_w; q[7] += pfb_w
         sn, cs = math.sin(phase), math.cos(phase)
         sw_l, sw_r = max(0.0, sn), max(0.0, -sn)
-        kick_boost = 1.48 if (0.14 < u < 0.36) else 1.0
+        kick_boost = 1.50 if (0.14 < u < 0.36) else 1.0  # v6.1: re-tuned for the real 692 g build
         q[0] += 0.044 * v_scale * sn; q[4] += 0.044 * v_scale * sn
         q[1] += -0.155 * vx_k * w_ramp * cs
-        q[5] += +0.155 * kick_boost * vx_k * w_ramp * cs
+        q[5] += +0.185 * kick_boost * vx_k * w_ramp * cs  # v6.1: 0.155 -> 0.185 (ball 158 -> 200~229 mm at 692 g)
         q[2] += +0.215 * v_scale * sw_l
         q[6] += +0.215 * v_scale * sw_r
         q[3] += (+0.078 * vx_k * w_ramp * cs - 0.150 * v_scale * sw_l)
@@ -372,22 +383,23 @@ def expert_imu_only_controller(
         # Wide-stance flat-wheel skate stride + deep crouch glide (5/5 push+noise upright < 1.5 deg on taller sub-1mm skates!)
         u = min(1.0, max(0.0, float(cmd8[7])))
         ramp = _smoothstep(u / 0.14)
-        w_glide = _smoothstep((u - 0.80) / 0.14)
+        w_glide = _smoothstep((u - 0.86) / 0.14)  # v6.1: push a little longer before gliding (692 g)
         w_push = ramp * (1.0 - w_glide)
         pfb_s = 0.58 * (pitch - 0.024 * w_push) + 0.085 * gy
-        rfb_s = 0.50 * roll + 0.068 * gx
+        rfb_s = 0.68 * roll + 0.068 * gx  # v6.1: stronger roll feedback (0.50 -> 0.68)
         sn, cs = math.sin(phase), math.cos(phase)
         sw_l, sw_r = max(0.0, sn), max(0.0, -sn)
-        # Splay skates slightly outward (±0.090 rad hip_roll) for rock-solid roll stability + stride drive!
-        q[0] = +0.090 * ramp + 0.015 * w_push * sn + rfb_s
-        q[4] = -0.090 * ramp + 0.015 * w_push * sn + rfb_s
-        hp_l = (-0.10 * (1.0 - w_glide) - 0.16 * w_glide) - 0.25 * w_push * cs + 0.45 * pfb_s
-        hp_r = (-0.10 * (1.0 - w_glide) - 0.16 * w_glide) + 0.25 * w_push * cs + 0.45 * pfb_s
+        # v6.1: splay ±0.140 rad (was ±0.090) and stride 0.30 (was 0.25): 0 falls / 12 noisy runs, 141~185 mm at 692 g.
+        # Splay skates slightly outward (hip_roll) for rock-solid roll stability + stride drive!
+        q[0] = +0.140 * ramp + 0.015 * w_push * sn + rfb_s
+        q[4] = -0.140 * ramp + 0.015 * w_push * sn + rfb_s
+        hp_l = (-0.10 * (1.0 - w_glide) - 0.16 * w_glide) - 0.30 * w_push * cs + 0.45 * pfb_s
+        hp_r = (-0.10 * (1.0 - w_glide) - 0.16 * w_glide) + 0.30 * w_push * cs + 0.45 * pfb_s
         kn_l = (+0.16 * (1.0 - w_glide) + 0.24 * w_glide) + 0.17 * w_push * sw_l
         kn_r = (+0.16 * (1.0 - w_glide) + 0.24 * w_glide) + 0.17 * w_push * sw_r
         q[1] = hp_l; q[2] = kn_l; q[3] = -(hp_l + kn_l) + 0.18 * pfb_s
         q[5] = hp_r; q[6] = kn_r; q[7] = -(hp_r + kn_r) + 0.18 * pfb_s
-        q[11] = HOME_V6[11] - 0.42 * ramp + 0.12 * w_glide
+        q[11] = HOME_V6[11] - 0.20 * ramp + 0.12 * w_glide  # v6.1: 0.42 -> 0.20, wider stance made the paddle touch the thigh
         q[12] = q[11]
         q[9] = 0.12 * w_glide
         q[13] = 0.20 * w_glide
@@ -634,6 +646,14 @@ def collect_skill_dataset(
             mujoco.mj_forward(sim.model, sim.data)
             for _ in range(120):
                 mujoco.mj_step(sim.model, sim.data)
+            sim.pose_limiter.reset()
+            # v6.2: lying on a side -> first roll onto the belly with the fixed key poses (standup_v62.py)
+            pg_f, _, _ = sim.read_imu_mpu6050(rng=None)
+            side = side_fall_direction(pg_f)
+            if side is not None:
+                for q_r in side_roll_targets(side, HOME_V6, sim.lo, sim.hi):
+                    sim.step_control_50hz(q_r)
+                init_q_cmd = q_r.copy()
 
         builder = StridedObsBuilder144(home_pose=HOME_V6, act_dim=ACT_DIM)
         pg0, _, _ = sim.read_imu_mpu6050(rng=None)
@@ -700,6 +720,7 @@ def collect_skill_dataset(
             # Expert supervises clean action target from true IMU attitude (teaches student to denoise MPU6050!)
             true_pg, true_gyro, _ = sim.read_imu_mpu6050(rng=None)
             q_des = expert_imu_only_controller(skill, t_s, phase, cmd8, true_pg, true_gyro)
+            q_des = np.clip(q_des, sim.lo, sim.hi)  # v6.1b: teach only reachable targets (daemon clips to the same limits)
             act_target = ((q_des - HOME_V6) / ACTION_SCALE_V6).astype(np.float32)
 
             obs_list.append(obs)
@@ -767,7 +788,9 @@ def train_and_export_onnx(
     model, mse = train_mlp_on_dataset(X, Y, epochs=base_epochs, weight_decay=wd)
 
     # On-Policy DAgger rounds eliminate autoregressive drift on IMU-only prev_q_cmd/prev_act history!
-    dagger_rounds = 4 if skill == "standup" else (3 if skill in ("locomotion", "soccer_kick", "wing_hug_deliver", "roller_skate_glide") else 2)
+    # v6.1b: skate gets 5 rounds -- with 3 the 692 g skate policy drifted and fell at the end of the glide.
+    # v6.2: standup gets 6 rounds -- with 4 the folding-leg policy failed the back fall (the teacher passes all 4)
+    dagger_rounds = 6 if skill == "standup" else (5 if skill == "roller_skate_glide" else (3 if skill in ("locomotion", "soccer_kick", "wing_hug_deliver") else 2))
     dagger_eps = 12 if skill == "standup" else (6 if skill in ("locomotion", "soccer_kick", "wing_hug_deliver", "roller_skate_glide") else 4)
     dag_epochs = 480 if skill == "standup" else (260 if skill in ("soccer_kick", "roller_skate_glide") else 220)
     for _ in range(dagger_rounds):

@@ -24,6 +24,7 @@ sys.path.insert(0, str(V6_DIR))
 
 from deploy_v6_pca9685 import StridedObsBuilder144, tilt_deg_from_quat, verify_and_load_app
 from eye_ai_v6 import UnstillOpticalEyeEngineV6
+from standup_v62 import side_fall_direction, side_roll_targets
 from train_and_pack_v6 import (
     ACT_DIM,
     ACTION_SCALE_V6,
@@ -133,6 +134,32 @@ def run_onnx_rollout(
     return metrics, snap_img
 
 
+class _BlankRenderer:
+    """v6.1 headless fallback: physics benchmarks still run when no OpenGL (EGL/OSMesa/GLFW) is available.
+    Pictures come out blank; set MUJOCO_GL=egl (GPU) or MUJOCO_GL=osmesa (CPU) to get real images."""
+
+    def __init__(self, height: int = 540, width: int = 720) -> None:
+        self.h, self.w = height, width
+
+    def update_scene(self, *a, **k) -> None:
+        pass
+
+    def render(self) -> np.ndarray:
+        return np.zeros((self.h, self.w, 3), dtype=np.uint8)
+
+    def close(self) -> None:
+        pass
+
+
+def _make_renderer(model, height: int = 540, width: int = 720):
+    try:
+        return mujoco.Renderer(model, height=height, width=width)
+    except Exception as e:  # no display / no GL context
+        print(f"[verify] OpenGL renderer unavailable ({type(e).__name__}: {e}); images will be blank. "
+              "Try MUJOCO_GL=egl or MUJOCO_GL=osmesa.")
+        return _BlankRenderer(height, width)
+
+
 def main() -> None:
     app_path = V6_DIR / "bundle_v6" / "kkachi_v6.app"
     sessions, parity = verify_and_load_app(app_path)
@@ -140,8 +167,8 @@ def main() -> None:
 
     sim = V6OpenLoopSim(skates=False)
     sim_sk = V6OpenLoopSim(skates=True)
-    rend = mujoco.Renderer(sim.model, height=540, width=720)
-    rend_sk = mujoco.Renderer(sim_sk.model, height=540, width=720)
+    rend = _make_renderer(sim.model)
+    rend_sk = _make_renderer(sim_sk.model)
 
     # Hard honesty gate on motor_config_v6.yaml curves!
     assert float(np.max(sim.profile.plateau[:8])) <= 0.30 + 1e-6, "MG92B leg torque exceeded 0.30 N*m!"
@@ -162,7 +189,7 @@ def main() -> None:
     mujoco.mj_forward(sim.model, sim.data)
     v1 = render_cam(
         rend, sim.data, (-0.01, -0.02, 0.120), 0.56, 142, -16,
-        "1. v6.0 SCROLL-HUG HERO (245mm | 444g | ~155k KRW | Head 105.6mm > Pebble 99.6mm)",
+        "1. v6.1 SCROLL-HUG HERO (245mm | ~692g | ~202k KRW | Head 105.6mm > Pebble 99.6mm)",
     )
 
     # View 2 & 3: Swept-Back Wing Hero & Front 2.5-Head Chibi Proportion
@@ -332,11 +359,18 @@ def main() -> None:
         mujoco.mj_forward(sim.model, sim.data)
         for _ in range(120):
             mujoco.mj_step(sim.model, sim.data)
+        sim.pose_limiter.reset()
+        # v6.2: lying on a side -> roll onto the belly first (fixed key poses, standup_v62.py), then the policy
+        q_sr0 = HOME_V6.copy()
+        side = side_fall_direction(sim.read_imu_mpu6050(rng=None)[0])
+        if side is not None:
+            for q_sr0 in side_roll_targets(side, HOME_V6, sim.lo, sim.hi):
+                sim.step_control_50hz(q_sr0)
 
         m_sr, snap = run_onnx_rollout(
             sim, sessions["standup"], 270,
             lambda s, n, ph: make_cmd8(phase=ph, prog=s / float(n - 1)),
-            eye=eye, skill_name="standup",
+            eye=eye, skill_name="standup", init_q_cmd=q_sr0,
             capture_step=(245 if dname == "back" else -1),
             renderer=(rend if dname == "back" else None),
             cam_cfg=((0.0, 0.0, 0.120), 0.54, 140, -15, "8. 4-WAY IMU-ONLY SELF-RIGHTING (0.30 N*m ALL 4!)"),

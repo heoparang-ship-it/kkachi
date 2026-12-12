@@ -58,6 +58,21 @@ if str(V6_DIR) not in sys.path:
     sys.path.insert(0, str(V6_DIR))
 
 from eye_ai_v6 import EyeTelemetry, UnstillOpticalEyeEngineV6, apply_cliff_walk_inhibit
+from standup_v62 import side_fall_direction, side_roll_targets
+from safety_v61 import (
+    PosePairLimiterV62,
+    collision_safe_lo_hi,
+    DEFAULT_CALIBRATION_PATH,
+    EXPECTED_MOTION_KO,
+    MIRROR_SIGN_FROM_CAD_V61,
+    PARK_DELTA_V61,
+    I2CFault,
+    RetryingI2CBus,
+    ServoCalibration,
+    VL53L0XFullDriver,
+    measure_pwm_period_us_gpio,
+    osc_hz_from_measured_period,
+)
 
 # ======================================================================================
 # 1. Hardware Constants, Exact I2C Register Maps & 15-Channel Wiring Table
@@ -192,7 +207,17 @@ DEFAULT_SERVO_NEUTRAL_RAD_V6 = np.array([
     0.00,
 ], dtype=np.float64)
 
-DEFAULT_SERVO_SIGN_V6 = np.ones(ACT_DIM_DEFAULT, dtype=np.float64)
+# v6.1: 좌우 거울 배치 서보의 상대 회전 방향(설계 축 방향에서 도출). 절대 방향은 실물에서 확인 후
+# `servo_calibration.json`에 저장한다(`--set-sign`). 런타임은 보정 파일 값을 우선한다.
+DEFAULT_SERVO_SIGN_V6 = np.asarray(MIRROR_SIGN_FROM_CAD_V61, dtype=np.float64)
+
+# v6.1 안전장치 상수
+SOFT_START_STAGGER_S = 0.12      # 채널마다 0.12 s 간격으로 하나씩 켜서 동시 기동 전류를 줄임
+SOFT_START_HOLD_S = 1.5          # 모두 켠 뒤 1.5 s 대기
+PARK_RAMP_S = 1.0                # 안전 정지 시 앉는 자세로 1 s 동안 천천히 이동
+STANDUP_MAX_ATTEMPTS = 2         # 일어서기 2회 실패하면 모든 서보 힘을 끔
+STANDUP_SETTLE_TICKS = 50        # 일어서기 동작이 끝난 뒤 1 s 동안 똑바로 서지 못하면 실패
+GYRO_BIAS_SAMPLES = 100          # 시작 시 2 s 동안 가만히 두고 자이로 영점 평균
 
 
 # ======================================================================================
@@ -696,14 +721,40 @@ class VirtualVL53L0XDevice:
         return int(self.regs[reg & 0xFF])
 
     def write_byte(self, reg: int, val: int) -> None:
-        self.regs[reg & 0xFF] = val & 0xFF
-        if reg == VL53L0X_REG_SYSRANGE_START and (val & 0x03):
-            self.regs[VL53L0X_REG_RESULT_INTERRUPT_STATUS] = 0x04
+        r = reg & 0xFF
+        if r in (0x00, 0x80, 0xFF, 0x91, 0x92, 0xB0, 0xB1, 0xB2, 0xB3, 0xB4, 0xB5) and r != VL53L0X_REG_SYSRANGE_START:
+            self.paged_writes = getattr(self, "paged_writes", 0) + 1  # page/control registers: not modelled
+            if r in (0xB0, 0xB1, 0xB2, 0xB3, 0xB4, 0xB5):
+                self.regs[r] = val & 0xFF
+            return
+        if r == VL53L0X_REG_SYSRANGE_START:
+            self.sysrange_writes = getattr(self, "sysrange_writes", 0) + 1
+            if val & 0x03:
+                self.regs[VL53L0X_REG_RESULT_INTERRUPT_STATUS] = 0x07
+            return
+        if r == VL53L0X_REG_SYSTEM_INTERRUPT_CLEAR:
+            return  # keep "sample ready" so the emulator always serves the latest range
+        self.regs[r] = val & 0xFF
+
+    def read_byte(self, reg: int) -> int:
+        r = reg & 0xFF
+        if r == 0x83:
+            return 0x01  # SPAD info ready
+        if r == 0x92:
+            return 0x08  # 8 reference SPADs, non-aperture
+        if r == 0x91:
+            return 0x3C  # stop variable
+        return int(self.regs[r])
 
     def read_block(self, reg: int, length: int) -> list[int]:
-        if reg == VL53L0X_REG_RESULT_RANGE_STATUS:
+        r = reg & 0xFF
+        if r in (VL53L0X_REG_RESULT_RANGE_STATUS, VL53L0X_REG_RESULT_RANGE_STATUS + 10):
             self.read_count += 1
-        return [int(self.regs[(reg + i) & 0xFF]) for i in range(length)]
+        if r == 0xB0 and not getattr(self, "_spad_seeded", False):
+            self._spad_seeded = True
+            for i in range(6):
+                self.regs[0xB0 + i] = 0xFF
+        return [int(self.regs[(r + i) & 0xFF]) for i in range(length)]
 
     def write_block(self, reg: int, data: list[int]) -> None:
         for i, b in enumerate(data):
@@ -765,8 +816,8 @@ class VirtualI2CBus:
 # 5. Hardware Drivers: PCA9685 @0x40, MPU6050 @0x68, VL53L0X @0x29, GPIO26 LED
 # ======================================================================================
 
-def pulse_us_to_pca9685_ticks(pulse_us: float) -> int:
-    ticks = int(round(float(pulse_us) * 4096.0 / PCA9685_PERIOD_US))
+def pulse_us_to_pca9685_ticks(pulse_us: float, period_us: float = PCA9685_PERIOD_US) -> int:
+    ticks = int(round(float(pulse_us) * 4096.0 / float(period_us)))
     return max(0, min(4095, ticks))
 
 
@@ -776,8 +827,9 @@ def rad_to_pulse_us(
     sign: float = 1.0,
     min_us: float = SERVO_MIN_US,
     max_us: float = SERVO_MAX_US,
+    trim_us: float = 0.0,
 ) -> float:
-    us = SERVO_CENTER_US + float(sign) * (float(q_rad) - float(neutral_rad)) * SERVO_US_PER_RAD
+    us = SERVO_CENTER_US + float(trim_us) + float(sign) * (float(q_rad) - float(neutral_rad)) * SERVO_US_PER_RAD
     return max(min_us, min(max_us, us))
 
 
@@ -790,9 +842,16 @@ class PCA9685Driver:
         addr: int = I2C_ADDR_PCA9685,
         neutral_rad: np.ndarray | None = None,
         servo_sign: np.ndarray | None = None,
+        calib: ServoCalibration | None = None,
     ) -> None:
         self.bus = bus
         self.addr = int(addr)
+        self.calib = calib if calib is not None else ServoCalibration()
+        self.safe_lo, self.safe_hi = collision_safe_lo_hi()
+        self.prescale = self.calib.prescale_for(PCA9685_PWM_HZ)
+        self.period_us = self.calib.actual_period_us(self.prescale)
+        if servo_sign is None:
+            servo_sign = np.asarray(self.calib.sign, dtype=np.float64)
         self.neutral_rad = (
             DEFAULT_SERVO_NEUTRAL_RAD_V6.copy()
             if neutral_rad is None
@@ -806,7 +865,11 @@ class PCA9685Driver:
         self.prescale_verified = False
         self.last_pulse_us: list[float] = [0.0] * 16
 
-    def initialize(self, prescale: int = PCA9685_PRESCALE_50HZ) -> int:
+    def initialize(self, prescale: int | None = None) -> int:
+        if prescale is None:
+            prescale = self.prescale
+        self.prescale = int(prescale)
+        self.period_us = self.calib.actual_period_us(self.prescale)
         old_mode = self.bus.read_byte_data(self.addr, PCA9685_MODE1)
         sleep_mode = (old_mode & ~PCA9685_MODE1_RESTART) | PCA9685_MODE1_SLEEP | PCA9685_MODE1_AI
         self.bus.write_byte_data(self.addr, PCA9685_MODE1, sleep_mode)
@@ -828,7 +891,7 @@ class PCA9685Driver:
             raise ValueError(f"Invalid PCA9685 channel {ch} (expected 0..15)")
         lo, hi = (IRIS_MIN_US, IRIS_MAX_US) if ch == IRIS_CHANNEL else (SERVO_MIN_US, SERVO_MAX_US)
         clamped = max(lo, min(hi, float(pulse_us)))
-        off_ticks = pulse_us_to_pca9685_ticks(clamped)
+        off_ticks = pulse_us_to_pca9685_ticks(clamped, self.period_us)
         base_reg = PCA9685_LED0_ON_L + 4 * ch
         self.bus.write_i2c_block_data(
             self.addr,
@@ -839,15 +902,23 @@ class PCA9685Driver:
         return off_ticks
 
     def write_all_joints_and_iris(self, q_rad: np.ndarray, iris_pwm_us: float) -> list[float]:
+        # v6.1: never command a joint into a measured part-on-part collision (safety_v61.COLLISION_SAFE_LIMITS_V61)
+        q_rad = np.clip(np.asarray(q_rad, dtype=np.float64), self.safe_lo, self.safe_hi)
         pulses: list[float] = []
         for ch in range(ACT_DIM_DEFAULT):
-            us = rad_to_pulse_us(float(q_rad[ch]), self.neutral_rad[ch], self.servo_sign[ch])
+            us = rad_to_pulse_us(float(q_rad[ch]), self.neutral_rad[ch], self.servo_sign[ch], trim_us=self.calib.trim_us[ch])
             self.set_channel_pulse_us(ch, us)
             pulses.append(us)
-        iris_clamped = max(IRIS_MIN_US, min(IRIS_MAX_US, float(iris_pwm_us)))
+        iris_clamped = max(IRIS_MIN_US, min(IRIS_MAX_US, float(iris_pwm_us) + self.calib.trim_us[IRIS_CHANNEL]))
         self.set_channel_pulse_us(IRIS_CHANNEL, iris_clamped)
         pulses.append(iris_clamped)
         return pulses
+
+    def write_one_joint(self, ch: int, q_rad: float) -> float:
+        q_rad = float(np.clip(q_rad, self.safe_lo[ch], self.safe_hi[ch]))
+        us = rad_to_pulse_us(float(q_rad), self.neutral_rad[ch], self.servo_sign[ch], trim_us=self.calib.trim_us[ch])
+        self.set_channel_pulse_us(ch, us)
+        return us
 
     def disable_all_outputs(self) -> None:
         self.bus.write_i2c_block_data(
@@ -867,6 +938,8 @@ class MPU6050Driver:
         self.addr = int(addr)
         self.mahony = MahonyAHRSFilter(kp=2.4, ki=0.04)
         self.who_am_i = 0
+        self.axis_map = np.eye(3, dtype=np.float64)   # chip axes -> robot torso axes (x fwd, y left, z up)
+        self.gyro_bias = np.zeros(3, dtype=np.float64)
 
     def initialize(self) -> int:
         who = self.bus.read_byte_data(self.addr, MPU6050_WHO_AM_I)
@@ -895,7 +968,25 @@ class MPU6050Driver:
             gz / MPU6050_GYRO_LSB_PER_DPS,
         ], dtype=np.float64))
         temp_c = temp_raw / 340.0 + 36.53
+        accel_g = self.axis_map @ accel_g
+        gyro_rads = self.axis_map @ gyro_rads - self.gyro_bias
         return accel_g, gyro_rads, temp_c
+
+    def calibrate_gyro_bias(self, samples: int = GYRO_BIAS_SAMPLES, dt: float = 0.02) -> dict[str, Any]:
+        """로봇을 가만히 둔 상태에서 자이로 영점(치우침)을 평균. 흔들림이 크면 보정하지 않는다."""
+        self.gyro_bias = np.zeros(3, dtype=np.float64)
+        vals = []
+        for _ in range(int(samples)):
+            _, g, _ = self.read_raw_imu()
+            vals.append(g)
+            if not self.bus.is_virtual:
+                time.sleep(dt)
+        arr = np.asarray(vals)
+        std_dps = float(np.degrees(arr.std(axis=0)).max())
+        if std_dps < 1.5:
+            self.gyro_bias = arr.mean(axis=0)
+            return {"ok": True, "bias_dps": np.degrees(self.gyro_bias).round(3).tolist(), "std_dps": round(std_dps, 3)}
+        return {"ok": False, "reason": "robot moved during gyro calibration", "std_dps": round(std_dps, 3)}
 
     def step_mahony(self, dt: float = 0.02) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
         accel_g, gyro_rads, temp_c = self.read_raw_imu()
@@ -903,29 +994,8 @@ class MPU6050Driver:
         return quat, proj_g, gyro_rads, temp_c
 
 
-class VL53L0XDriver:
-    """Real VL53L0X @0x29 single-zone I2C Time-of-Flight Desk-Cliff Sensor Driver."""
-
-    def __init__(self, bus: I2CBusInterface, addr: int = I2C_ADDR_VL53L0X) -> None:
-        self.bus = bus
-        self.addr = int(addr)
-        self.model_id = 0
-
-    def initialize(self) -> int:
-        mid = self.bus.read_byte_data(self.addr, VL53L0X_REG_IDENTIFICATION_MODEL_ID)
-        self.model_id = mid
-        if mid != VL53L0X_MODEL_ID_EXPECTED:
-            raise RuntimeError(f"VL53L0X MODEL_ID mismatch: expected 0xEE, got 0x{mid:02X}")
-        self.bus.write_byte_data(self.addr, VL53L0X_REG_SYSRANGE_START, 0x02)  # Continuous back-to-back
-        return mid
-
-    def read_distance_m(self) -> float:
-        buf = self.bus.read_i2c_block_data(self.addr, VL53L0X_REG_RESULT_RANGE_STATUS, 12)
-        range_mm = (int(buf[10]) << 8) | int(buf[11])
-        self.bus.write_byte_data(self.addr, VL53L0X_REG_SYSTEM_INTERRUPT_CLEAR, 0x01)
-        if range_mm == 0 or range_mm >= 8190:
-            return 2.0  # Out-of-range / cliff drop-off!
-        return range_mm / 1000.0
+class VL53L0XDriver(VL53L0XFullDriver):
+    """v6.1: ST 공식 전체 초기화(SPAD·튜닝·기준 보정)를 하는 VL53L0X 드라이버(`safety_v61.VL53L0XFullDriver`)."""
 
 
 class EmeraldLEDDriver:
@@ -998,10 +1068,23 @@ class RuntimeTelemetry:
     mean_compute_ms: float = 0.0
     max_compute_ms: float = 0.0
     skill_trace: list[str] = field(default_factory=list)
+    faults: list[str] = field(default_factory=list)
+    standup_attempts: int = 0
+    standup_gave_up: bool = False
+    parked_on_exit: bool = False
+    tof_read_failures: int = 0
+    i2c_retries: int = 0
+    gyro_bias: dict = field(default_factory=dict)
+    soft_start_order: list[int] = field(default_factory=list)
 
 
 class PCA9685HardwareRuntime:
-    """50 Hz IMU-Only Open-Loop PWM Runtime connecting `kkachi_v6.app` ONNX to I2C Bus 1."""
+    """50 Hz IMU-Only Open-Loop PWM Runtime connecting `kkachi_v6.app` ONNX to I2C Bus 1.
+
+    v6.1 안전장치: 보정 파일(영점·방향·시계), 채널별 시차 부드러운 시작, I2C 3회 재시도,
+    통신 실패·종료 시 앉는 자세로 천천히 정지, 일어서기 2회 실패 시 모든 서보 힘 차단,
+    거리 센서 고장 시 전진 금지(로봇은 계속 서 있음).
+    """
 
     def __init__(
         self,
@@ -1013,6 +1096,9 @@ class PCA9685HardwareRuntime:
         cmd_vx: float = 0.0,
         cmd_vyaw: float = 0.0,
         realtime_sleep: bool = True,
+        calib: ServoCalibration | None = None,
+        soft_start: bool = True,
+        allow_standup: bool = True,
     ) -> None:
         self.sessions, self.bundle_info = verify_and_load_app(app_path)
         self.control_hz = int(self.bundle_info["control_hz"])
@@ -1020,12 +1106,16 @@ class PCA9685HardwareRuntime:
         self.home_pose = np.asarray(self.bundle_info["home_pose_rad"], dtype=np.float64)
         self.action_scale = np.asarray(self.bundle_info["action_scale_rad"], dtype=np.float64)
         self.neutral_rad = np.asarray(self.bundle_info["servo_neutral_rad"], dtype=np.float64)
-        self.servo_sign = np.asarray(self.bundle_info["servo_sign"], dtype=np.float64)
+        self.calib = calib if calib is not None else ServoCalibration.load()
+        # 보정 파일의 회전 방향이 묶음(.app)에 적힌 값보다 우선한다.
+        self.servo_sign = np.asarray(self.calib.sign, dtype=np.float64)
 
-        self.bus = bus
-        self.pca = PCA9685Driver(bus, neutral_rad=self.neutral_rad, servo_sign=self.servo_sign)
-        self.imu = MPU6050Driver(bus)
-        self.tof = VL53L0XDriver(bus)
+        self.raw_bus = bus
+        self.bus = bus if isinstance(bus, RetryingI2CBus) else RetryingI2CBus(bus)
+        self.pca = PCA9685Driver(self.bus, neutral_rad=self.neutral_rad, servo_sign=self.servo_sign, calib=self.calib)
+        self.imu = MPU6050Driver(self.bus)
+        self.imu.axis_map = np.asarray(self.calib.imu_axis_map, dtype=np.float64)
+        self.tof = VL53L0XDriver(self.bus)
         self.led = led if led is not None else EmeraldLEDDriver(virtual=bus.is_virtual)
         self.eye = eye if eye is not None else UnstillOpticalEyeEngineV6()
 
@@ -1033,8 +1123,18 @@ class PCA9685HardwareRuntime:
         self.cmd_vx = float(cmd_vx)
         self.cmd_vyaw = float(cmd_vyaw)
         self.realtime_sleep = bool(realtime_sleep)
+        self.soft_start_enabled = bool(soft_start)
+        # v6.2: the folding legs let the self-righting motion stay inside the collision-free limits, so it is on by
+        # default again (2 tries, then torque off). --no-standup switches a fall straight to torque off.
+        self.allow_standup = bool(allow_standup)
+        self.safe_lo, self.safe_hi = collision_safe_lo_hi()
+        # v6.2: pose-pair rules (wing vs head, wing vs splayed thigh), same code as the simulator
+        self.pose_limiter = PosePairLimiterV62()
+        self._side_roll: list[np.ndarray] = []
         self._tick_hook: Callable[[int, PCA9685HardwareRuntime], None] | None = None
         self._stop = False
+        self.last_q_cmd = self.home_pose.copy()
+        self.soft_start_order: list[int] = []
 
     def set_tick_hook(self, fn: Callable[[int, PCA9685HardwareRuntime], None]) -> None:
         self._tick_hook = fn
@@ -1042,11 +1142,55 @@ class PCA9685HardwareRuntime:
     def request_stop(self, *_args: Any) -> None:
         self._stop = True
 
+    def _sleep(self, s: float) -> None:
+        if self.realtime_sleep and s > 0.0:
+            time.sleep(s)
+
+    def soft_start(self, q_target: np.ndarray, iris_us: float = 1500.0) -> list[int]:
+        """채널을 하나씩 0.12 s 간격으로 켜서 14개 서보가 동시에 튀지 않게 한다.
+        다리(무게를 받치는 관절)부터 켜고, 마지막에 1.5 s 기다린다."""
+        order = [3, 7, 2, 6, 1, 5, 0, 4, 13, 11, 12, 8, 9, 10]
+        for ch in order:
+            self.pca.write_one_joint(ch, float(q_target[ch]))
+            self._sleep(SOFT_START_STAGGER_S)
+        self.pca.set_channel_pulse_us(IRIS_CHANNEL, iris_us)
+        self._sleep(SOFT_START_HOLD_S)
+        self.soft_start_order = order
+        return order
+
+    def park(self, from_q: np.ndarray | None = None) -> bool:
+        """앉는 자세로 1 s 동안 천천히 이동한 뒤 0.5 s 유지. 서보 보드와 통신이 안 되면 False."""
+        q0 = self.last_q_cmd.copy() if from_q is None else np.asarray(from_q, dtype=np.float64).copy()
+        q_park = self.home_pose.copy()
+        for ch, d in PARK_DELTA_V61.items():
+            q_park[ch] = self.home_pose[ch] + d
+        n = max(1, int(round(PARK_RAMP_S * self.control_hz)))
+        try:
+            for i in range(1, n + 1):
+                a = i / n
+                q = (1.0 - a) * q0 + a * q_park
+                for ch in range(ACT_DIM_DEFAULT):
+                    self.pca.write_one_joint(ch, float(q[ch]))
+                self.last_q_cmd = q
+                self._sleep(self.dt)
+            self._sleep(0.5)
+            return True
+        except I2CFault:
+            return False
+
     def run_loop(self, max_ticks: int = 0) -> RuntimeTelemetry:
         tel = RuntimeTelemetry()
-        tel.pca9685_prescale = self.pca.initialize(PCA9685_PRESCALE_50HZ)
+        tel.pca9685_prescale = self.pca.initialize()
         tel.mpu6050_who_am_i = self.imu.initialize()
-        tel.vl53l0x_model_id = self.tof.initialize()
+        tof_ok = True
+        try:
+            tel.vl53l0x_model_id = self.tof.initialize()
+        except (I2CFault, RuntimeError, TimeoutError) as e:
+            tof_ok = False
+            tel.faults.append(f"vl53l0x_init_failed:{e}")
+            print(f"[v6.1] 거리 센서 초기화 실패 -> 앞으로 걷기 금지 상태로 동작합니다 ({e})", file=sys.stderr)
+
+        tel.gyro_bias = self.imu.calibrate_gyro_bias()
 
         builder = StridedObsBuilder144(home_pose=self.home_pose, act_dim=ACT_DIM_DEFAULT)
         _, init_pg, _, _ = self.imu.step_mahony(self.dt)
@@ -1054,13 +1198,20 @@ class PCA9685HardwareRuntime:
         prev_q_cmd = self.home_pose.copy()
         prev_act = np.zeros(ACT_DIM_DEFAULT, dtype=np.float64)
 
+        if self.soft_start_enabled:
+            tel.soft_start_order = self.soft_start(self.home_pose)
+        self.last_q_cmd = self.home_pose.copy()
+
         phase = 0.0
         step_in_skill = 0
         fall_ticks = 0
         upright_ticks = 0
+        standup_attempts = 0
+        upright_since_recovery = 0
         fall_hold_ticks = max(1, int(round(FALL_TRIGGER_HOLD_S * self.control_hz)))
         compute_ms_list: list[float] = []
         last_recorded_skill = ""
+        park_on_exit = True
 
         try:
             tick = 0
@@ -1069,23 +1220,48 @@ class PCA9685HardwareRuntime:
                 if self._tick_hook is not None:
                     self._tick_hook(tick, self)
 
-                # 1. Read real MPU6050 IMU + Mahony filter + VL53L0X ToF
+                # 1. IMU (실패 시 I2CFault -> 아래 except에서 앉는 자세로 정지)
                 _, proj_g, gyro_b, _ = self.imu.step_mahony(self.dt)
-                tof_m = self.tof.read_distance_m()
+                # 거리 센서는 실패해도 멈추지 않고 "낭떠러지"로 간주(전진 금지)
+                if tof_ok:
+                    try:
+                        tof_m = self.tof.read_distance_m()
+                    except I2CFault:
+                        tel.tof_read_failures += 1
+                        tof_m = 2.0
+                else:
+                    tof_m = 2.0
                 tilt_now = tilt_deg_from_proj_g(proj_g)
 
-                # 2. Automatic Fall-Detector (>48 deg for 250 ms -> standup -> recover <15 deg)
+                # 2. 넘어짐 감지 -> 일어서기 (최대 2회, 실패 시 서보 힘 차단)
                 if self.skill != "standup":
                     if tilt_now > FALL_TILT_TRIGGER_DEG:
                         fall_ticks += 1
+                        if fall_ticks >= fall_hold_ticks and not self.allow_standup:
+                            tel.faults.append("fallen:standup_disabled")
+                            tel.fall_recovery_triggered = True
+                            park_on_exit = False  # 넘어진 상태: 앉기 동작 없이 바로 서보 힘을 끔
+                            break
                         if fall_ticks >= fall_hold_ticks:
                             self.skill = "standup"
                             step_in_skill = 0
+                            # v6.2: lying on a side -> roll onto the belly first (fixed key poses), then the policy
+                            side = side_fall_direction(proj_g)
+                            self._side_roll = (
+                                side_roll_targets(side, self.last_q_cmd, self.safe_lo, self.safe_hi) if side else []
+                            )
+                            if side:
+                                tel.skill_trace.append(f"t{tick}:side_roll_{side}")
                             fall_ticks = 0
                             upright_ticks = 0
+                            standup_attempts += 1
+                            tel.standup_attempts = max(tel.standup_attempts, standup_attempts)
                             tel.fall_recovery_triggered = True
                     else:
                         fall_ticks = 0
+                        upright_since_recovery += 1
+                        if upright_since_recovery >= 10 * self.control_hz:
+                            standup_attempts = 0  # 10 s 동안 잘 서 있으면 시도 횟수 초기화
                 else:
                     if tilt_now < RECOVERY_UPRIGHT_DEG and step_in_skill >= 15:
                         upright_ticks += 1
@@ -1093,9 +1269,23 @@ class PCA9685HardwareRuntime:
                             self.skill = "locomotion"
                             step_in_skill = 0
                             upright_ticks = 0
+                            upright_since_recovery = 0
                             tel.standup_recovered_to_locomotion = True
                     else:
                         upright_ticks = 0
+                    if step_in_skill >= 269 + STANDUP_SETTLE_TICKS:
+                        if standup_attempts >= STANDUP_MAX_ATTEMPTS:
+                            tel.faults.append(f"standup_failed_x{standup_attempts}")
+                            tel.standup_gave_up = True
+                            park_on_exit = False  # 넘어진 상태에서는 앉기 동작 없이 바로 힘을 끔
+                            break
+                        standup_attempts += 1
+                        tel.standup_attempts = max(tel.standup_attempts, standup_attempts)
+                        step_in_skill = 0
+                        side = side_fall_direction(proj_g)
+                        self._side_roll = (
+                            side_roll_targets(side, self.last_q_cmd, self.safe_lo, self.safe_hi) if side else []
+                        )
 
                 if self.skill != last_recorded_skill:
                     tel.skill_trace.append(f"t{tick}:{self.skill}")
@@ -1118,6 +1308,23 @@ class PCA9685HardwareRuntime:
                     tel.privacy_shutter_locked_seen = True
                 tel.min_iris_pwm_us = min(tel.min_iris_pwm_us, eye_tel.pwm_pulse_us)
                 tel.max_iris_pwm_us = max(tel.max_iris_pwm_us, eye_tel.pwm_pulse_us)
+
+                # 3b. v6.2 side roll (open loop, no policy): play the key poses, then restart the observation history
+                if self.skill == "standup" and self._side_roll:
+                    q_roll = self._side_roll.pop(0)
+                    self.pca.write_all_joints_and_iris(self.pose_limiter(q_roll), eye_tel.pwm_pulse_us)
+                    self.last_q_cmd = q_roll
+                    prev_q_cmd = q_roll
+                    prev_act = (q_roll - self.home_pose) / self.action_scale
+                    if not self._side_roll:
+                        builder.reset(init_proj_g=proj_g, init_q_cmd=q_roll)
+                    tick += 1
+                    compute_ms_list.append((time.perf_counter() - t0) * 1000.0)
+                    if self.realtime_sleep:
+                        rem = self.dt - (time.perf_counter() - t0)
+                        if rem > 0.0:
+                            time.sleep(rem)
+                    continue
 
                 # 4. Build IMU-Only + Prev-Command 144D Observation & Run ONNX Inference
                 if self.skill == "standup":
@@ -1154,8 +1361,9 @@ class PCA9685HardwareRuntime:
                 act = self.sessions[self.skill].run(["actions"], {"obs": obs[None, :]})[0][0]
                 q_target = self.home_pose + act.astype(np.float64) * self.action_scale
 
-                # 5. Write all 14 Motion PWM Channels (CH 0..13) + SK16 Iris (CH 14) to PCA9685
-                self.pca.write_all_joints_and_iris(q_target, eye_tel.pwm_pulse_us)
+                # 5. Write all 14 Motion PWM Channels (CH 0..13) + CH 14 to PCA9685 (v6.2: through the pose-pair rules)
+                self.pca.write_all_joints_and_iris(self.pose_limiter(q_target), eye_tel.pwm_pulse_us)
+                self.last_q_cmd = q_target
                 self.led.set((tick // 25) % 2 == 0)
 
                 prev_q_cmd = q_target
@@ -1170,18 +1378,28 @@ class PCA9685HardwareRuntime:
                     rem = self.dt - (time.perf_counter() - t0)
                     if rem > 0.0:
                         time.sleep(rem)
+        except I2CFault as e:
+            tel.faults.append(f"i2c_fault:{e}")
+            if e.addr == I2C_ADDR_PCA9685:
+                park_on_exit = False  # 서보 보드와 통신이 안 되면 앉기 명령도 못 보냄
         finally:
-            self.pca.disable_all_outputs()
+            if park_on_exit:
+                tel.parked_on_exit = self.park()
+            try:
+                self.pca.disable_all_outputs()
+                tel.outputs_disabled_on_exit = True
+            except I2CFault as e:
+                tel.faults.append(f"disable_failed:{e}")
             self.led.set(False)
-            tel.outputs_disabled_on_exit = True
 
         tel.cycles_completed = len(compute_ms_list)
+        tel.i2c_retries = self.bus.retry_count
         if compute_ms_list:
             tel.mean_compute_ms = round(float(np.mean(compute_ms_list)), 4)
             tel.max_compute_ms = round(float(np.max(compute_ms_list)), 4)
-        if isinstance(self.bus, VirtualI2CBus):
-            tel.i2c_errors = self.bus.i2c_errors
-            tel.register_errors = self.bus.total_register_errors
+        if isinstance(self.raw_bus, VirtualI2CBus):
+            tel.i2c_errors = self.raw_bus.i2c_errors
+            tel.register_errors = self.raw_bus.total_register_errors
         return tel
 
 
@@ -1189,21 +1407,25 @@ class PCA9685HardwareRuntime:
 # 7. Beginner Zero-Solder CLI Tools (`--center-servos`, `--test-channel`, `--check-wiring`)
 # ======================================================================================
 
-def run_center_servos(bus: I2CBusInterface, hold_s: float = 0.0, quiet: bool = False) -> dict[str, Any]:
-    """Sets ALL 15 channels `CH 0..14` to `1500 us` (0 deg) BEFORE bolting any servo horns!"""
-    pca = PCA9685Driver(bus)
-    prescale = pca.initialize(PCA9685_PRESCALE_50HZ)
+def run_center_servos(bus: I2CBusInterface, hold_s: float = 0.0, quiet: bool = False,
+                      calib: ServoCalibration | None = None) -> dict[str, Any]:
+    """Sets ALL 15 channels `CH 0..14` to `1500 us` (+ saved trim) BEFORE bolting any servo horns!"""
+    pca = PCA9685Driver(bus, calib=calib)
+    prescale = pca.initialize()
     centered: dict[int, float] = {}
     for row in CHANNEL_TABLE_V6:
         ch = int(row["ch"])
-        pca.set_channel_pulse_us(ch, SERVO_CENTER_US)
-        centered[ch] = SERVO_CENTER_US
+        us = SERVO_CENTER_US + pca.calib.trim_us[ch]
+        pca.set_channel_pulse_us(ch, us)
+        centered[ch] = us
     if not quiet:
         print(f"[v6.0 --center-servos] PCA9685 @0x40 initialized (PRESCALE={prescale}, 50.0 Hz)")
         print("  ALL 15 channels (CH 0..14) locked to 1500 us (0 deg mechanical center):")
         for row in CHANNEL_TABLE_V6:
             print(f"    CH {row['ch']:2d} | {row['joint']:<18s} | {row['servo']:<18s} | 1500 us")
-        print("  -> Safe to press-fit & screw servo horns onto 3D-printed brackets now!")
+        print("  -> 이제 서보 혼을 끼우세요. 다리·목·꼬리는 '똑바로 선 자세' 위치로 끼웁니다.")
+        print("  !! 날개(CH 11, 12)는 1500 us가 시뮬레이션 기준 +1.10 rad(약 63°) 위치입니다.")
+        print("     날개를 몸통 옆에 붙인 자세(+2.25 rad)에서 66° 앞쪽으로 돌린 위치로 혼을 끼우세요.")
     if hold_s > 0.0 and not bus.is_virtual:
         try:
             time.sleep(hold_s)
@@ -1212,23 +1434,33 @@ def run_center_servos(bus: I2CBusInterface, hold_s: float = 0.0, quiet: bool = F
     return {"ok": True, "prescale": prescale, "channels_centered": len(centered), "pulse_us": SERVO_CENTER_US}
 
 
-def run_test_channel(bus: I2CBusInterface, ch: int, quiet: bool = False) -> dict[str, Any]:
-    """Gently wiggles a single PCA9685 channel ±15 deg so a beginner verifies wiring!"""
+def run_test_channel(bus: I2CBusInterface, ch: int, quiet: bool = False,
+                     calib: ServoCalibration | None = None) -> dict[str, Any]:
+    """v6.1: 한 채널을 '+15°' 한쪽 방향으로만 1.5 s 움직였다가 돌아온다. 화면에 나온 기대 동작과
+    반대로 움직이면 `--set-sign CH -1` 로 방향을 뒤집어 저장한다(좌우 거울 서보 확인용)."""
     if not (0 <= ch <= 14):
         raise ValueError(f"--test-channel must be 0..14, got {ch}")
     row = CHANNEL_TABLE_V6[ch]
-    pca = PCA9685Driver(bus)
-    prescale = pca.initialize(PCA9685_PRESCALE_50HZ)
-    delta_us = round(math.radians(15.0) * SERVO_US_PER_RAD, 1)  # ±166.7 us for ±15 deg
-    seq = [SERVO_CENTER_US, SERVO_CENTER_US + delta_us, SERVO_CENTER_US - delta_us, SERVO_CENTER_US]
-    if not quiet:
-        print(f"[v6.0 --test-channel {ch}] Joint={row['joint']} | Servo={row['servo']} | Group={row['group']}")
-    for us in seq:
-        pca.set_channel_pulse_us(ch, us)
-        if not quiet:
-            print(f"    CH {ch:2d} -> {us:.1f} us")
+    pca = PCA9685Driver(bus, calib=calib)
+    prescale = pca.initialize()
+    if ch == IRIS_CHANNEL:
+        seq = [IRIS_CENTER_US, IRIS_CENTER_US + 300.0, IRIS_CENTER_US]
+        for us in seq:
+            pca.set_channel_pulse_us(ch, us + pca.calib.trim_us[ch])
+            if not bus.is_virtual:
+                time.sleep(1.5)
+    else:
+        q0 = DEFAULT_SERVO_NEUTRAL_RAD_V6[ch]
+        seq = [pca.write_one_joint(ch, q0), pca.write_one_joint(ch, q0 + math.radians(15.0))]
         if not bus.is_virtual:
-            time.sleep(0.35)
+            time.sleep(1.5)
+        seq.append(pca.write_one_joint(ch, q0))
+    expected = EXPECTED_MOTION_KO.get(ch, "")
+    if not quiet:
+        print(f"[v6.1 --test-channel {ch}] Joint={row['joint']} | Servo={row['servo']} | sign={pca.calib.sign[ch] if ch < 14 else 1:+.0f}")
+        print(f"    펄스 순서: {[round(x, 1) for x in seq]} us")
+        print(f"    기대 동작: {expected}")
+        print(f"    반대로 움직였다면: python3 deploy_v6_pca9685.py --set-sign {ch} {-int(pca.calib.sign[ch]) if ch < 14 else -1}")
     return {
         "ok": True,
         "channel": ch,
@@ -1236,6 +1468,7 @@ def run_test_channel(bus: I2CBusInterface, ch: int, quiet: bool = False) -> dict
         "servo": row["servo"],
         "prescale": prescale,
         "wiggle_sequence_us": seq,
+        "expected_motion": expected,
     }
 
 
@@ -1258,7 +1491,7 @@ def run_check_wiring(
 
     if found_pca:
         pca = PCA9685Driver(bus)
-        prescale = pca.initialize(PCA9685_PRESCALE_50HZ)
+        prescale = pca.initialize()
         for us in (900, 1500, 2100, 1500):
             pca.set_channel_pulse_us(IRIS_CHANNEL, us)
             iris_sweep_us.append(us)
@@ -1275,16 +1508,18 @@ def run_check_wiring(
     if found_tof:
         tof = VL53L0XDriver(bus)
         model_id = tof.initialize()
+        if not bus.is_virtual:
+            time.sleep(0.1)
         tof_mm = int(round(tof.read_distance_m() * 1000.0))
 
     led_drv = led if led is not None else EmeraldLEDDriver(virtual=bus.is_virtual)
     led_drv.blink(count=3, period_s=0.10, fast=bus.is_virtual)
 
-    ok = bool(found_pca and found_mpu and found_tof and prescale == PCA9685_PRESCALE_50HZ)
+    ok = bool(found_pca and found_mpu and found_tof and prescale is not None)
     report = {
         "ok": ok,
         "i2c_devices": {
-            "PCA9685_0x40": {"detected": found_pca, "prescale": prescale, "freq_hz": 50.0 if prescale == 121 else None},
+            "PCA9685_0x40": {"detected": found_pca, "prescale": prescale, "freq_hz": 50.0 if prescale is not None else None},
             "MPU6050_0x68": {"detected": found_mpu, "who_am_i": f"0x{who_am_i:02X}" if who_am_i is not None else None, "tilt_deg": tilt_now},
             "VL53L0X_0x29": {"detected": found_tof, "model_id": f"0x{model_id:02X}" if model_id is not None else None, "range_mm": tof_mm},
         },
@@ -1352,12 +1587,17 @@ def run_self_test(app_path: pathlib.Path, quiet: bool = False) -> dict[str, Any]
 
     # 4. Verify `.app` ONNX Bundle SHA-256 + 32-frame IMU-only reference parity
     _, bundle_info = verify_and_load_app(app_path)
-    assert bundle_info["max_obs_diff"] == 0.0, f"Obs parity non-zero: {bundle_info['max_obs_diff']}"
+    # v6.1: 컴퓨터마다 부동소수점 반올림이 달라 정확히 0.0을 요구하지 않음(구동 허용치와 같은 1e-5)
+    assert bundle_info["max_obs_diff"] < 1e-5, f"Obs parity drift: {bundle_info['max_obs_diff']}"
     assert bundle_info["max_target_diff"] < 1e-5, f"Target parity drift: {bundle_info['max_target_diff']}"
     assert vbus.i2c_errors == 0 and vbus.total_register_errors == 0
 
+    # 5. v6.1 안전장치 점검
+    v61 = run_v61_safety_checks(app_path)
+
     report = {
         "self_test_ok": True,
+        "v61_safety": v61,
         "pca9685_prescale_50hz": 121,
         "center_servos_15ch_ok": True,
         "test_channel_cli_ok": True,
@@ -1377,6 +1617,190 @@ def run_self_test(app_path: pathlib.Path, quiet: bool = False) -> dict[str, Any]
     if not quiet:
         print(json.dumps(report, indent=2))
     return report
+
+
+class _FlakyBus:
+    """시험용: 지정한 주소에 대해 처음 n번의 통신을 실패시키는 가상 버스 래퍼."""
+
+    def __init__(self, inner: VirtualI2CBus, addr: int, fail_first: int) -> None:
+        self.inner = inner
+        self.addr = addr
+        self.remaining = fail_first
+        self.is_virtual = True
+
+    def _maybe_fail(self, addr: int) -> None:
+        if addr == self.addr and self.remaining != 0:
+            if self.remaining > 0:
+                self.remaining -= 1
+            raise OSError(121, "Remote I/O error (simulated)")
+
+    def probe(self, addr: int) -> bool:
+        return self.inner.probe(addr)
+
+    def read_byte_data(self, addr: int, reg: int) -> int:
+        self._maybe_fail(addr)
+        return self.inner.read_byte_data(addr, reg)
+
+    def write_byte_data(self, addr: int, reg: int, val: int) -> None:
+        self._maybe_fail(addr)
+        self.inner.write_byte_data(addr, reg, val)
+
+    def read_i2c_block_data(self, addr: int, reg: int, length: int) -> list[int]:
+        self._maybe_fail(addr)
+        return self.inner.read_i2c_block_data(addr, reg, length)
+
+    def write_i2c_block_data(self, addr: int, reg: int, data: list[int]) -> None:
+        self._maybe_fail(addr)
+        self.inner.write_i2c_block_data(addr, reg, data)
+
+    def close(self) -> None:
+        pass
+
+
+def run_v61_safety_checks(app_path: pathlib.Path) -> dict[str, Any]:
+    """감사 항목(방향·영점·시계·부드러운 시작·재시도·안전 정지·일어서기 제한·거리 센서 초기화) 자동 점검."""
+    out: dict[str, Any] = {}
+
+    # (a) 좌우 거울 방향: 같은 관절 명령에 오른쪽 앞뒤 관절 펄스가 1500을 기준으로 반대쪽에 있어야 함
+    vb = VirtualI2CBus()
+    pca = PCA9685Driver(vb, calib=ServoCalibration())
+    pca.initialize()
+    q = DEFAULT_SERVO_NEUTRAL_RAD_V6.copy()
+    q[[1, 2, 3, 5, 6, 7]] += 0.2
+    q[[11, 12]] += 0.2
+    pulses = pca.write_all_joints_and_iris(q, 1500.0)
+    for l, r in ((1, 5), (2, 6), (3, 7), (11, 12)):
+        assert (pulses[l] - 1500.0) * (pulses[r] - 1500.0) < 0.0, f"CH {l}/{r} not mirrored"
+    out["mirror_sign_ok"] = True
+
+    # (b) 영점·시계 보정이 펄스에 반영되는지
+    c = ServoCalibration()
+    c.trim_us[0] = 40.0
+    c.pca9685_osc_hz = 26_000_000.0
+    vb2 = VirtualI2CBus()
+    pca2 = PCA9685Driver(vb2, calib=c)
+    pre = pca2.initialize()
+    assert pre == c.prescale_for(50.0) == 126
+    pca2.write_one_joint(0, 0.0)
+    ticks = vb2.pca9685.regs[PCA9685_LED0_ON_L + 2] | (vb2.pca9685.regs[PCA9685_LED0_ON_L + 3] << 8)
+    actual_us = ticks * c.actual_period_us(pre) / 4096.0
+    assert abs(actual_us - 1540.0) < 6.0, f"trim/osc not applied: {actual_us}"
+    assert abs(osc_hz_from_measured_period(c.actual_period_us(pre), pre) - 26_000_000.0) < 1.0
+    out["trim_and_osc_ok"] = True
+
+    # (c) I2C 재시도: 2번 실패 후 성공
+    vb3 = VirtualI2CBus()
+    rb = RetryingI2CBus(_FlakyBus(vb3, I2C_ADDR_MPU6050, fail_first=2))
+    assert rb.read_byte_data(I2C_ADDR_MPU6050, MPU6050_WHO_AM_I) == 0x68 and rb.retry_count == 2
+    out["i2c_retry_ok"] = True
+
+    # (d) IMU 통신이 끝내 끊기면: 앉는 자세로 천천히 정지 후 출력 차단
+    vb4 = VirtualI2CBus()
+    flaky = _FlakyBus(vb4, I2C_ADDR_MPU6050, fail_first=0)
+    rt = PCA9685HardwareRuntime(app_path, flaky, led=EmeraldLEDDriver(virtual=True), realtime_sleep=False)
+
+    def _kill_imu(tick: int, _rt: PCA9685HardwareRuntime) -> None:
+        if tick == 20:
+            flaky.remaining = -1  # 영구 실패
+    rt.set_tick_hook(_kill_imu)
+    tel = rt.run_loop(max_ticks=60)
+    assert any(f.startswith("i2c_fault") for f in tel.faults), tel.faults
+    assert tel.parked_on_exit and tel.outputs_disabled_on_exit and vb4.pca9685.all_outputs_disabled
+    assert tel.soft_start_order[:2] == [3, 7]
+    out["imu_fault_park_ok"] = True
+    out["soft_start_order"] = tel.soft_start_order
+
+    # (e) 일어서기 2회 실패 시 힘 차단 (가상 IMU를 계속 넘어진 상태로 둠)
+    vb5 = VirtualI2CBus()
+    rt5 = PCA9685HardwareRuntime(app_path, vb5, led=EmeraldLEDDriver(virtual=True), realtime_sleep=False, allow_standup=True)
+    ang = math.radians(80.0)
+    q_down = np.array([math.cos(ang * 0.5), 0.0, math.sin(ang * 0.5), 0.0])
+
+    def _stay_down(tick: int, _rt: PCA9685HardwareRuntime) -> None:
+        vb5.mpu6050.set_motion_state(q_down, np.zeros(3))
+        if tick == 0:
+            _rt.imu.mahony.reset(q_down)
+    rt5.set_tick_hook(_stay_down)
+    tel5 = rt5.run_loop(max_ticks=2000)
+    assert tel5.standup_gave_up and tel5.standup_attempts == STANDUP_MAX_ATTEMPTS, (tel5.standup_attempts, tel5.faults)
+    assert vb5.pca9685.all_outputs_disabled and not tel5.parked_on_exit
+    assert tel5.cycles_completed < 2000
+    out["standup_limit_ok"] = True
+    out["standup_gave_up_after_ticks"] = tel5.cycles_completed
+
+    # (e2) --no-standup: 넘어지면 바로 서보 힘 차단
+    vb5b = VirtualI2CBus()
+    rt5b = PCA9685HardwareRuntime(app_path, vb5b, led=EmeraldLEDDriver(virtual=True), realtime_sleep=False,
+                                  allow_standup=False)
+
+    def _stay_down_b(tick: int, _rt: PCA9685HardwareRuntime) -> None:
+        vb5b.mpu6050.set_motion_state(q_down, np.zeros(3))
+        if tick == 0:
+            _rt.imu.mahony.reset(q_down)
+    rt5b.set_tick_hook(_stay_down_b)
+    tel5b = rt5b.run_loop(max_ticks=600)
+    assert "fallen:standup_disabled" in tel5b.faults and tel5b.standup_attempts == 0, tel5b.faults
+    assert vb5b.pca9685.all_outputs_disabled and not tel5b.parked_on_exit
+    out["fall_default_torque_off_ok"] = True
+
+    # (e3) 부품 충돌 각도 제한: 무릎 -1.5 rad 명령은 안전 하한(-1.11 rad)으로 잘린다
+    vb5c = VirtualI2CBus()
+    drv = PCA9685Driver(vb5c)
+    drv.initialize()
+    q_bad = np.zeros(ACT_DIM_DEFAULT)
+    q_bad[2] = -1.5
+    p_bad = drv.write_all_joints_and_iris(q_bad, 1500.0)
+    q_ok = np.zeros(ACT_DIM_DEFAULT)
+    q_ok[2] = drv.safe_lo[2]
+    p_ok = drv.write_all_joints_and_iris(q_ok, 1500.0)
+    assert abs(p_bad[2] - p_ok[2]) < 1e-9
+    out["collision_safe_clip_ok"] = True
+
+    # (f) 거리 센서 전체 초기화 절차 실행 확인
+    vb6 = VirtualI2CBus()
+    tof = VL53L0XDriver(vb6)
+    tof.initialize()
+    assert tof.init_ok and tof.spad_count == 8 and getattr(vb6.vl53l0x, "sysrange_writes", 0) >= 5
+    vb6.vl53l0x.set_range_mm(150)
+    assert abs(tof.read_distance_m() - 0.150) < 1e-6
+    out["vl53l0x_full_init_ok"] = True
+
+    # (g) 거리 센서가 없거나 고장이면 전진 금지로 동작(로봇은 멈추지 않음)
+    vb7 = VirtualI2CBus()
+    flaky7 = _FlakyBus(vb7, I2C_ADDR_VL53L0X, fail_first=-1)
+    rt7 = PCA9685HardwareRuntime(app_path, flaky7, led=EmeraldLEDDriver(virtual=True), cmd_vx=0.8, realtime_sleep=False)
+    tel7 = rt7.run_loop(max_ticks=30)
+    assert tel7.cycles_completed == 30 and tel7.cliff_brake_triggered and tel7.min_cliff_clamped_vx <= 0.0
+    out["tof_failure_inhibits_walk_ok"] = True
+
+    # (h) 보정 파일 저장/불러오기
+    with tempfile.TemporaryDirectory() as td:
+        cp = pathlib.Path(td) / "cal.json"
+        c2 = ServoCalibration()
+        c2.sign[5] = 1.0
+        c2.trim_us[3] = -25.0
+        c2.save(cp)
+        c3 = ServoCalibration.load(cp)
+        assert c3.sign[5] == 1.0 and c3.trim_us[3] == -25.0
+    out["calibration_roundtrip_ok"] = True
+    return out
+
+
+def run_park_and_shutdown(bus: I2CBusInterface, app_path: pathlib.Path, poweroff: bool = True,
+                          calib: ServoCalibration | None = None) -> dict[str, Any]:
+    """서 있는 자세 -> 앉는 자세로 천천히 내려앉힌 뒤 서보 힘을 끄고 라즈베리파이를 종료한다.
+    초록 LED가 꺼지고 10초 뒤 배터리 커넥터(XT30)를 뽑으면 메모리카드가 안전하다."""
+    rt = PCA9685HardwareRuntime(app_path, bus, led=EmeraldLEDDriver(virtual=bus.is_virtual),
+                                realtime_sleep=not bus.is_virtual, calib=calib)
+    rt.pca.initialize()
+    parked = rt.park(rt.home_pose)
+    rt.pca.disable_all_outputs()
+    rt.led.set(False)
+    res = {"parked": parked, "outputs_disabled": True, "poweroff": bool(poweroff and not bus.is_virtual)}
+    print("[v6.1] 앉기 완료, 서보 힘 끔.", "라즈베리파이 종료 중... LED가 꺼지고 10초 뒤 XT30을 뽑으세요." if res["poweroff"] else "")
+    if res["poweroff"]:
+        os.system("sudo shutdown -h now")
+    return res
 
 
 def run_loopback_test(app_path: pathlib.Path, quiet: bool = False) -> dict[str, Any]:
@@ -1402,6 +1826,7 @@ def run_loopback_test(app_path: pathlib.Path, quiet: bool = False) -> dict[str, 
         cmd_vx=0.80,
         cmd_vyaw=0.0,
         realtime_sleep=False,
+        allow_standup=True,
     )
 
     ch_pulse_min = [1e9] * 15
@@ -1450,8 +1875,10 @@ def run_loopback_test(app_path: pathlib.Path, quiet: bool = False) -> dict[str, 
 
     assert tel.cycles_completed == 120, f"Expected 120 cycles, got {tel.cycles_completed}"
     assert tel.pca9685_prescale == 121, f"Expected PRESCALE=121, got {tel.pca9685_prescale}"
+    assert tel.parked_on_exit, "v6.1: did not park before disabling outputs"
     assert tel.i2c_errors == 0 and tel.register_errors == 0, f"I2C/reg errors: {tel.i2c_errors}/{tel.register_errors}"
-    assert vbus.pca9685.channel_write_count == 120 * 15, f"Unexpected channel writes: {vbus.pca9685.channel_write_count}"
+    expected_writes = 120 * 15 + 15 + int(round(PARK_RAMP_S * 50)) * 14  # loop + soft start + park ramp
+    assert vbus.pca9685.channel_write_count == expected_writes, f"Unexpected channel writes: {vbus.pca9685.channel_write_count} != {expected_writes}"
     assert all_motion_in_range and iris_in_range, "PWM pulse out of physical servo bounds!"
     assert tel.fall_recovery_triggered, "MPU6050 >48 deg fall detector did not trigger standup!"
     assert tel.standup_recovered_to_locomotion, "Did not recover from standup back to locomotion!"
@@ -1513,7 +1940,36 @@ def main() -> None:
     ap.add_argument("--vyaw", type=float, default=0.0)
     ap.add_argument("--max-ticks", type=int, default=0)
     ap.add_argument("--privacy-lock", action="store_true")
+    # v6.1 보정·안전 명령
+    ap.add_argument("--calib", type=pathlib.Path, default=DEFAULT_CALIBRATION_PATH,
+                    help="servo_calibration.json 경로 (영점 trim_us, 방향 sign, PCA9685 시계 osc_hz)")
+    ap.add_argument("--set-trim", nargs=2, metavar=("CH", "US"), help="채널 영점 보정값(us)을 저장, 예: --set-trim 3 -20")
+    ap.add_argument("--set-sign", nargs=2, metavar=("CH", "SIGN"), help="채널 회전 방향(+1/-1)을 저장, 예: --set-sign 5 -1")
+    ap.add_argument("--set-osc", type=float, metavar="HZ", help="PCA9685 실제 내부 시계(Hz)를 저장")
+    ap.add_argument("--measure-osc", type=int, metavar="GPIO",
+                    help="CH 15 신호 핀을 이 GPIO(BCM 번호)에 듀폰선으로 연결하고 실제 시계를 재서 저장")
+    ap.add_argument("--park-and-shutdown", action="store_true", help="천천히 앉힌 뒤 서보 힘을 끄고 라즈베리파이를 종료")
+    ap.add_argument("--no-poweroff", action="store_true", help="--park-and-shutdown 에서 라즈베리파이는 끄지 않음")
+    ap.add_argument("--no-soft-start", action="store_true", help="(시험용) 부드러운 시작을 끔")
+    ap.add_argument("--allow-standup", action="store_true",
+                    help="(v6.2부터 기본값이라 생략 가능) 넘어졌을 때 일어서기 시도")
+    ap.add_argument("--no-standup", action="store_true",
+                    help="넘어졌을 때 일어서지 않고 바로 서보 힘을 끔")
     args = ap.parse_args()
+
+    if args.set_trim or args.set_sign or args.set_osc:
+        cal = ServoCalibration.load(args.calib)
+        if args.set_trim:
+            ch, us = int(args.set_trim[0]), float(args.set_trim[1])
+            cal.trim_us[ch] = us
+        if args.set_sign:
+            ch, sg = int(args.set_sign[0]), float(args.set_sign[1])
+            cal.sign[ch] = 1.0 if sg > 0 else -1.0
+            cal.sign_bench_verified[ch] = True
+        if args.set_osc:
+            cal.pca9685_osc_hz = float(args.set_osc)
+        print(f"[v6.1] saved {cal.save(args.calib)}")
+        return
 
     if args.self_test or args.loopback_test:
         if args.self_test and args.loopback_test:
@@ -1528,12 +1984,25 @@ def main() -> None:
 
     bus: I2CBusInterface = VirtualI2CBus() if args.virtual else SMBusI2CAdapter(args.i2c_bus)
     led = EmeraldLEDDriver(virtual=bus.is_virtual)
+    cal = ServoCalibration.load(args.calib)
     try:
+        if args.measure_osc is not None:
+            pca = PCA9685Driver(bus, calib=ServoCalibration())  # 25 MHz 가정으로 설정 후 측정
+            pre = pca.initialize()
+            # 비어 있는 CH 15에 50% 듀티 신호를 내보내고 그 신호 핀을 GPIO로 잰다
+            bus.write_i2c_block_data(I2C_ADDR_PCA9685, PCA9685_LED0_ON_L + 4 * 15, [0x00, 0x00, 0x00, 0x08])
+            period = measure_pwm_period_us_gpio(args.measure_osc)
+            cal.pca9685_osc_hz = osc_hz_from_measured_period(period, pre)
+            print(f"[v6.1] measured period {period:.1f} us -> osc {cal.pca9685_osc_hz/1e6:.3f} MHz; saved {cal.save(args.calib)}")
+            return
+        if args.park_and_shutdown:
+            run_park_and_shutdown(bus, args.app, poweroff=not args.no_poweroff, calib=cal)
+            return
         if args.center_servos:
-            run_center_servos(bus, hold_s=0.0 if args.virtual else 30.0)
+            run_center_servos(bus, hold_s=0.0 if args.virtual else 30.0, calib=cal)
             return
         if args.test_channel is not None:
-            run_test_channel(bus, args.test_channel)
+            run_test_channel(bus, args.test_channel, calib=cal)
             return
         if args.check_wiring:
             rep = run_check_wiring(bus, led=led)
@@ -1553,6 +2022,9 @@ def main() -> None:
             cmd_vx=args.vx,
             cmd_vyaw=args.vyaw,
             realtime_sleep=not bus.is_virtual,
+            calib=cal,
+            soft_start=not args.no_soft_start,
+            allow_standup=not args.no_standup,
         )
         signal.signal(signal.SIGINT, rt.request_stop)
         signal.signal(signal.SIGTERM, rt.request_stop)

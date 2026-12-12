@@ -33,6 +33,7 @@ from PIL import Image
 V6_DIR = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(V6_DIR))
 from params_v6 import P6, build_v6_bought_components
+from safety_v61 import COLLISION_SAFE_LIMITS_V61
 
 MJCF_DIR = V6_DIR / "mjcf"
 MJCF_DIR.mkdir(parents=True, exist_ok=True)
@@ -111,6 +112,10 @@ def _wrap_backlash(
     damping: float = 0.012,
     frictionloss: float = 0.0022,
 ) -> str:
+    # v6.1: use the measured collision-free range instead of the nominal one (see safety_v61.py)
+    if joint_name in COLLISION_SAFE_LIMITS_V61:
+        lo_j, hi_j = COLLISION_SAFE_LIMITS_V61[joint_name]
+        j_range = f"{lo_j:.3f} {hi_j:.3f}"
     bl = math.radians(backlash_deg)
     return f"""
         <body name="{body_name}_rotor" pos="{pos}">
@@ -220,7 +225,8 @@ def build_mjcf_xml(with_skates: bool = False) -> str:
         my_bit = LEFT_LEG_BIT if side == "left" else RIGHT_LEG_BIT
         other_bit = RIGHT_LEG_BIT if side == "left" else LEFT_LEG_BIT
         ct = GROUND_BIT | my_bit
-        ca = other_bit | PROP_BIT
+        # v6.2: legs also collide with the torso shell and the wings (self-righting folds the legs up against them)
+        ca = other_bit | PROP_BIT | TORSO_BIT | WING_BIT
 
         m_foot_g = max(8.0, body_mass_g[f"{side}_foot"]) + (20.0 if with_skates else 0.0)
         m_shin_g = max(14.0, body_mass_g[f"{side}_shin"])
@@ -259,7 +265,11 @@ def build_mjcf_xml(with_skates: bool = False) -> str:
                   size="{mm(P6.foot_len_x*0.48):.5f} {mm(P6.foot_width_y*0.47):.5f} {mm(5.0):.5f}"
                   rgba="0 0 0 0" contype="{ct}" conaffinity="{ca}" group="1"
                   priority="1" condim="3" friction="1.30 0.015 0.012"
-                  solref="0.016 1.0" solimp="0.85 0.95 0.0015"/>"""
+                  solref="0.016 1.0" solimp="0.85 0.95 0.0015"/>
+            <geom name="{side}_foot_col_servo" type="box"
+                  pos="{mm(5.4):.5f} {mm(-sgn*1.55):.5f} 0"
+                  size="{mm(11.6):.5f} {mm(15.7):.5f} {mm(6.2):.5f}"
+                  rgba="0 0 0 0" contype="{ct}" conaffinity="{ca}" group="1"/>"""
 
         foot_inner = f"""
           <inertial pos="{f_cx_rel:.5f} 0 {mm(-P6.ankle_z + 4.0):.5f}"
@@ -366,7 +376,9 @@ def build_mjcf_xml(with_skates: bool = False) -> str:
     pupil_y = mm(P6.main_lens_y)
     pupil_z = mm(P6.main_lens_z - P6.head_roll_z)
     gat_z = mm((P6.head_center_z + P6.head_height_z * 0.5 + 0.5) - P6.head_roll_z)
-    tof_x = mm((P6.head_center_x + P6.head_len_x * 0.5 + 1.5) - P6.head_roll_x)
+    _bought_by_name = {b.name: b for b in build_v6_bought_components(P6)}
+    _imu = _bought_by_name["mpu6050_imu"]
+    _tof = _bought_by_name["vl53l0x_tof"]
 
     head_inner = f"""
           <inertial pos="{hx_rel:.5f} 0 {hz_rel:.5f}" mass="{g_to_kg(m_head_g):.5f}"
@@ -384,7 +396,6 @@ def build_mjcf_xml(with_skates: bool = False) -> str:
                 rgba="0 0 0 0" contype="{GROUND_BIT | TORSO_BIT}" conaffinity="{PROP_BIT}" group="1"/>
           <camera name="leica_cam" pos="{pupil_x + 0.004:.5f} {pupil_y:.5f} {pupil_z:.5f}"
                   xyaxes="0 -1 0 0 0 1" fovy="58"/>
-          <site name="tof_site" pos="{tof_x:.5f} {mm(P6.aux_lens_y):.5f} {mm(P6.aux_lens_z - P6.head_roll_z):.5f}" size="0.002"/>
           <site name="head_imu_site" pos="{mm(10.0 - P6.head_roll_x):.5f} 0.029 {mm(225.0 - P6.head_roll_z):.5f}" size="0.002"/>
     """
     head_b = _wrap_backlash(
@@ -501,7 +512,11 @@ def build_mjcf_xml(with_skates: bool = False) -> str:
             size="{mm(P6.torso_rx):.5f} {mm(P6.torso_ry):.5f} {mm(P6.torso_rz):.5f}"
             rgba="0 0 0 0" contype="{GROUND_BIT | TORSO_BIT}" conaffinity="{PROP_BIT}" group="1"
             condim="3" friction="1.65 0.02 0.01"/>
-      <site name="imu_site" pos="0 0 0" size="0.003"/>
+      <!-- v6.1: real sensor positions. MPU6050 at the torso centre, VL53L0X in the lower-front pocket.
+           The tof_site frame stays torso-aligned; the simulated beam is cast 45 deg below torso forward,
+           which is exactly the physical 45-deg-down mounting. -->
+      <site name="imu_site" pos="{mm(_imu.cx - P6.torso_center_x):.5f} 0 {mm(_imu.cz - P6.torso_center_z):.5f}" size="0.003"/>
+      <site name="tof_site" pos="{mm(_tof.cx - P6.torso_center_x):.5f} 0 {mm(_tof.cz - P6.torso_center_z):.5f}" size="0.002"/>
 
       {ny_b}
       {tail_b}

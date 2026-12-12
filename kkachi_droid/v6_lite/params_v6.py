@@ -123,7 +123,7 @@ class KkachiV6Params:
     torso_rx: float = 64.0              # 128.0 mm plump front-back pebble housing full-size PCA9685 + 20mm JR plugs + XT30 + WAGO + UBEC!
     torso_ry: float = 49.8              # 99.6 mm width (< 105.6 mm Leica Head -> True 1.060x 2.5-Head Chibi!)
     torso_rz: float = 48.8              # 97.6 mm height (Z in [85.7, 183.3] -> zero holes on pebble + full ±30° neck & -10° kick clearance!)
-    torso_wall: float = 2.0
+    torso_wall: float = 1.0   # v6.2 lightweight (self-righting): 2.0 -> 1.0 mm
 
     # ---- 1-DoF Symmetric (`both=True`) Sculpted C-Arch Teardrop Shoulder Winglets w/ Royal-Sapphire Band ----
     wing_mount_x: float = -6.0
@@ -157,7 +157,7 @@ class KkachiV6Params:
     head_width_y: float = 105.6         # Y in [-52.8, +52.8] > 99.6 mm Pebble Torso (1.060x Chibi!)
     head_height_z: float = 50.6
     head_fillet_r: float = 9.4
-    head_wall: float = 2.0
+    head_wall: float = 1.0    # v6.2 lightweight: 2.0 -> 1.0 mm
 
     # ---- Master Photo Eye Layout: BIG KNURLED SILVER LENS ON ROBOT RIGHT (-Y = VIEWER LEFT!) ----
     main_lens_y: float = -22.0          # Robot's Right (-Y) = Viewer's LEFT (1:1 Master Photo!)
@@ -351,7 +351,7 @@ def build_v6_servo_specs(p: KkachiV6Params = P6) -> list[ServoRealEnvelope]:
     """Exact real-world envelopes (body + mounting flanges + M2 hole coords + horn stackup) for all 15 servos."""
     mg92b_m = float(PARTS["actuators"]["mg92b_metal_servo"]["mass_g"])
     mg90s_m = float(PARTS["actuators"]["mg90s_metal_servo"]["mass_g"])
-    iris_m = float(PARTS["actuators"]["iris_micro_servo"]["mass_g"])
+    sg90_m = float(PARTS["actuators"]["sg90_plastic_servo"]["mass_g"])  # v6.2: neck x3 + tail (MG90S housing)
 
     sh_tilt = round(math.degrees(math.atan2(p.knee_x - p.ankle_x, p.knee_z - p.ankle_z)), 4)
     th_tilt = round(math.degrees(math.atan2(p.hip_pitch_x - p.knee_x, p.hip_pitch_z - p.knee_z)), 4)
@@ -362,20 +362,23 @@ def build_v6_servo_specs(p: KkachiV6Params = P6) -> list[ServoRealEnvelope]:
     for side, sgn in (("left", 1.0), ("right", -1.0)):
         sy_leg = sgn * p.servo_leg_y
         ax_out = "+y" if sgn > 0 else "-y"
+        # v6.2 folding leg: the ankle servo moved from the shin onto the foot (body lies flat, pointing forward), so
+        # the shin is a light double clevis and the knee can fold ~64 deg further for self-righting.
         specs.append(_make_servo_spec(
-            f"{side}_ankle_mg92b", f"{side}_shin", f"v6_{side}_shin_mech", f"v6_{side}_ankle_clevis",
-            round(p.ankle_x + 5.4 * u_sh_x, 4), sy_leg, round(p.ankle_z + 5.4 * u_sh_z, 4),
-            12.0, 31.0, 22.8, mg92b_m, "mg92b", ax_out, "-z", tilt_y_deg=sh_tilt,
+            f"{side}_ankle_mg92b", f"{side}_foot", f"v6_{side}_ankle_clevis", f"v6_{side}_shin_mech",
+            p.ankle_x + 5.4, sy_leg, p.ankle_z,
+            22.8, 31.0, 12.0, mg92b_m, "mg92b", ax_out, "-x",
         ))
         specs.append(_make_servo_spec(
             f"{side}_knee_mg92b", f"{side}_thigh", f"v6_{side}_thigh_mech", f"v6_{side}_shin_mech",
             round(p.knee_x + 5.4 * u_th_x, 4), sy_leg, round(p.knee_z + 5.4 * u_th_z, 4),
             12.0, 31.0, 22.8, mg92b_m, "mg92b", ax_out, "-z", tilt_y_deg=th_tilt,
         ))
+        # v6.2 folding leg: hip-pitch servo body now points BACKWARD from the hip axis so the thigh can swing ~96 deg forward.
         specs.append(_make_servo_spec(
             f"{side}_hip_pitch_mg92b", f"{side}_hip_roll_link", f"v6_{side}_hip_roll_clevis", f"v6_{side}_thigh_mech",
-            p.hip_pitch_x + 5.4, sy_leg, p.hip_pitch_z,
-            22.8, 31.0, 12.0, mg92b_m, "mg92b", ax_out, "-x",
+            p.hip_pitch_x - 5.4, sy_leg, p.hip_pitch_z,
+            22.8, 31.0, 12.0, mg92b_m, "mg92b", ax_out, "+x",
         ))
         specs.append(_make_servo_spec(
             f"{side}_hip_roll_mg92b", "torso", "v6_torso_electronics_rack", f"v6_{side}_hip_roll_clevis",
@@ -391,28 +394,24 @@ def build_v6_servo_specs(p: KkachiV6Params = P6) -> list[ServoRealEnvelope]:
     specs.append(_make_servo_spec(
         "tail_pitch_mg90s", "torso", "v6_torso_electronics_rack", "v6_tail_black_bar",
         p.tail_pivot_x, 0.0, p.tail_pivot_z + 5.25,
-        12.0, 29.0, 22.5, mg90s_m, "mg90s", "+y", "-z",
+        12.0, 29.0, 22.5, sg90_m, "mg90s", "+y", "-z",
     ))
     specs.append(_make_servo_spec(
         "neck_yaw_mg90s", "torso", "v6_torso_upper_dome", "v6_neck_pitch_clevis",
         p.neck_yaw_x - 5.25, 0.0, p.neck_yaw_z,
-        22.5, 12.0, 29.0, mg90s_m, "mg90s", "+z", "+x",
+        22.5, 12.0, 29.0, sg90_m, "mg90s", "+z", "+x",
     ))
     specs.append(_make_servo_spec(
         "neck_pitch_mg90s", "neck_yaw_link", "v6_neck_pitch_clevis", "v6_neck_roll_bridge",
         p.neck_pitch_x - 5.25, 0.0, p.neck_pitch_z,
-        22.5, 29.0, 12.0, mg90s_m, "mg90s", "+y", "+x",
+        22.5, 29.0, 12.0, sg90_m, "mg90s", "+y", "+x",
     ))
     specs.append(_make_servo_spec(
         "head_roll_mg90s", "head", "v6_head_front_shell", "v6_neck_roll_bridge",
         p.head_roll_x, 0.0, p.head_roll_z + 5.25,
-        29.0, 12.0, 22.5, mg90s_m, "mg90s", "+x", "-z",
+        29.0, 12.0, 22.5, sg90_m, "mg90s", "+x", "-z",
     ))
-    specs.append(_make_servo_spec(
-        "iris_micro_servo", "head", "v6_head_front_shell", "v6_head_iris_lever",
-        18.0, -42.5, p.main_lens_z - 4.5,
-        17.0, 8.5, 20.0, iris_m, "ghs37d", "+x", "+z",
-    ))
+    # v6.2: GH-S37D iris servo and SK16 metal iris removed (weight for self-righting).
     return specs
 
 
@@ -424,7 +423,7 @@ def build_v6_connector_envelopes(p: KkachiV6Params = P6) -> list[BoughtBox]:
         # PCA9685 green power screw terminal wire entry (+10mm on -Y end facing -X toward WAGO bay!)
         BoughtBox("pca9685_16ch_pwm__green_term_wires", "torso", 26.2, -26.0, 144.0, 10.0, 10.0, 10.0, 0.0, "connector"),
         # 2S LiPo XT30 plug + 18AWG loop bay (+14mm at front +X end of battery!)
-        BoughtBox("battery_2s_850mah__xt30_loop", "torso", 36.0, 0.0, 110.5, 14.0, 15.5, 22.0, 0.0, "connector"),
+        BoughtBox("battery_2s_450mah__xt30_loop", "torso", 36.0, 0.0, 110.5, 14.0, 15.5, 22.0, 0.0, "connector"),
         # WAGO 221-412 lifted orange levers (+8mm +Z)
         BoughtBox("wago_221_412_bay__open_levers", "torso", 21.6, 0.0, 164.75, 18.8, 26.0, 8.0, 0.0, "connector"),
         # Pi Zero 2 WH Micro-USB OTG plug (+16mm pointing -Z inside 46.6mm tall head cavity!)
@@ -446,17 +445,23 @@ def build_v6_bought_components(p: KkachiV6Params = P6) -> list[BoughtBox]:
     b: list[BoughtBox] = [s.body for s in build_v6_servo_specs(p)]
 
     # ---- Central Torso Zero-Solder Vault (4 Full-Size Modules, Non-Overlapping Vertical Drop-In!) ----
-    b.append(BoughtBox("battery_2s_850mah", "torso", 1.0, 0.0, 110.5, 55.0, 15.5, 30.0, 48.0, "power"))
+    # v6.2: 2S 450mAh pack (real <= 55x30x10 mm, 32 g) in the unchanged 55x15.5x30 bay with a foam spacer.
+    b.append(BoughtBox("battery_2s_450mah", "torso", 1.0, 0.0, 110.5, 55.0, 15.5, 30.0, 32.0, "power"))
     b.append(BoughtBox("pca9685_16ch_pwm", "torso", 37.7, 0.0, 137.0, 13.0, 62.0, 25.4, 12.0, "electronics"))
-    b.append(BoughtBox("ubec_5v0_8a", "torso", 51.3, 0.0, 134.0, 11.5, 22.0, 42.0, 20.0, "power"))
+    # v6.2: Pololu D36V50F6 6V 5.5A regulator (25.4x25.4x9.5 mm + 0.5 mm foam, 7 g) lies flat on the right upper
+    # shelf, x kept <= 11.2 so it clears the WAGO bay; replaces the 21 g UBEC. Servo rail = 6V.
+    b.append(BoughtBox("reg_6v_d36v50f6", "torso", -1.5, -21.5, 157.4, 25.9, 25.9, 10.0, 7.0, "power"))
     b.append(BoughtBox("wago_221_412_bay", "torso", 21.6, 0.0, 156.5, 18.8, 26.0, 8.5, 4.0, "power"))
 
     # ---- Head Rear-Lid Compute Tray, SK16 Metal Iris & Zero-Solder I2C Sensors (100% Full-Size!) ----
-    b.append(BoughtBox("sk16_metal_iris", "head", 30.5, p.main_lens_y, p.main_lens_z, 4.8, 26.0, 26.0, 7.5, "optics"))
     b.append(BoughtBox("ov5647_mini_cam", "head", 22.0, p.main_lens_y, p.main_lens_z, 9.0, 25.0, 24.0, 3.0, "optics"))
-    b.append(BoughtBox("vl53l0x_tof", "head", 26.5, p.aux_lens_y, p.aux_lens_z, 3.0, 10.5, 13.3, 0.8, "sensor"))
-    b.append(BoughtBox("usb_speaker_mic", "head", 9.0, 37.0, 212.5, 28.0, 20.0, 11.0, 7.0, "audio"))
-    b.append(BoughtBox("mpu6050_imu", "head", 14.0, 29.0, 228.5, 21.0, 16.0, 3.5, 1.8, "sensor"))
+    # v6.1: VL53L0X in the torso lower-front pocket, tilted 45 deg down (the trained desk-edge beam), board 0.9 mm
+    # behind the inner wall at the point where the pebble normal itself points 45 deg down.
+    b.append(BoughtBox("vl53l0x_tof", "torso", 52.28, 0.0, 108.02, 3.0, 10.5, 13.3, 0.8, "sensor", tilt_y_deg=45.0))
+    # v6.2: speaker/mic removed; its +Y tray now holds the Pi-only 5V regulator (fed from the battery via WAGO).
+    b.append(BoughtBox("reg_5v_pi_d24v10f5", "head", 9.0, 37.0, 209.05, 18.3, 13.2, 4.1, 1.0, "power"))
+    # v6.1: MPU6050 at the torso centre (all 8 policies were trained on a torso-frame IMU; a head IMU tips the robot).
+    b.append(BoughtBox("mpu6050_imu", "torso", -0.5, 0.0, 129.75, 21.0, 16.0, 3.5, 1.8, "sensor"))
     b.append(BoughtBox("pi_zero_2wh_sbc", "head", -23.75, 0.0, 227.7, 11.5, 65.0, 30.0, 12.0, "electronics"))
 
     return b

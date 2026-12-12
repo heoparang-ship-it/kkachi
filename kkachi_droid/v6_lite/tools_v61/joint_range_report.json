@@ -1,0 +1,68 @@
+{
+ "left_hip_pitch": {
+  "lo": -1.68,
+  "lo_blocked_by": null,
+  "hi": 0.593,
+  "hi_blocked_by": [
+   [
+    "v6_left_hip_roll_clevis",
+    "BOUGHT:left_knee_mg92b",
+    1.2
+   ]
+  ]
+ },
+ "left_knee": {
+  "lo": -1.152,
+  "lo_blocked_by": [
+   [
+    "v6_left_hip_roll_clevis",
+    "BOUGHT:left_ankle_mg92b",
+    2.0
+   ]
+  ],
+  "hi": 1.15,
+  "hi_blocked_by": null
+ },
+ "left_ankle": {
+  "lo": -1.15,
+  "lo_blocked_by": null,
+  "hi": 1.047,
+  "hi_blocked_by": [
+   [
+    "v6_left_thigh_mech",
+    "v6_left_foot_oval_tpu",
+    4.6
+   ]
+  ]
+ },
+ "left_hip_roll": {
+  "lo": -0.157,
+  "lo_blocked_by": [
+   [
+    "v6_left_foot_oval_tpu",
+    "v6_right_foot_oval_tpu",
+    10.5
+   ]
+  ],
+  "hi": 0.262,
+  "hi_blocked_by": [
+   [
+    "v6_torso_lower_bowl",
+    "v6_left_hip_roll_clevis",
+    4.7
+   ]
+  ]
+ },
+ "wing_left_pitch": {
+  "lo": -0.839,
+  "lo_blocked_by": [
+   [
+    "v6_head_front_shell",
+    "v6_wing_left_paddle_black",
+    2.1
+   ]
+  ],
+  "hi": 2.45,
+  "hi_blocked_by": null
+ }
+}

@@ -1,0 +1,17 @@
+# KKACHI-Droid v6.1 Lite — Python packages
+# On the desktop (CAD, simulation, training, verification):
+build123d==0.14.0
+manifold3d>=3.5,<5      # audit_cad_v6.py works with 3.5.x and 4.x
+trimesh>=4.4
+numpy>=1.26
+mujoco>=3.2
+torch>=2.3
+onnx>=1.16
+onnxruntime>=1.18
+pillow>=10
+pyyaml>=6
+# Headless machines: export MUJOCO_GL=egl (GPU) or MUJOCO_GL=osmesa (CPU) for pictures.
+# verify_v6_all.py still runs the physics benchmarks without OpenGL (pictures are left blank).
+
+# On the Raspberry Pi Zero 2 WH (robot runtime only):
+#   pip install numpy onnxruntime smbus2 RPi.GPIO

@@ -14,5 +14,5 @@ joints = ["left_hip_roll", "left_hip_pitch", "left_knee", "left_ankle", "right_h
 home_pose_rad = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.04, 0.0, 2.25, 2.25, 0.0]
 action_scale_rad = [0.45, 0.85, 1.05, 0.85, 0.45, 0.85, 1.05, 0.85, 0.95, 0.65, 0.5, 2.35, 2.35, 0.85]
 servo_neutral_rad = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.1, 1.1, 0.0]
-servo_sign = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+servo_sign = [1.0, 1.0, 1.0, 1.0, 1.0, -1.0, -1.0, -1.0, 1.0, 1.0, 1.0, 1.0, -1.0, 1.0]
 skills = ["locomotion", "standup", "soccer_kick", "wing_hug_deliver", "roller_skate_glide", "curious_greet", "scholar_bow", "kkachi_dance"]

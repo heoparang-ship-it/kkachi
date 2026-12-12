@@ -70,8 +70,20 @@ PRINT_DIR = V6_DIR / "stl_print_mm"
 ASSETS_DIR = V6_DIR / "assets"
 STEP_DIR = V6_DIR / "step"
 BOUGHT_DIR = V6_DIR / "bought_solids"
+VISUAL_ONLY_DIR = V6_DIR / "assets_visual_only"  # v6.1: render-only meshes that must NOT be printed
 
-TOL = 0.25             # Slip-fit clearance (mm) around bought bodies
+
+def is_visual_only(name: str) -> bool:
+    """Screw-head trims stand in for real metal M2 screws and the glint is a render highlight: never print them."""
+    # v6.1b: the brass "knee bushing" ring is cosmetic and sits 8 mm under the hip-pitch axis, right below the hip-pitch
+    # servo body: with the servo body included in the sweep it hits at hip_pitch > +0.05 rad (every walking step). Not printed.
+    return name.endswith("_trim") or name == "v6_head_lens_glint" or name.endswith("_knee_brass_bushing")
+
+TAIL_RELIEF_LO = float(os.environ.get("KKACHI_TAIL_RELIEF_LO", "-0.45"))  # v6.1b tail swing relief range (rad)
+TAIL_RELIEF_HI = float(os.environ.get("KKACHI_TAIL_RELIEF_HI", "0.20"))
+TOL = 0.28             # v6.1: slip-fit clearance (mm) around bought bodies (0.25 -> 0.28 for typical FDM over-extrusion)
+PRINT_SKIN_CM = 0.08   # v6.2 lightweight print recipe: 0.8 mm skin (2 x 0.4 mm perimeters / 4 x 0.2 mm layers)
+PRINT_INFILL = 0.15    # v6.2 lightweight print recipe: 15 % gyroid infill (ASSEMBLY_GUIDE_KO.md)
 M2_HOLE_R = 1.12       # Ø2.24 mm M2 clearance through-hole
 M25_HOLE_R = 1.35      # Ø2.70 mm M2.5 Pi Zero standoff through-hole
 M2_HEX_AF = 4.20       # 4.20 mm across-flats captive M2 hex-nut pocket (ZERO heat-set inserts!)
@@ -97,7 +109,7 @@ MANIFEST: list[dict] = []
 
 
 def reset_dirs() -> None:
-    for d in (PRINT_DIR, ASSETS_DIR, STEP_DIR, BOUGHT_DIR):
+    for d in (PRINT_DIR, ASSETS_DIR, STEP_DIR, BOUGHT_DIR, VISUAL_ONLY_DIR):
         d.mkdir(parents=True, exist_ok=True)
 
 
@@ -307,7 +319,16 @@ def save_part(
     if not name.endswith("_trim"):
         assert n_comps == 1, f"Structural part {name} has {n_comps} disconnected bodies (must be 1)!"
     vol_cm3 = abs(float(mesh_mm.volume)) / 1000.0
-    est_mass_g = max(0.15, round(vol_cm3 * density_g_cm3 * infill_factor, 2))
+    legacy_mass_g = max(0.15, round(vol_cm3 * density_g_cm3 * infill_factor, 2))
+    # v6.1 slicer-like mass: 3 perimeters + 3 top/bottom layers (~1.2 mm solid skin) and 40 % gyroid infill inside.
+    # The old `volume * 0.35` rule ignored that thin printed parts are almost entirely solid skin and under-counted
+    # the real printed mass by ~2.5x (115.6 g -> 278-356 g measured with a slicer-equivalent shell model).
+    area_cm2 = float(mesh_mm.area) / 100.0
+    skin_cm3 = min(vol_cm3, area_cm2 * PRINT_SKIN_CM)
+    infill = max(PRINT_INFILL, infill_factor if infill_factor >= 0.6 else 0.0)
+    est_mass_g = max(0.15, round((skin_cm3 + infill * (vol_cm3 - skin_cm3)) * density_g_cm3, 2))
+    if is_visual_only(name):
+        est_mass_g = 0.15  # stand-in for real screws already counted in the bought hardware
 
     mesh_m = mesh_mm.copy()
     mesh_m.apply_scale(0.001)
@@ -322,6 +343,8 @@ def save_part(
         "local_origin_world_mm": [round(float(v), 3) for v in origin_world],
         "volume_cm3": round(vol_cm3, 3),
         "est_mass_g_each": est_mass_g,
+        "legacy_est_mass_g": legacy_mass_g,
+        "visual_only": is_visual_only(name),
         "watertight": bool(mesh_mm.is_watertight),
         "bbox_mm": [round(float(x), 2) for x in (mesh_mm.bounds[1] - mesh_mm.bounds[0])],
     })
@@ -341,6 +364,28 @@ def export_bought_solids() -> None:
         m.apply_scale(0.001)
         m.export(str(a_tmp))
         os.replace(a_tmp, a_out)
+
+
+def servo_keepout(spec, origin, pad: float = 0.6):
+    """v6.2: servo body + mounting flange (+pad) as a solid, in coordinates local to `origin`."""
+    out = None
+    for bb in (spec.body, spec.flange):
+        k = Pos(bb.cx - origin[0], bb.cy - origin[1], bb.cz - origin[2]) * Rot(0, bb.tilt_y_deg, 0) * Box(
+            bb.sx + 2 * pad, bb.sy + 2 * pad, bb.sz + 2 * pad
+        )
+        out = k if out is None else (out + k)
+    return out
+
+
+def swept_about_y(shape, pivot_local, q_lo: float, q_hi: float, n: int = 33):
+    """v6.2: union of `shape` rotated about the y-axis through `pivot_local` by -q for q in [q_lo, q_hi]
+    (the path an obstacle on the PARENT link traces in the CHILD link's frame)."""
+    out = None
+    for k in range(n):
+        q = q_lo + (q_hi - q_lo) * k / (n - 1)
+        r_k = Pos(*pivot_local) * Rot(0, -math.degrees(q), 0) * Pos(-pivot_local[0], -pivot_local[1], -pivot_local[2]) * shape
+        out = r_k if out is None else (out + r_k)
+    return out
 
 
 def make_ellipsoid(rx: float, ry: float, rz: float):
@@ -387,7 +432,8 @@ def build_head_parts() -> None:
     # Wide underside gimbal well clearing `v6_neck_roll_bridge` & `np_pads` (`X in [-21.0, +22.5]`) at ±25° head_roll!
     neck_slot = Pos(p.head_roll_x - hx, 0.0, -lz * 0.5 + 6.0) * Box(48.5, 60.0, 17.5)
 
-    head_shell = outer - cavity - recess - main_bore - iris_pin_slot - aux_bore - neck_slot
+    # v6.2: no iris servo/lever any more, so the iris pin slot is not cut.
+    head_shell = outer - cavity - recess - main_bore - aux_bore - neck_slot
 
     # Add 4 internal corner bosses FUSED directly into side & top/bottom walls (1 single body, clears CSI FFC ribbon!)
     tab_coords = HEAD_LID_TABS_YZ
@@ -410,14 +456,7 @@ def build_head_parts() -> None:
     hr_top_bridge = Pos(1.4 - hx, 3.8, 229.2 - hz) * Box(3.0, 9.6, 5.4)
     head_shell = head_shell + ((hr_pads + hr_roof_stem + hr_top_hook + hr_side_rib + hr_bot_bridge + hr_top_bridge) & outer)
 
-    # B. `iris_micro_servo` (GH-S37D at (18.0, -42.5, main_lens_z-4.5)) fused directly to -Y inner wall!
-    ir_spec = SERVO_BY_NAME["iris_micro_servo"]
-    ir_pads, ir_holes = make_servo_flange_pads_and_holes(ir_spec, origin, pad_t=3.0, pad_w=8.5, pad_l=5.4)
-    ir_wall_bridge = (
-        Pos(17.95 - hx, -47.0, ir_spec.hole_a_world[2] - hz) * Box(3.0, 10.0, 5.4)
-        + Pos(17.95 - hx, -47.0, ir_spec.hole_b_world[2] - hz) * Box(3.0, 10.0, 5.4)
-    )
-    head_shell = head_shell + ((ir_pads + ir_wall_bridge) & outer)
+    # B. v6.2: GH-S37D iris servo removed (self-righting weight budget) -> no iris servo pads.
 
     # C. `ov5647_mini_cam` 4-corner frame fused to front wall (strictly behind `recess` `X_world<=30.0`!)
     cam_cradle = (
@@ -425,6 +464,9 @@ def build_head_parts() -> None:
         + Pos(28.0 - hx, -22.0, p.main_lens_z - 13.5 - hz) * Box(3.8, 26.0, 2.6)
         + Pos(24.6 - hx, -8.2, p.main_lens_z - hz) * Box(10.6, 2.2, 29.0)
     )
+    # v6.1: notch the lower rear corner of the -Y cradle rail. At head_roll > +0.28 rad (curious_greet uses 0.41) it hit
+    # `v6_neck_roll_bridge` (9 mm^3 at 0.45 rad, exact boolean sweep). The camera is still held by the other 3 sides.
+    cam_cradle = cam_cradle - (Pos(21.0 - hx, -8.2, 207.0 - hz) * Box(6.0, 3.0, 8.0))
     head_shell = head_shell + (cam_cradle & outer)
 
     # D. `vl53l0x_tof` shelf fused to front wall (strictly behind `recess` `X_world<=30.0`!)
@@ -434,15 +476,14 @@ def build_head_parts() -> None:
     )
     head_shell = head_shell + (tof_shelf & outer)
 
-    # E. `mpu6050_imu` (X in [3.5, 24.5], Y in [21.0, 37.0], Z in [226.75, 230.25]) tray fused to +Y inner wall!
-    imu_tray = Pos(14.0 - hx, 36.5, 225.4 - hz) * Box(21.0, 30.0, 2.2)
-    head_shell = head_shell + (imu_tray & outer)
+    # E. v6.1: the MPU6050 moved to the torso centre (the policies were trained on a torso-frame IMU), so the
+    #    old head IMU tray is gone. The VL53L0X also moved to the torso; the shelf above now only backs the aux bezel.
 
-    # F. `usb_speaker_mic` (X in [-5.0, 23.0], Y in [27.0, 47.0], Z in [207.0, 218.0]) tray fused to +Y inner wall!
+    # F. v6.2: old `usb_speaker_mic` tray (speaker removed); now carries the Pi-only 5V regulator (D24V10F5) on foam tape.
     #    Inner edge at Y=28.0mm, Z=205.6mm -> clears `v6_neck_roll_bridge` cleanly at -25° head_roll!
     usb_tray = (
         Pos(9.0 - hx, 39.5, 205.6 - hz) * Box(26.0, 23.0, 2.2)
-        + Pos(9.0 - hx, 48.4, 212.5 - hz) * Box(26.0, 2.4, 14.0)
+        + Pos(9.0 - hx, 49.9, 212.5 - hz) * Box(26.0, 5.4, 14.0)  # v6.2: reaches the thinner (1.0 mm) wall
     )
     head_shell = head_shell + (usb_tray & outer)
 
@@ -453,7 +494,7 @@ def build_head_parts() -> None:
         inward_s = -1.0 if ty > 0 else 1.0
         nut_entry = Pos(split_x + 5.8, ty + inward_s * 3.0, tz_off) * Box(2.8, 6.0, M2_HEX_AF)
         head_shell = head_shell - hole - nut_slot - nut_entry
-    head_shell = head_shell - hr_holes - ir_holes - main_bore - iris_pin_slot - aux_bore - recess
+    head_shell = head_shell - hr_holes - main_bore - aux_bore - recess
 
     save_part(
         "v6_head_front_shell",
@@ -473,9 +514,10 @@ def build_head_parts() -> None:
         extrude(amount=5.8)
     lid = safe_fillet(bp_lid.part, bp_lid.part.edges(), 2.2)
     with BuildPart() as bp_lid_in:
-        with BuildSketch(Plane.YZ.offset(-lx * 0.5 + 1.8)):
-            RectangleRounded(ly - 6.0, lz - 6.0, 4.8)
-        extrude(amount=4.5)
+        # v6.2 lightweight: 1.0 mm back wall and 2.0 mm rim (was 1.8 mm / 3.0 mm)
+        with BuildSketch(Plane.YZ.offset(-lx * 0.5 + 1.0)):
+            RectangleRounded(ly - 4.0, lz - 4.0, 5.2)
+        extrude(amount=5.3)
     hatch_seam = (Pos(-lx * 0.5 + 0.3, 0.0, lz * 0.5 - 3.2) * Box(0.8, 36.0, 4.2)) - (
         Pos(-lx * 0.5 + 0.3, 0.0, lz * 0.5 - 2.8) * Box(1.2, 34.0, 4.2)
     )
@@ -498,8 +540,11 @@ def build_head_parts() -> None:
         lid = lid - shole - cbore
     for sy_p in (-29.0, 29.0):
         for sz_p in (pi_z_loc - 11.5, pi_z_loc + 11.5):
-            pi_hole = Pos(-lx * 0.5 + 1.6, sy_p, sz_p) * Rot(0, 90, 0) * Cylinder(M25_HOLE_R, 4.0)
-            lid = lid - pi_hole
+            # v6.1: M2x8 bolt from the outside (head sits in a Ø4.2 counterbore) through standoff + Pi hole
+            # (Pi Zero holes are Ø2.75), M2 nut on the Pi side. Uses the M2 kit already in the BOM.
+            pi_hole = Pos(-lx * 0.5 + 1.6, sy_p, sz_p) * Rot(0, 90, 0) * Cylinder(M2_HOLE_R, 6.0)
+            pi_cbore = Pos(-lx * 0.5 + 0.6, sy_p, sz_p) * Rot(0, 90, 0) * Cylinder(2.1, 1.2)
+            lid = lid - pi_hole - pi_cbore
 
     save_part(
         "v6_head_rear_lid",
@@ -544,7 +589,7 @@ def build_head_parts() -> None:
     bore_cut = Rot(0, 90, 0) * Cylinder(r_in, p.main_barrel_protrude + 2.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
     # Real actuation slot on -Y rear of barrel (`X_local in [-1.2, +2.4]`, `Y < -14`) so SK16 outer pin reaches `v6_head_iris_lever`!
     barrel_pin_slot = Pos(0.6, -17.5, 0.0) * Box(3.6, 8.0, 10.0)
-    barrel = barrel_outer - bore_cut - barrel_pin_slot
+    barrel = barrel_outer - bore_cut  # v6.2: no SK16 pin slot (metal iris removed; printed blades are a fixed decoration)
     save_part(
         "v6_head_lens_barrel",
         barrel,
@@ -583,16 +628,8 @@ def build_head_parts() -> None:
     glint = Pos(p.main_barrel_protrude - 1.85, -4.0, 4.3) * Rot(0, 90, 0) * Cylinder(1.25, 0.35)
     save_part("v6_head_lens_glint", glint, barrel_orig, "head", "SPECULAR_GLINT", (0.72, 0.80, 0.92, 0.85), carve_bought=False)
 
-    # 6. REAL Forked Linkage Lever (`v6_head_iris_lever`) Coupling `GH-S37D` (`+3.5mm` horn at X=30.0, Y=-42.5, Z=217.5)
-    #    DIRECTLY to `SK16` outer actuation pin (`X=30.5..32.5, Y=-36.5, Z=217.5`, R=14.5mm from lens center)!
-    #    Sits at `X in [30.25, 32.05]` -> 0.25 mm axial play to GH-S37D horn AND 0.00 mm X/Z alignment to SK16 pin!
-    lever_orig = (31.15, -39.5, p.main_lens_z)
-    lever_arm = safe_fillet(Box(1.8, 11.4, 5.6), Box(1.8, 11.4, 5.6).edges(), 0.5)
-    servo_hub = Pos(0.0, -3.0, 0.0) * Rot(0, 90, 0) * Cylinder(3.2, 1.8)
-    horn_hole = Pos(0.0, -3.0, 0.0) * Rot(0, 90, 0) * Cylinder(M2_HOLE_R, 4.0)
-    pin_fork_slot = Pos(0.0, 4.4, 0.0) * Box(3.0, 3.6, 2.2)  # Fork straddling SK16 actuation pin at Y=-36.5mm!
-    iris_lever = (lever_arm + servo_hub) - horn_hole - pin_fork_slot
-    save_part("v6_head_iris_lever", iris_lever, lever_orig, "head", "PETG_MATTE_BLACK", (0.12, 0.13, 0.15, 1.0), infill_factor=0.70, skip_bought={"sk16_metal_iris"})
+    # 6. v6.2: iris lever removed together with the GH-S37D servo and the SK16 metal iris.
+
 
     # 7. Right Recessed VL53L0X ToF Aux Bezel (`X_world >= 31.40` -> `0.15 mm` clear of faceplate `31.25`!) & Coated Window + LED
     aux_orig = (hx + front_x - 1.1, p.aux_lens_y, p.aux_lens_z)
@@ -623,8 +660,9 @@ def build_torso_and_neck_parts() -> None:
     shell = outer - inner
 
     eq_z = -2.5  # Z_world = 131.5 mm
-    eq_groove = (Pos(0, 0, eq_z) * Cylinder(max(rx, ry) + 2.0, 0.55)) - make_ellipsoid(rx - 0.55, ry - 0.55, rz - 0.55)
-    lower_front_seam = (Pos(rx * 0.55, 0.0, -rz * 0.52) * Box(rx, 0.65, rz * 0.92)) - make_ellipsoid(rx - 0.55, ry - 0.55, rz - 0.55)
+    gd = 0.55 if w >= 1.6 else 0.35  # v6.2: shallower decorative grooves on the 1.0 mm wall (keeps >= 0.65 mm)
+    eq_groove = (Pos(0, 0, eq_z) * Cylinder(max(rx, ry) + 2.0, 0.55)) - make_ellipsoid(rx - gd, ry - gd, rz - gd)
+    lower_front_seam = (Pos(rx * 0.55, 0.0, -rz * 0.52) * Box(rx, 0.65, rz * 0.92)) - make_ellipsoid(rx - gd, ry - gd, rz - gd)
 
     # Sunken neck bore (`r=18.65` > collar outer `18.45`, extends down to `rz-11.1` -> 0.00mm^3 overlap with `neck_collar`!)
     sunken_neck_cut = Pos(p.neck_yaw_x - tx, 0.0, rz - 4.6) * Cylinder(18.65, 13.0)
@@ -638,6 +676,11 @@ def build_torso_and_neck_parts() -> None:
     leg_holes = (
         (Pos(0.225 - tx, 22.4, 92.5 - tz) * Box(55.55, 22.8, 33.0))
         + (Pos(0.225 - tx, -22.4, 92.5 - tz) * Box(55.55, 22.8, 33.0))
+        # v6.2 folding leg: in the deep self-righting squat the ankle servo (now lying on the foot, in front of the
+        # ankle) rises into the bowl's front underside (x 28..39, |y| 10.2..31, z <= 103.1 in the torso frame). Nothing
+        # is inside the bowl there, so the leg sockets simply reach further forward (>= 2 mm air).
+        + (Pos(34.0 - tx, 21.75, 90.75 - tz) * Box(14.0, 24.1, 29.5))  # |y| 9.7..33.8 (1.8 mm web to the battery bay)
+        + (Pos(34.0 - tx, -21.75, 90.75 - tz) * Box(14.0, 24.1, 29.5))
     )
     wing_ports = (Pos(p.wing_mount_x - tx, ry - 3.6, p.wing_mount_z - tz) * Rot(90, 0, 0) * Cylinder(21.5, 15.0)) + (
         Pos(p.wing_mount_x - tx, -ry + 3.6, p.wing_mount_z - tz) * Rot(90, 0, 0) * Cylinder(21.5, 15.0)
@@ -768,8 +811,29 @@ def build_torso_and_neck_parts() -> None:
         anch_nut = Pos(rx_l, ry_w, rack_anchor_z_w - 3.0 - tz) * make_hex_prism(M2_HEX_AF, 2.8)
         anch_entry = Pos(rx_l - 3.0, ry_w, rack_anchor_z_w - 3.0 - tz) * Box(6.0, M2_HEX_AF, 2.8)
         lower_bowl = (lower_bowl + anch_boss) - anch_hole - anch_nut - anch_entry
+    # v6.1 VL53L0X: lower-front pocket, sensor tilted 45 deg down, looking out through a small window in the pebble.
+    #  - The policies' desk-edge logic was trained with a 45-deg-down beam from the torso; the old head sensor looked
+    #    straight ahead, so it never saw the desk edge. The pocket frame is fused to the inner wall; the board drops in
+    #    from inside and is fixed with one dot of hot glue (no solder). Window 8 x 6 mm clears the 25-deg cone.
+    tof = next(b for b in BOUGHT_LIST if b.name == "vl53l0x_tof")
+    tof_c = (tof.cx - tx, tof.cy, tof.cz - tz)
+    tof_rot = Rot(0, tof.tilt_y_deg, 0)
+    tof_frame = Pos(*tof_c) * tof_rot * (
+        Box(tof.sx + 2.0, tof.sy + 0.56 + 2.4, tof.sz + 0.56 + 2.4)
+        - Box(tof.sx + 6.0, tof.sy + 0.56, tof.sz + 0.56)
+    )
+    # Extend the frame forward until it meets the wall, then clip to the pebble skin.
+    tof_frame_fwd = Pos(*tof_c) * tof_rot * Pos(2.4, 0, 0) * (
+        Box(3.0, tof.sy + 0.56 + 2.4, tof.sz + 0.56 + 2.4) - Box(6.0, tof.sy + 0.56, tof.sz + 0.56)
+    )
+    lower_bowl = lower_bowl + ((tof_frame + tof_frame_fwd) & sub_skin & lower_box)
+    tof_window = Pos(*tof_c) * tof_rot * Pos(6.0, 0, 0) * Box(10.0, 6.0, 8.0)
+    lower_bowl = lower_bowl - tof_window
+
     # Guarantee `0.00 mm^3` overlap with `v6_torso_battery_door`
     lower_bowl = lower_bowl - bay_open_cut - tab_recesses
+
+    # v6.2: the UBEC (and its dome relief pocket) is gone; the 6V regulator sits lower/inboard with >= 1 mm air.
 
     save_part("v6_torso_upper_dome", upper_dome, origin, "torso", "PETG_WARM_OAT_CREAM", oat_cream_rgba, infill_factor=0.25)
     save_part("v6_torso_lower_bowl", lower_bowl, origin, "torso", "PETG_WARM_OAT_CREAM", oat_cream_rgba, infill_factor=0.25)
@@ -792,10 +856,13 @@ def build_torso_and_neck_parts() -> None:
     pca_side_r = Pos(38.0 - tx, -32.4, 134.0 - tz) * Box(11.0, 1.8, 22.0)
     front_bulkhead = Pos(44.85 - tx, 0.0, 128.0 - tz) * Box(0.8, 22.4, 40.0)
 
-    # Open-top `UBEC` front cradle (`ubec_side_l/r` starts at `X>=50.8` -> clears `Ø5.2mm` Step 17 rack-anchor driver at `X=48.0`!)
-    ubec_bottom = Pos(51.3 - tx, 0.0, 111.7 - tz) * Box(12.6, 25.0, 1.8)
-    ubec_side_l = Pos(54.0 - tx, 12.4, 130.5 - tz) * Box(6.4, 1.6, 37.0)
-    ubec_side_r = Pos(54.0 - tx, -12.4, 130.5 - tz) * Box(6.4, 1.6, 37.0)
+    # v6.2 regulator shelf: Pololu D36V50F6 (25.4x25.4x9.5 mm) lies flat on the right upper shelf, fused to the
+    # right `wp_rack_tie` plate, held with 3M foam tape.
+    ub = next(b for b in BOUGHT_LIST if b.name == "reg_6v_d36v50f6")
+    ubec_shelf = Pos(ub.cx - tx, ub.cy, ub.cz - ub.sz * 0.5 - 0.85 - tz) * Box(ub.sx, ub.sy + 2.0, 1.6)
+    # v6.1 IMU plate: MPU6050 sits at the torso centre on a bridge between the two wing ties (foam tape, axes = torso axes).
+    imu = next(b for b in BOUGHT_LIST if b.name == "mpu6050_imu")
+    imu_plate = Pos(imu.cx - tx, imu.cy, imu.cz - imu.sz * 0.5 - 0.8 - tz) * Box(imu.sx, 23.0, 1.6)
 
     # Open-top `WAGO 221-412` elevated bay (`X_world in [12.3, 30.7]`, strictly clear of PCA9685 `X>=31.2`!)
     wago_tray = Pos(21.5 - tx, 0.0, 151.1 - tz) * Box(18.4, 26.8, 1.8)
@@ -849,7 +916,7 @@ def build_torso_and_neck_parts() -> None:
     rack_raw = (
         bat_rail_l + bat_rail_r + bat_rear_stop + deck_mid
         + pca_shelf + pca_side_l + pca_side_r + front_bulkhead
-        + ubec_bottom + ubec_side_l + ubec_side_r
+        + ubec_shelf + imu_plate
         + wago_tray + wago_arm_l + wago_arm_r
         + rack_anchors + rack_servo_pads + hr_rack_tie + wp_rack_tie + tp_rack_tie
     ) & rack_bound
@@ -941,6 +1008,52 @@ def build_torso_and_neck_parts() -> None:
         - (Pos(0.0, 0.0, dz_hr) * make_servo_horn_ear_cut_x(hr_horn_x))
         - (Pos(0.0, 0.0, dz_hr) * make_mr52zz_idler_cut_x(hr_idler_x, +1.0))
     )
+    # v6.1b neck-pitch fix: the cross beams/rails above sat 0.35 mm over the neck-pitch servo body, and the servo's
+    # shaft is 5.25 mm off its body centre, so ANY pitch beyond about -0.03 / +0.07 rad drove the bridge into the servo
+    # body (up to 260 mm^3; the old printed-only sweep never included the servo body). New layout: drop the beams over
+    # the servo, tie the two pitch arms to the front roll ear with side rails + a front plate that stay outside the
+    # servo's swept path, then carve the swept path of servo body + flange + yaw-clevis (+0.6 mm) over -0.60..+0.52 rad.
+    _npb = np_spec.body
+    _npf = np_spec.flange
+    _ob = (ny_orig[0], ny_orig[1], ny_orig[2])
+    np_obst = (
+        Pos(_npb.cx - _ob[0], _npb.cy - _ob[1], _npb.cz - _ob[2]) * Box(_npb.sx + 1.2, _npb.sy + 1.2, _npb.sz + 1.2)
+        + Pos(_npf.cx - _ob[0], _npf.cy - _ob[1], _npf.cz - _ob[2]) * Box(_npf.sx + 1.2, _npf.sy + 1.2, _npf.sz + 1.2)
+        + neck_clevis
+    )
+    np_relief = None
+    for k in range(0, 45):
+        th = -0.60 + (0.52 + 0.60) * k / 44.0
+        r_k = Rot(0, -math.degrees(th), 0) * np_obst
+        np_relief = r_k if np_relief is None else (np_relief + r_k)
+    rail_z = 3.0
+    side_rail_l = Pos(11.0, np_horn_y, rail_z) * Box(22.0, HORN_EAR_T, 8.0)
+    side_rail_r = Pos(11.0, np_idler_y - 0.6, rail_z) * Box(22.0, IDLER_EAR_T - 1.2, 8.0)
+    front_plate = Pos(hr_horn_x, 0.5 * (np_horn_y + np_idler_y), 4.0) * Box(HORN_EAR_T, np_horn_y - np_idler_y + HORN_EAR_T, 10.0)
+    # Top rails tie the rear roll ear to the front one above the servo's swept path (z_local >= 15.6) and outside the
+    # head-roll servo even at +-0.5 rad roll (|y| >= 10.7, also clear of the head shell's inner well).
+    top_z = 17.1    # rear half: above the servo's swept path (z_local >= 15.6)
+    low_z = 11.0    # front half: under the camera module even at +-0.5 rad head roll (z_local <= 13.5)
+    x_step = 3.0
+    top_rails = None
+    for ys in (+11.9, -11.9):
+        seg_b = Pos(0.5 * (hr_idler_x - 1.0 + x_step + 1.5), ys, top_z) * Box(x_step + 1.5 - hr_idler_x + 1.0, 2.4, 3.0)
+        seg_v = Pos(x_step, ys, 0.5 * (low_z - 1.5 + top_z + 1.5)) * Box(3.0, 2.4, top_z - low_z + 3.0)
+        seg_f = Pos(0.5 * (x_step - 1.5 + hr_horn_x + 1.0), ys, low_z) * Box(hr_horn_x + 1.0 - x_step + 1.5, 2.4, 3.0)
+        rr = seg_b + seg_v + seg_f
+        top_rails = rr if top_rails is None else (top_rails + rr)
+    top_rail_l = top_rails
+    ear_wing_f = Pos(hr_horn_x, 0.0, low_z) * Box(HORN_EAR_T, 26.2, 3.0)
+    ear_wing_b = Pos(hr_idler_x, 0.0, top_z) * Box(IDLER_EAR_T, 26.2, 3.0)
+    pitch_bridge = (
+        bridge_arm_l + bridge_arm_r + roll_ear_f + roll_ear_b + side_rail_l + side_rail_r + front_plate
+        + top_rail_l + ear_wing_f + ear_wing_b
+        - make_servo_horn_ear_cut_y(np_horn_y)
+        - make_mr52zz_idler_cut_y(np_idler_y, +1.0)
+        - (Pos(0.0, 0.0, dz_hr) * make_servo_horn_ear_cut_x(hr_horn_x))
+        - (Pos(0.0, 0.0, dz_hr) * make_mr52zz_idler_cut_x(hr_idler_x, +1.0))
+        - np_relief
+    )
     save_part("v6_neck_roll_bridge", pitch_bridge, ny_orig, "neck_pitch_link", "PETG_MATTE_BLACK", (0.11, 0.12, 0.14, 1.0), infill_factor=0.45)
 
 
@@ -983,25 +1096,26 @@ def build_wings_and_tail() -> None:
         # Root starts cleanly at `y_local = sgn * 3.75` (`|Y_world| = 48.00 mm`, 0.20mm clear of hub boss at `47.80`!)
         with BuildPart() as bp_root_xy:
             with BuildSketch(Plane.XY):
-                with Locations((4.0, sgn * 11.75)):
-                    RectangleRounded(32.0, 16.0, 4.0)
+                # v6.2 lightweight: paddle 16 -> 11 mm thick at the root (body-side face unchanged, outer face 5 mm in)
+                with Locations((4.0, sgn * 9.25)):
+                    RectangleRounded(32.0, 11.0, 4.0)
             extrude(amount=30.0, both=True)
 
         with BuildPart() as bp_a1:
             with BuildSketch(Plane.XY):
-                with Locations((18.0, sgn * 14.5)):
-                    Circle(5.0)
-                with Locations((43.0, sgn * 18.2)):
-                    Circle(4.8)
+                with Locations((18.0, sgn * 12.0)):
+                    Circle(4.0)
+                with Locations((43.0, sgn * 14.5)):
+                    Circle(3.8)
                 make_hull()
             extrude(amount=30.0, both=True)
 
         with BuildPart() as bp_a2:
             with BuildSketch(Plane.XY):
-                with Locations((43.0, sgn * 18.2)):
-                    Circle(4.8)
-                with Locations((72.0, sgn * 11.2)):
+                with Locations((43.0, sgn * 14.5)):
                     Circle(3.8)
+                with Locations((72.0, sgn * 9.8)):
+                    Circle(3.0)
                 make_hull()
             extrude(amount=30.0, both=True)
 
@@ -1012,7 +1126,7 @@ def build_wings_and_tail() -> None:
         dp_x = tx - p.wing_mount_x
         dp_y = 0.0 - wy
         dp_z = tz - p.wing_mount_z
-        for wp_rad in (0.05, 0.10, 0.25, 0.70, 1.25, 1.85, 2.25, 2.38):
+        for wp_rad in (-1.05, -0.80, -0.55, -0.30, -0.05, 0.05, 0.10, 0.25, 0.70, 1.25, 1.85, 2.25, 2.38):  # v6.2: down to -1.05 (self-righting)
             cp, sp = math.cos(-wp_rad), math.sin(-wp_rad)
             rx_r = dp_x * cp + dp_z * sp
             rz_r = -dp_x * sp + dp_z * cp
@@ -1038,8 +1152,8 @@ def build_wings_and_tail() -> None:
         # Crisp Muted Royal-Sapphire Blue Band w/ `0.20 mm` slip clearance to `paddle_black` (`0.00 mm^3` overlap!)
         stripe_cut_outer = Pos(28.5, 0.0, 0.0) * Rot(0, -12, 0) * Box(7.4, 56.0, 58.0)
         stripe_keep_inner = Pos(28.5, 0.0, 0.0) * Rot(0, -12, 0) * Box(7.0, 56.0, 58.0)
-        wing_spine = Pos(28.5, sgn * 15.6, 0.0) * Rot(0, -12, 0) * Box(10.0, 3.0, 18.0)
-        wing_spine_slot = Pos(28.5, sgn * 15.4, 0.0) * Rot(0, -12, 0) * Box(10.0, 3.8, 18.6)
+        wing_spine = Pos(28.5, sgn * 13.0, 0.0) * Rot(0, -12, 0) * Box(10.0, 3.0, 18.0)
+        wing_spine_slot = Pos(28.5, sgn * 12.8, 0.0) * Rot(0, -12, 0) * Box(10.0, 3.8, 18.6)
 
         paddle_black = (sculpted_wing - stripe_cut_outer) + (sculpted_wing & wing_spine)
         sapphire_band = (sculpted_wing & stripe_keep_inner) - wing_spine_slot
@@ -1096,6 +1210,19 @@ def build_wings_and_tail() -> None:
         - peb_sweep
         - make_servo_horn_ear_cut_y(tp_horn_y)
     )
+    # v6.1b tail swing relief: the root arm passed 0.3 mm behind the tail servo body and hit it from +0.03 rad (servo body
+    # was not in the old printed-only sweep). Carve the servo body's swept path (+0.6 mm) over -0.45 .. +0.20 rad
+    # (beyond about +0.24 the carve cuts the root arm in two, so the tail is limited to +0.16 rad in safety_v61.py).
+    tp_spec = SERVO_BY_NAME["tail_pitch_mg90s"]
+    tp_box = Pos(tp_spec.body.cx - t_orig[0], tp_spec.body.cy - t_orig[1], tp_spec.body.cz - t_orig[2]) * Box(
+        tp_spec.body.sx + 1.2, tp_spec.body.sy + 1.2, tp_spec.body.sz + 1.2)
+    tail_relief = None
+    for k in range(0, 43):
+        th = TAIL_RELIEF_LO + (TAIL_RELIEF_HI - TAIL_RELIEF_LO) * k / 42.0
+        r_k = Rot(0, -math.degrees(th), 0) * tp_box
+        tail_relief = r_k if tail_relief is None else (tail_relief + r_k)
+    black_bar = black_bar - tail_relief
+
     save_part("v6_tail_black_bar", black_bar, t_orig, "tail_link", "PETG_MATTE_BLACK", (0.10, 0.11, 0.13, 1.0), infill_factor=0.26)
 
     # Sapphire tail tip (`0.25 mm` clean mating gap from `black_bar` ending at `-90.0` -> `0.00 mm^3` overlap!)
@@ -1155,7 +1282,7 @@ def build_legs_and_oval_feet() -> None:
         hr_span_x = (hr_f_loc + HORN_EAR_T * 0.5) - (hr_b_loc - IDLER_EAR_T * 0.5)  # 42.10 mm
 
         # Top clamp bridge over `hip_pitch_mg92b` connecting both `hp_pads` (`Z=[-5.8,+5.8]`) solidly into `hip_hood` (`Z=[6.2,9.0]`)!
-        hip_hood = safe_fillet(Pos(5.4, sgn * (p.servo_leg_y - p.leg_y_plane + 1.2), 7.6) * Box(33.4, 24.0, 2.8), (Pos(5.4, sgn * (p.servo_leg_y - p.leg_y_plane + 1.2), 7.6) * Box(33.4, 24.0, 2.8)).edges(), 1.0)
+        hip_hood = safe_fillet(Pos(-5.4, sgn * (p.servo_leg_y - p.leg_y_plane + 1.2), 7.6) * Box(33.4, 24.0, 2.8), (Pos(-5.4, sgn * (p.servo_leg_y - p.leg_y_plane + 1.2), 7.6) * Box(33.4, 24.0, 2.8)).edges(), 1.0)  # v6.2: servo body now behind the axis
         hp_pad_ties = (
             Pos(hp_spec.hole_a_world[0] - hp_orig[0], sgn * (p.servo_leg_y - p.leg_y_plane + 1.1), 5.0) * Box(5.6, 3.0, 6.0)
             + Pos(hp_spec.hole_b_world[0] - hp_orig[0], sgn * (p.servo_leg_y - p.leg_y_plane + 1.1), 5.0) * Box(5.6, 3.0, 6.0)
@@ -1173,6 +1300,11 @@ def build_legs_and_oval_feet() -> None:
             + (Pos(0.0, dy_hr, dz_hr) * make_mr52zz_idler_cut_x(hr_b_loc, +1.0))
         )
         roll_collar = (hip_hood + hp_pad_ties + hip_stem + hip_roll_bar + hr_ear_f + hr_ear_b + hp_pads) - hip_cuts
+        # v6.2 folding leg: the knee servo rides on the thigh; with the thigh swung back (+0.5 rad) it reached the back
+        # of this clevis. Carve its path (+0.6 mm) over the full hip-pitch range (child obstacle -> rotate by +q).
+        roll_collar = roll_collar - swept_about_y(
+            servo_keepout(SERVO_BY_NAME[f"{side}_knee_mg92b"], hp_orig), (0.0, 0.0, 0.0), -0.57, 1.72
+        )
         save_part(f"v6_{side}_hip_roll_clevis", roll_collar, hp_orig, f"{side}_hip_roll_link", "PETG_MATTE_BLACK", blk, infill_factor=0.38)
 
         # 2. Coaxial Diagonal Thigh Clevis (`P_hip_pitch` -> `P_knee`, `L_thigh = 37.90 mm`, `th_tilt = +36.42°`)
@@ -1200,7 +1332,7 @@ def build_legs_and_oval_feet() -> None:
         )
         # Front armor plate strictly IN FRONT of `knee_mg92b` (`x > +6.3`) + flange-pad tie rails + `9.0 x 4.2 mm` JR wire slot!
         pad_y_loc = sgn * (p.servo_leg_y - p.leg_y_plane + 1.1)  # exact Y center of `kn_pads`
-        th_front_up = Pos(7.8, ym, 4.6) * Box(2.4, span_y, 12.6)
+        th_front_up = Pos(7.8, ym, 4.6) * Box(2.4, 34.0, 12.6)  # v6.2: kept inside the shin plates' planes
         th_front_lo = Pos(7.8, ym, -6.5) * Box(2.4, 34.0, 15.0)
         th_bridge = Pos(2.2, ym, z_hp_loc - 12.4) * Box(13.2, span_y, 3.0)
         th_back_strap = Pos(-7.6, ym, z_kn_loc + 5.4) * Box(2.0, 34.0, 14.0)
@@ -1213,6 +1345,31 @@ def build_legs_and_oval_feet() -> None:
         th_wire = Pos(2.8, ym + sgn * 8.5, z_hp_loc - 12.4) * Box(WIRE_H, WIRE_W, 12.0)  # 9.0 x 4.2 mm JR plug slot clear of pad rail!
         thigh_local = (th_up_ears + th_front_up + th_front_lo + th_bridge + th_back_strap + th_pad_rail) - th_wire
         thigh_link = (Rot(0, th_tilt, 0) * thigh_local) + kn_pads - kn_holes
+        # v6.1 swing relief: the thigh's upper back edge hit the hip-pitch servo's rear flange pad on the clevis for
+        # every hip_pitch between 0 and +1.0 rad (up to 13.8 mm^3, i.e. on each walking back-swing). The original
+        # point-probe sweep missed it; an exact boolean sweep finds it. Carve the pad's swept path (+0.4 mm) out of
+        # the thigh over 0 .. +1.05 rad.
+        # v6.2 folding leg: carve the path of the hip-pitch servo (body + flange + clevis pads, +0.6 mm) over the full
+        # hip range -1.72 .. +0.57 rad out of the thigh (thigh frame), so the thigh can swing forward ~96 deg.
+        hp_pads_big, _ = make_servo_flange_pads_and_holes(hp_spec, hp_orig, pad_t=3.8, pad_w=12.4, pad_l=6.4)
+        ax_loc = (hp_orig[0] - th_mid[0], hp_orig[1] - th_mid[1], hp_orig[2] - th_mid[2])
+        hp_obst = Pos(*ax_loc) * (servo_keepout(hp_spec, hp_orig) + hp_pads_big)
+        thigh_link = thigh_link - swept_about_y(hp_obst, ax_loc, -1.72, 0.57)
+        # v6.2: the shin side plates (ear planes) fold up to ~38 deg against the thigh; carve their path (+0.6 mm)
+        # over the knee range out of the thigh (thigh frame).
+        _shl = math.hypot(p.ankle_x - p.knee_x, p.ankle_z - p.knee_z)
+        _sht = math.degrees(math.atan2(p.knee_x - p.ankle_x, p.knee_z - p.ankle_z))
+        _shm = (0.5 * (p.knee_x + p.ankle_x), yp, 0.5 * (p.knee_z + p.ankle_z))
+        def _plate(t):
+            return (
+                (Pos(0.0, 0.0, -_shl * 0.5) * Rot(90, 0, 0) * Cylinder(6.6, t + 1.2))
+                + (Pos(0.0, 0.0, -_shl * 0.25) * Box(13.2, t + 1.2, _shl * 0.5))
+            )
+        shin_plate_obst = Pos(_shm[0] - th_mid[0], 0.0, _shm[2] - th_mid[2]) * Rot(0, _sht, 0) * (
+            Pos(0.0, ey_horn, 0.0) * _plate(HORN_EAR_T) + Pos(0.0, ey_idler, 0.0) * _plate(IDLER_EAR_T)
+        )
+        k_loc = (p.knee_x - th_mid[0], 0.0, p.knee_z - th_mid[2])
+        thigh_link = thigh_link - swept_about_y(shin_plate_obst, k_loc, 1.15, -1.15)
         save_part(f"v6_{side}_thigh_mech", thigh_link, th_mid, f"{side}_thigh", "PETG_MATTE_BLACK", blk, infill_factor=0.33)
 
         screws_th_local = (
@@ -1236,66 +1393,74 @@ def build_legs_and_oval_feet() -> None:
         sh_mid = (0.5 * (p.knee_x + p.ankle_x), yp, 0.5 * (p.knee_z + p.ankle_z))
 
         ak_spec = SERVO_BY_NAME[f"{side}_ankle_mg92b"]
-        ak_pads, ak_holes = make_servo_flange_pads_and_holes(ak_spec, sh_mid, pad_t=3.0, pad_w=11.6, pad_l=5.6)
 
         z_kn_s = sh_len * 0.5
         z_ak_s = -sh_len * 0.5
-        sh_ear_h = safe_fillet(Box(12.0, HORN_EAR_T, 22.0), Box(12.0, HORN_EAR_T, 22.0).edges(), 1.5)
-        sh_ear_i = safe_fillet(Box(12.0, IDLER_EAR_T, 22.0), Box(12.0, IDLER_EAR_T, 22.0).edges(), 1.5)
-        sh_up_ears = (
-            Pos(0.0, ey_horn, z_kn_s - 6.8) * sh_ear_h
-            + Pos(0.0, ey_idler, z_kn_s - 6.8) * sh_ear_i
-            - (Pos(0.0, 0.0, z_kn_s) * make_servo_horn_ear_cut_y(ey_horn))
-            - (Pos(0.0, 0.0, z_kn_s) * make_mr52zz_idler_cut_y(ey_idler, sgn))
+        # v6.2 folding leg: the shin is now a light double clevis. Two side plates in the horn/idler ear planes (outside
+        # the servo bodies' y band) run knee -> ankle; the knee end grabs the knee servo (on the thigh), the ankle end
+        # grabs the ankle servo (now on the foot). One cross tie at mid-shin is the only part inside the servo band;
+        # the swept paths of both servos (+0.6 mm) over their full ranges are carved out as a guarantee.
+        def _side_plate(t):
+            return (
+                (Pos(0.0, 0.0, z_kn_s) * Rot(90, 0, 0) * Cylinder(6.0, t))
+                + (Pos(0.0, 0.0, z_ak_s) * Rot(90, 0, 0) * Cylinder(6.0, t))
+                + Box(12.0, t, sh_len)
+            )
+        sh_plates = (
+            Pos(0.0, ey_horn, 0.0) * _side_plate(HORN_EAR_T)
+            + Pos(0.0, ey_idler, 0.0) * _side_plate(IDLER_EAR_T)
         )
-        sh_front_up = Pos(7.8, ym, z_kn_s - 15.6) * Box(2.4, span_y, 7.2)
-        sh_front_lo = Pos(7.8, ym, -6.5) * Box(2.4, 34.0, 15.0)
-        sh_bridge = Pos(2.2, ym, z_kn_s - 15.6) * Box(13.2, span_y, 3.0)
-        sh_back_strap = Pos(-7.6, ym, z_ak_s + 5.4) * Box(2.0, 34.0, 14.0)
-        sh_pad_rail = (
-            Pos(7.8, pad_y_loc, z_ak_s + 5.4) * Box(2.4, 3.0, 33.4)
-            + Pos(-7.6, pad_y_loc, z_ak_s + 5.4) * Box(2.0, 3.0, 33.4)
-            + Pos(0.1, pad_y_loc, z_ak_s + 5.4 + 13.9) * Box(17.4, 3.0, 5.6)
-            + Pos(0.1, pad_y_loc, z_ak_s + 5.4 - 13.9) * Box(17.4, 3.0, 5.6)
+        # Tie sits on the shin's back half (local -x): when the knee folds, the shin's front half lies against the
+        # thigh's front plate, so a centred tie hit it (200 mm^3 at knee -1.07).
+        sh_tie = Pos(-3.7, ym, 0.0) * Box(4.4, span_y, 7.0)
+        sh_cuts = (
+            (Pos(0.0, 0.0, z_kn_s) * make_servo_horn_ear_cut_y(ey_horn))
+            + (Pos(0.0, 0.0, z_kn_s) * make_mr52zz_idler_cut_y(ey_idler, sgn))
+            + (Pos(0.0, 0.0, z_ak_s) * make_servo_horn_ear_cut_y(ey_horn))
+            + (Pos(0.0, 0.0, z_ak_s) * make_mr52zz_idler_cut_y(ey_idler, sgn))
         )
-        sh_wire = Pos(2.8, ym + sgn * 8.5, z_kn_s - 15.6) * Box(WIRE_H, WIRE_W, 12.0)  # 9.0 x 4.2 mm JR plug slot clear of pad rail!
-        shin_local = (sh_up_ears + sh_front_up + sh_front_lo + sh_bridge + sh_back_strap + sh_pad_rail) - sh_wire
-        shin_link = (Rot(0, sh_tilt, 0) * shin_local) + ak_pads - ak_holes
+        # The ankle servo wire runs past the tie through the open front half of the shin (no slot needed).
+        shin_local = sh_plates + sh_tie - sh_cuts
+        shin_link = Rot(0, sh_tilt, 0) * shin_local
+        kn_obst = servo_keepout(kn_spec, sh_mid)
+        k_piv = (p.knee_x - sh_mid[0], 0.0, p.knee_z - sh_mid[2])
+        a_piv = (p.ankle_x - sh_mid[0], 0.0, p.ankle_z - sh_mid[2])
+        ak_obst = servo_keepout(ak_spec, sh_mid)
+        shin_link = shin_link - swept_about_y(kn_obst, k_piv, -1.15, 1.15) - swept_about_y(ak_obst, a_piv, -1.15, 1.15)
         save_part(f"v6_{side}_shin_mech", shin_link, sh_mid, f"{side}_shin", "PETG_MATTE_BLACK", blk, infill_factor=0.33)
 
-        screws_sh_local = (
-            Pos(9.0, ym + 9.0, 0.0) * Rot(0, 90, 0) * (Cylinder(1.15, 0.7) - Cylinder(0.48, 1.0))
-            + Pos(9.0, ym - 9.0, 0.0) * Rot(0, 90, 0) * (Cylinder(1.15, 0.7) - Cylinder(0.48, 1.0))
-            + Pos(9.0, ym + 9.0, -7.8) * Rot(0, 90, 0) * (Cylinder(1.15, 0.7) - Cylinder(0.48, 1.0))
-            + Pos(9.0, ym - 9.0, -7.8) * Rot(0, 90, 0) * (Cylinder(1.15, 0.7) - Cylinder(0.48, 1.0))
-            + Pos(0.0, ey_horn + sgn * 1.4, z_kn_s) * Rot(90, 0, 0) * (Cylinder(2.0, 0.8) - Cylinder(0.85, 1.2))
+        screws_sh_local = (  # v6.2: horn screw heads at the knee and ankle ends
+            Pos(0.0, ey_horn + sgn * 1.4, z_kn_s) * Rot(90, 0, 0) * (Cylinder(2.0, 0.8) - Cylinder(0.85, 1.2))
+            + Pos(0.0, ey_horn + sgn * 1.4, z_ak_s) * Rot(90, 0, 0) * (Cylinder(2.0, 0.8) - Cylinder(0.85, 1.2))
         )
         save_part(f"v6_{side}_shin_screws_trim", Rot(0, sh_tilt, 0) * screws_sh_local, sh_mid, f"{side}_shin", "SATIN_SILVER_M2", silver, carve_bought=False)
 
         # 4. Coaxial Double-Supported Ankle Clevis (`+4.5mm` horn + `3.55mm` MR52ZZ) + Slim Stadium Charcoal Footpad!
         #    `bp_dish` cuts foot top down to `z = 4.50 mm`; `ank_base` sits at `z in [4.70, 6.70 mm]` -> `0.20mm` gap (`0.00mm^3` overlap!)
         f_orig = (0.0, yp, 0.0)
-        ank_ear_h = safe_fillet(Box(13.6, HORN_EAR_T, 20.5), Box(13.6, HORN_EAR_T, 20.5).edges(), 1.5)
-        ank_ear_i = safe_fillet(Box(13.6, IDLER_EAR_T, 20.5), Box(13.6, IDLER_EAR_T, 20.5).edges(), 1.5)
-        ank_base = Pos(p.ankle_x + 3.0, ym, 5.70) * safe_fillet(Box(24.0, span_y, 2.0), Box(24.0, span_y, 2.0).edges(), 1.2)
-        ank_swing_relief = Pos(p.ankle_x, sgn * y_shift, p.ankle_z) * Rot(90, 0, 0) * Cylinder(11.6, 36.2)
+        # v6.2 folding leg: the ankle servo now lies on the foot (body forward of the ankle axis). This part is its
+        # cradle: base plate screwed to the foot + two pillars up to the flange pads (2x M2 through the flange).
+        ak_pads_f, ak_holes_f = make_servo_flange_pads_and_holes(ak_spec, f_orig, pad_t=3.0, pad_w=11.6, pad_l=5.6)
+        ank_base = Pos(p.ankle_x + 6.0, ym, 5.70) * safe_fillet(Box(36.0, 30.0, 2.0), Box(36.0, 30.0, 2.0).edges(), 1.2)
+        shift_f = 2.5 * 0.5 + 0.15 + 3.0 * 0.5
+        pillars = None
+        for hw in (ak_spec.hole_a_world, ak_spec.hole_b_world):
+            pz_top = hw[2] - 5.8
+            pil = Pos(hw[0] - f_orig[0], hw[1] - sgn * shift_f - f_orig[1], 0.5 * (4.7 + pz_top)) * Box(5.6, 3.0, pz_top - 4.7 + 0.4)
+            pillars = pil if pillars is None else (pillars + pil)
+        under_body = Pos(p.ankle_x + 5.4 + 4.0, sgn * (p.servo_leg_y) - f_orig[1], 10.6) * Box(12.0, 20.0, 7.8)  # seat block under the body front
         ank_clevis = (
-            (Pos(p.ankle_x, ey_horn, 15.4) * ank_ear_h)
-            + (Pos(p.ankle_x, ey_idler, 15.4) * ank_ear_i)
-            + (ank_base - ank_swing_relief)
-            - (Pos(p.ankle_x, 0.0, p.ankle_z) * make_servo_horn_ear_cut_y(ey_horn))
-            - (Pos(p.ankle_x, 0.0, p.ankle_z) * make_mr52zz_idler_cut_y(ey_idler, sgn))
+            ank_base + pillars + ak_pads_f + under_body
+            - ak_holes_f
             - (Pos(p.ankle_x + 12.0, 9.0, 5.7) * Cylinder(M2_HOLE_R, 6.0))
             - (Pos(p.ankle_x + 12.0, -9.0, 5.7) * Cylinder(M2_HOLE_R, 6.0))
         )
-        # Ensure ankle clevis sits strictly at `z >= 4.70` so zero fillet dips into footpad!
         ank_clevis = ank_clevis & (Pos(0, 0, 44.70) * Box(120, 120, 80.0))
         save_part(f"v6_{side}_ankle_clevis", ank_clevis, f_orig, f"{side}_foot", "PETG_MATTE_BLACK", blk, infill_factor=0.40)
 
         foot_screw = (
             Pos(p.ankle_x + 18.0, 0.0, p.foot_sole_h + 0.1) * (Cylinder(1.6, 0.7) - Cylinder(0.65, 1.0))
-            + Pos(p.ankle_x, ey_horn + sgn * 1.4, p.ankle_z) * Rot(90, 0, 0) * (Cylinder(2.0, 0.8) - Cylinder(0.85, 1.2))
-        )
+        )  # v6.2: the ankle horn screw now belongs to the shin trim
         save_part(f"v6_{side}_foot_screw_trim", foot_screw, f_orig, f"{side}_foot", "SATIN_SILVER_M2", silver, carve_bought=False)
 
         with BuildPart() as bp_foot:
@@ -1410,7 +1575,7 @@ def main() -> None:
             "mr52zz_backing_lip_mm": round(IDLER_EAR_T - MR52_SEAT_DEPTH, 2),
             "horn_stackup_clearance_mm": 4.75,
             "wire_channel_mm": [WIRE_W, WIRE_H],
-            "pi_zero_m25_standoffs": 4,
+            "pi_zero_m2_through_bolts": 4,
             "torso_clamshell_underside_tunnels": 4,
             "rack_coaxial_m2_anchors": 2,
         },
@@ -1419,6 +1584,12 @@ def main() -> None:
         "parts": MANIFEST,
     }
     (V6_DIR / "cad_v6_manifest.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+    # v6.1: keep render-only meshes out of the print folder so nobody prints fake screws.
+    for m in MANIFEST:
+        if m.get("visual_only"):
+            src = PRINT_DIR / f"{m['name']}.stl"
+            if src.exists():
+                os.replace(src, VISUAL_ONLY_DIR / src.name)
     print(
         f"[v6.0 CAD] Exported {len(MANIFEST)} B-Rep parts | all_watertight={out['all_watertight']} | "
         f"Height={out['standing_height_mm']}mm | Head={P6.head_width_y}mm > Torso={P6.torso_ry*2:.1f}mm "
